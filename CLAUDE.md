@@ -1,6 +1,6 @@
-# Мама, я в сказке! / Мама, мен ертегідемін! / Mom, I’m in a fairy tale!
+# Мама, я в сказке! / Анашым, мен ертегідемін! / Mom, I’m in a fairy tale!
 
-(Название с 15.12.2026, раньше «Сказка про меня». Адрес сайта и названия в Vercel/GitHub пока старые — это не видно клиентам.)
+(Название с 15.12.2026, раньше «Сказка про меня». Сайт: https://mama-ya-v-skazke.vercel.app — старый адрес skazka-pro-menya.vercel.app тоже работает. Проект в Vercel и репозиторий называются по-старому.)
 
 Сервис персональных сказок на ночь. Главный герой сказки — ребёнок (или его игрушка, или животное с его именем). Родитель отвечает на анкету, ИИ пишет сказку по методике сказкотерапии, ребёнок читает её онлайн с перелистыванием страниц, а родитель может распечатать книжку A5.
 
@@ -12,7 +12,7 @@
 
 ## Где что лежит
 
-- **Живой сайт:** https://skazka-pro-menya.vercel.app
+- **Живой сайт:** https://mama-ya-v-skazke.vercel.app
 - **Репозиторий:** github.com/zhailaubekkyzy/skazka (этот)
 - **Vercel:** команда SmartFlow (`smart-flow7`, `team_oCGGZUJLwCfHGRB4HrYX8hcL`), проект `skazka-pro-menya` (`prj_5ZmIJuEMWoBWEL1GLyQAwRjzuwCC`)
 - **Supabase:** проект `bcaipxnztlusjpppkhpj` («SmartFlow's Project», регион ap-southeast-2). В нём же лежат пустые таблицы Smartflow — их не трогать.
