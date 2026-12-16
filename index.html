@@ -902,6 +902,7 @@ async function redoStory(wish){
   if(!confirm(t('redoAsk')))return;
   st.redoing=true;b.disabled=true;b.textContent=t('redoBusy');m.textContent='';
   try{
+    await makeSeed(s0.seed);
     let p=prompt();const i=p.lastIndexOf('Return ONLY JSON');
     const add=`THIS IS A NEW VERSION. The parent did not like the previous story ("${s0.title}"). Write a completely different story: a new plot, a new title, new places, a new magical helper and new adventures. Keep the same hero, the same theme and all the rules above.${wish?` The parent's wish for the new version (follow it if it fits the rules): ${wish}`:''}\n`;
     p=p.slice(0,i)+add+p.slice(i);
@@ -911,7 +912,8 @@ async function redoStory(wish){
     const need=AGE_STEPS[st.f.age].length;r.pages=r.pages.slice(0,need);while(r.pages.length<need)r.pages.push({text:'…',scene:'sky'});
     const left=s0.redoLeft==null?REDO_MAX-1:s0.redoLeft,cover=st.pics.cover;
     // Герой тот же: оставляем его внешность и обложку, чтобы новые страницы рисовались с тем же лицом.
-    const ns={...r,heroLook:s0.heroLook||r.heroLook,font:s0.font,photoAI:s0.photoAI,heroOk:true,stage:'text',redoLeft:left,redos:(s0.redos||0)+1,fixes:s0.fixes,pics:s0.pics&&s0.pics.cover?{cover:s0.pics.cover}:{}};
+    const ns={...r,seed:st.plot&&st.plot.seed,heroLook:s0.heroLook||r.heroLook,font:s0.font,photoAI:s0.photoAI,heroOk:true,stage:'text',redoLeft:left,redos:(s0.redos||0)+1,fixes:s0.fixes,pics:s0.pics&&s0.pics.cover?{cover:s0.pics.cover}:{}};
+    rememberPlot(ns);
     picsRun++;st.story=ns;st.pics=cover?{cover}:{};st.editing=-1;
     renderRes();persist();track('redo');
     $('stageBox').scrollIntoView({behavior:'smooth',block:'start'});const m2=$('redoMsg');if(m2)m2.textContent=t('redoDone');
@@ -1016,6 +1018,70 @@ function fit(c,paras,x,y,w,h,max,align,weight){
 }
 function pageList(){const s=st.story,a=st.f.age;return[{k:'cover'},...(a!=='young'?[{k:'intro'}]:[]),...s.pages.map((p,i)=>({k:'story',i})),{k:'question'},{k:'dream'}]}
 function cover(c,im,x,y,w,h){const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,k=Math.max(w/iw,h/ih);c.save();c.beginPath();c.rect(x,y,w,h);c.clip();c.drawImage(im,x+(w-iw*k)/2,y+(h-ih*k)/2,iw*k,ih*k);c.restore()}
+// Оформление страниц (стандарт один, детали — под стиль картинок): бумага под текстом, лента с названием, номер в звёздочке.
+const PAPER={cartoon3d:{bg:'255,251,242',line:'#f2c14e',dec:'stars',rib:'#d94a7e',num:'#ff8a3d'},kazakh:{bg:'253,244,226',line:'#b8472f',dec:'oyu',rib:'#a8321f',num:'#b8472f'},anime:{bg:'255,247,251',line:'#e9a6c6',dec:'sparkle',rib:'#6a5cff',num:'#6a5cff'},watercolor:{bg:'253,250,244',line:'#e2b3a2',dec:'wash',rib:'#c97f86',num:'#c97f86'},clay:{bg:'251,239,224',line:'#a8784f',dec:'dots',rib:'#3f8a85',num:'#3f8a85'},coloring:{bg:'255,255,255',line:'#222',dec:'line',rib:'#fff',num:'#222'},faceless:{bg:'251,248,240',line:'#9cc4b8',dec:'leaf',rib:'#4f9a8f',num:'#4f9a8f'}};
+const paperOf=()=>PAPER[st.f.style]||PAPER.cartoon3d;
+let grainPat=null;
+function grain(c){if(!grainPat){const g=document.createElement('canvas');g.width=g.height=140;const x=g.getContext('2d');for(let i=0;i<900;i++){x.fillStyle=`rgba(${Math.random()<.5?'120,90,60':'255,255,255'},${(Math.random()*.06).toFixed(3)})`;x.fillRect(Math.random()*140,Math.random()*140,1+Math.random()*1.5,1)}grainPat=c.createPattern(g,'repeat')}return grainPat}
+function star4(c,x,y,r){c.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4-Math.PI/2,q=i%2?r*.38:r;c.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}c.closePath();c.fill()}
+function star5(c,x,y,r){c.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,q=i%2?r*.5:r;c.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}c.closePath()}
+function paper(c,x,y,w,h,alpha){
+  const S=paperOf(),col=S.dec==='line',a=col?1:alpha||.9;
+  c.save();
+  if(S.dec==='wash'){for(const [px,py,r,cl] of [[x+30,y+10,90,'231,154,154'],[x+w-20,y+h-20,110,'183,217,174'],[x+w-60,y+6,70,'217,236,250']]){const g=c.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,`rgba(${cl},.55)`);g.addColorStop(1,`rgba(${cl},0)`);c.fillStyle=g;c.fillRect(px-r,py-r,r*2,r*2)}}
+  c.shadowColor='rgba(20,20,50,.28)';c.shadowBlur=24;c.shadowOffsetY=6;
+  if(S.dec==='dots'){c.shadowColor='rgba(110,70,40,.45)';c.shadowBlur=0;c.shadowOffsetX=4;c.shadowOffsetY=6}
+  rr(c,x,y,w,h,S.dec==='dots'?34:26);c.fillStyle=`rgba(${S.bg},${a})`;c.fill();c.restore();
+  c.save();rr(c,x,y,w,h,S.dec==='dots'?34:26);c.clip();c.fillStyle=grain(c);if(!col)c.fillRect(x,y,w,h);c.restore();
+  c.save();c.strokeStyle=S.line;c.fillStyle=S.line;
+  if(col){c.lineWidth=3;rr(c,x,y,w,h,26);c.stroke();c.lineWidth=1.5;rr(c,x+8,y+8,w-16,h-16,20);c.stroke()}
+  else if(S.dec==='dots'){c.globalAlpha=.55;for(let i=x+40;i<x+w-30;i+=26){c.beginPath();c.arc(i,y+14,3.5,0,7);c.fill()}}
+  else{c.lineWidth=1.5;c.globalAlpha=.75;rr(c,x+10,y+10,w-20,h-20,18);c.stroke()}
+  c.globalAlpha=1;const cs=[[x+10,y+10,1,1],[x+w-10,y+10,-1,1],[x+10,y+h-10,1,-1],[x+w-10,y+h-10,-1,-1]];
+  for(const [cx,cy,dx,dy] of cs){
+    if(S.dec==='stars'){c.fillStyle='#f2c14e';star4(c,cx+dx*10,cy+dy*10,9);c.globalAlpha=.7;star4(c,cx+dx*26,cy+dy*6,4.5);c.globalAlpha=1}
+    else if(S.dec==='sparkle'){c.fillStyle=S.line;star4(c,cx+dx*9,cy+dy*9,7);c.fillStyle='#f2c14e';star4(c,cx+dx*22,cy+dy*16,4)}
+    else if(S.dec==='oyu'){c.lineWidth=3;c.beginPath();c.moveTo(cx+dx*2,cy+dy*30);c.quadraticCurveTo(cx+dx*2,cy+dy*2,cx+dx*30,cy+dy*2);c.stroke();c.beginPath();c.arc(cx+dx*14,cy+dy*14,6,0,7);c.stroke();c.beginPath();c.arc(cx+dx*34,cy+dy*8,5,0,7);c.stroke();c.beginPath();c.arc(cx+dx*8,cy+dy*34,5,0,7);c.stroke()}
+    else if(S.dec==='leaf'){c.fillStyle=S.line;for(const r of [0,1]){c.save();c.translate(cx+dx*(8+r*14),cy+dy*(8+(1-r)*14));c.rotate(Math.atan2(dy,dx)+(r?-.6:.6));c.beginPath();c.ellipse(0,0,9,4,0,0,7);c.fill();c.restore()}}
+  }
+  c.restore();
+}
+function pageNum(c,n,y){const S=paperOf(),col=S.dec==='line';c.save();c.fillStyle=col?'#fff':`rgb(${S.bg})`;c.strokeStyle=S.num;c.lineWidth=2;star5(c,300,y,24);c.fill();c.stroke();c.font='800 15px Nunito';c.fillStyle=S.num;c.textAlign='center';c.textBaseline='middle';c.fillText(String(n),300,y+2);c.restore()}
+function shade(h,k){const n=parseInt(h.slice(1),16),f=v=>Math.max(0,Math.min(255,Math.round(v*k)));return`rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`}
+function banner(c,title){
+  const S=paperOf(),col=S.dec==='line',W=468,x=(600-W)/2,b=12,y=40;
+  let size=50,L;for(;size>=24;size--){c.font=`900 ${size}px ${FF()}`;L=lines(c,title,W-84);if(L.length<=2&&L.every(l=>c.measureText(l).width<=W-84))break}
+  const h=Math.round(L.length*size*1.14+34),base=col?'#fff':S.rib,dark=col?'#fff':shade(S.rib,.72),dd=col?'#ddd':shade(S.rib,.5),ty=y+b+18,th=h-8;
+  c.save();c.lineJoin='round';c.strokeStyle='#222';c.lineWidth=col?3:0;
+  for(const sgn of [-1,1]){const ex=sgn<0?x:x+W,o=ex+sgn*-28,t=ex+sgn*46;
+    c.beginPath();c.moveTo(o,ty);c.lineTo(t,ty);c.lineTo(t-sgn*20,ty+th/2);c.lineTo(t,ty+th);c.lineTo(o,ty+th);c.closePath();c.fillStyle=dark;c.fill();if(col)c.stroke();
+    c.beginPath();c.moveTo(ex,y+b+h-2);c.lineTo(o,ty+th);c.lineTo(o,y+b+h-2);c.closePath();c.fillStyle=dd;c.fill();if(col)c.stroke()}
+  c.shadowColor='rgba(0,0,0,.3)';c.shadowBlur=col?0:14;c.shadowOffsetY=col?0:5;
+  const band=()=>{c.beginPath();c.moveTo(x,y+b);c.quadraticCurveTo(300,y-b,x+W,y+b);c.lineTo(x+W,y+b+h);c.quadraticCurveTo(300,y+h-b,x,y+b+h);c.closePath()};
+  band();const g=c.createLinearGradient(0,y,0,y+h+b);g.addColorStop(0,col?'#fff':shade(S.rib,1.12));g.addColorStop(1,base);c.fillStyle=g;c.fill();c.shadowColor='transparent';if(col)c.stroke();
+  c.save();band();c.clip();c.strokeStyle=col?'#222':'#f2c14e';c.lineWidth=1.6;c.setLineDash([7,5]);c.globalAlpha=col?.6:.9;
+  for(const off of [7,h-7]){c.beginPath();c.moveTo(x,y+b+off);c.quadraticCurveTo(300,y-b+off,x+W,y+b+off);c.stroke()}c.restore();
+  c.font=`900 ${size}px ${FF()}`;c.textAlign='center';c.textBaseline='middle';const mid=y+h/2+b/2+1;
+  L.forEach((l,i)=>{const ly=mid+(i-(L.length-1)/2)*size*1.14;if(!col){c.fillStyle='rgba(0,0,0,.25)';c.fillText(l,300,ly+2)}c.fillStyle=col?'#222':'#fff8e7';c.fillText(l,300,ly)});
+  c.restore();
+}
+function textHeight(c,paras,w,size,weight){let n=0;for(const p of paras){c.font=`${p.it?'italic ':''}${weight||600} ${size}px ${FF()}`;n+=lines(c,p.t,w).length+1}return(n-1)*size*1.32}
+// Буквица: первая буква страницы крупно, цветом стиля, на две строки; остальной текст обтекает её.
+function wrapCap(c,text,w,capW,capN){const out=[];let cur='',li=0;const W=()=>li<capN?w-capW:w;
+  for(const para of String(text).split('\n')){for(const word of para.split(/\s+/)){if(!word)continue;const tr=cur?cur+' '+word:word;if(c.measureText(tr).width>W()&&cur){out.push(cur);li++;cur=word}else cur=tr}out.push(cur);li++;cur=''}return out}
+function fitCap(c,paras,x,y,w,h,max,weight){
+  const p0=paras[0],txt=String(p0.t||'').trim(),ch=txt[0]||'';
+  if(!/\p{L}/u.test(ch)||txt.length<12)return fit(c,paras,x,y,w,h,max,'left',weight);
+  const S=paperOf(),col=S.dec==='line',rest=txt.slice(1),LH=1.32;let size=Math.round(max*FS()),L,capS,capW;
+  for(;size>=11;size--){capS=Math.round(size*2.9);c.font=`900 ${capS}px ${FF()}`;capW=c.measureText(ch).width+12;
+    c.font=`${weight} ${size}px ${FF()}`;L=wrapCap(c,rest,w,capW,2).map((l,i)=>[l,p0,i<2]);
+    for(const p of paras.slice(1)){L.push(['',null]);c.font=`${p.it?'italic ':''}${weight} ${size}px ${FF()}`;for(const l of lines(c,p.t,w))L.push([l,p])}
+    if(Math.max(L.length,2)*size*LH<=h)break}
+  let yy=y+(h-Math.max(L.length,2)*size*LH)/2+size;c.textAlign='left';c.textBaseline='alphabetic';
+  c.save();c.font=`900 ${capS}px ${FF()}`;if(!col){c.shadowColor='rgba(242,193,78,.55)';c.shadowBlur=6}c.fillStyle=S.num;c.fillText(ch,x,yy+size*LH);
+  if(!col){c.shadowColor='transparent';c.lineWidth=1.2;c.strokeStyle='#f2c14e';c.strokeText(ch,x,yy+size*LH)}c.restore();
+  for(const [l,p,ind] of L){if(p){c.font=`${p.it?'italic ':''}${weight} ${size}px ${FF()}`;c.fillStyle=p.cl||'#24182f';c.fillText(l,x+(ind?capW:0),yy)}yy+=size*LH}
+}
 function render(cv,pg,n,opt={}){
   const W=cv.width,c=cv.getContext('2d'),P=PAL[st.f.style]||PAL.cartoon3d,col=st.f.style==='coloring',s=st.story,L=sl();
   c.setTransform(W/600,0,0,W/600,0,0);c.clearRect(0,0,600,848);c.fillStyle='#fff';c.fillRect(0,0,600,848);
@@ -1024,26 +1090,30 @@ function render(cv,pg,n,opt={}){
     if(st.pics&&st.pics.cover){cover(c,st.pics.cover,0,0,600,848);const g=c.createLinearGradient(0,600,0,848);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.45)');c.fillStyle=g;c.fillRect(0,600,600,248)}
     else{scene(c,'night',P,col,7,848,true);if(st.f.style==='kazakh')orn(c,P,col,826);
     hero(c,300,470,150,P,col)}
-    rr(c,40,46,520,170,26);c.fillStyle=col?'#fff':P.ac;c.fill();if(col){c.lineWidth=3;c.strokeStyle='#222';c.stroke()}
-    fit(c,[{t:s.title,cl:col?'#222':'#fff'}],64,56,472,150,46,'center',900);
+    banner(c,s.title);
     c.font='800 18px Nunito';c.fillStyle=col?'#222':'#fff';c.textAlign='center';c.fillText(L.brand,300,800);
   }else if(pg.k==='intro'){
     scene(c,'sky',P,col,11,848,false);if(st.f.style==='kazakh')orn(c,P,col,30);
     if(st.pics&&st.pics.cover){c.save();c.beginPath();c.arc(300,330,178,0,7);c.fillStyle='#fff';c.fill();c.beginPath();c.arc(300,330,170,0,7);c.clip();cover(c,st.pics.cover,130,160,340,340*848/600);c.restore()}
     else hero(c,300,330,170,P,col);
-    rr(c,50,560,500,180,26);c.fillStyle='rgba(255,255,255,.94)';c.fill();if(col){c.lineWidth=3;c.strokeStyle='#222';c.stroke()}
+    paper(c,50,560,500,180,.95);
     fit(c,[{t:L.belongs.replace('{name}',st.f.name||'?'),cl:'#24182f'}],80,575,440,150,40,'center',900);
   }else if(pg.k==='story'){
-    const p=s.pages[pg.i],sc=SCENES.includes(p.scene)?p.scene:'sky',h=500;
-    const pic=st.pics&&st.pics['p'+pg.i];
-    if(pic)cover(c,pic,0,0,600,h+20);
-    else{scene(c,sc,P,col,pg.i*3+5,h,sc==='night');if(st.f.style==='kazakh')orn(c,P,col,24);
-    const left=pg.i%2===0;hero(c,left?120:480,h-120,66,P,col)}
-    rr(c,26,470,548,352,26);c.fillStyle=col?'#fff':'rgba(255,255,255,.95)';c.fill();c.lineWidth=col?3:0;if(col){c.strokeStyle='#222';c.stroke()}
-    if(!opt.textless){const paras=[{t:p.text,cl:'#24182f'}];if(p.text2)paras.push({t:p.text2,cl:'#7a5a8c',it:1});fit(c,paras,54,484,492,310,mx,'left',600)}
+    const p=s.pages[pg.i],sc=SCENES.includes(p.scene)?p.scene:'sky',pic=st.pics&&st.pics['p'+pg.i],S=paperOf();
+    const paras=[{t:p.text,cl:'#24182f'}];if(p.text2)paras.push({t:p.text2,cl:'#7a5a8c',it:1});
+    const size=Math.round(mx*FS()),need=textHeight(c,paras,488,size),ph=Math.max(210,Math.min(400,Math.round(need+size*1.32+104))),py=848-14-ph;
+    if(pic){const iw=pic.naturalWidth||pic.width,ih=pic.naturalHeight||pic.height;
+      if(iw>ih*1.05){ // старая широкая картинка: целиком сверху, без обрезки по бокам, мягко переходит в бумагу
+        c.fillStyle=`rgb(${S.bg})`;c.fillRect(0,0,600,848);const hh=Math.min(py+60,600*ih/iw);cover(c,pic,0,0,600,hh);
+        const g=c.createLinearGradient(0,hh-90,0,hh);g.addColorStop(0,`rgba(${S.bg},0)`);g.addColorStop(1,`rgba(${S.bg},1)`);c.fillStyle=g;c.fillRect(0,hh-90,600,90);
+      }else cover(c,pic,0,0,600,848)}
+    else{scene(c,sc,P,col,pg.i*3+5,848,sc==='night');if(st.f.style==='kazakh')orn(c,P,col,24);
+    const left=pg.i%2===0;hero(c,left?140:460,py-90,70,P,col)}
+    paper(c,26,py,548,ph);
+    if(!opt.textless)fitCap(c,paras,56,py+26,488,ph-84,mx,600);
   }else if(pg.k==='question'){
     scene(c,'garden',P,col,21,360,false);hero(c,300,250,80,P,col);
-    rr(c,26,380,548,440,26);c.fillStyle='#fff';c.fill();c.lineWidth=3;c.strokeStyle=col?'#222':P.ac;c.stroke();
+    paper(c,26,380,548,410,1);
     if(!opt.textless){const paras=[{t:s.question,cl:'#24182f'}];if(s.question2)paras.push({t:s.question2,cl:'#7a5a8c',it:1});fit(c,paras,56,396,488,200,mx+6,'center',800);
     c.font='700 20px '+FF();c.fillStyle='#7a6a88';c.textAlign='left';c.fillText(L.answer,56,640);c.strokeStyle='#cbbfd8';c.lineWidth=2;for(let y=690;y<800;y+=44){c.beginPath();c.moveTo(56,y);c.lineTo(544,y);c.stroke()}}
   }else{
@@ -1054,7 +1124,7 @@ function render(cv,pg,n,opt={}){
     if(s.dreamHint){c.font='italic 600 18px '+FF();c.fillStyle='#9a8aa8';c.fillText(s.dreamHint,300,700)}
     c.font='700 20px '+FF();c.fillStyle='#24182f';c.textAlign='left';c.fillText((st.f.name||'')+',  '+L.date+' ______',56,790);
   }
-  if(pg.k!=='cover'){c.font='800 16px Nunito';c.fillStyle='#9a8aa8';c.textAlign='center';c.fillText(String(n),300,840)}
+  if(pg.k!=='cover')pageNum(c,n,pg.k==='story'?848-14-24:826);
   if(opt.wm){c.save();c.translate(300,424);c.rotate(-.5);c.font='900 74px Nunito';c.fillStyle='rgba(255,255,255,.35)';c.strokeStyle='rgba(46,26,71,.18)';c.lineWidth=2;c.textAlign='center';const w={ru:'ПРЕВЬЮ',kk:'ҮЛГІ',en:'PREVIEW'}[st.ui];c.fillText(w,0,0);c.strokeText(w,0,0);c.restore()}
 }
 
@@ -1182,6 +1252,34 @@ ${f.version==='muslim'?`MUSLIM FAMILY VERSION: values through Islamic ethics (sa
 }
 function momHead(f,theme){return `HEROINE: the mother herself, name "${f.name}", called "${f.nick}" by loved ones. AUDIENCE: an adult mother reading it for herself in the evening; the story gives her warmth, support and an inner resource.
 THEME: ${theme}.${f.sit?` What is happening now, in her words: "${f.sit}".`:''}`}
+// Уникальность сюжета (решение Томирис 16.12.2026): скелет «путь героя» один, а сюжет каждый раз новый.
+// Сайт выбирает сочетание «приключение + волшебное место + помощник», которого у этой семьи ещё не было,
+// и передаёт ИИ названия прошлых сказок с запретом повторять их образы.
+const PLOT={
+ quest:['find something precious that got lost','rescue a new friend who is in trouble','deliver an important message or gift on time','repair something broken that many creatures need','help prepare a festival or celebration','guard something special through one night','solve a gentle riddle or puzzle','grow or wake up something magical','bring back a lost sound, colour or light','swap places for a day with a magical creature','build a bridge, boat or house together with new friends','follow a mysterious map or footprints','return a lost baby creature to its home','calm a storm, wind or wave that is upset','teach a magical creature something the hero knows','win a kind, friendly contest by helping others'],
+ world:['a city in the clouds','an underwater kingdom with glowing shells','a forest of glowing mushrooms','the endless steppe under a huge starry sky','snowy mountains with a warm cave inside','a tiny world under the bed or behind the wardrobe','a toy shop that comes alive at night','the Moon and its quiet silver valleys','a train that travels through dreams','an island where it is always sunset','a library where books open into worlds','a garden where flowers can talk','a desert of golden sand with a kind caravan','a lighthouse by a gentle sea','a village of tiny houses in the tree roots','a rainbow river with floating lanterns','a winter yurt village under the northern lights','a sky full of paper kites and birds'],
+ helper:['a wise old turtle','a talking star that fell to earth','a gentle wind with a quiet voice','a curious little cloud','an old owl who loves riddles','a firefly who is afraid of nothing','a kind snowflake','a friendly paper boat','a moon rabbit','a tiny dragon who is still learning','a singing fish','a patient old tree','a lantern with a warm heart','a fox who keeps promises','a hedgehog who makes maps','a whale who sings lullabies']};
+const PLOT_LOCAL='skz-plots';
+async function pastPlots(){
+  let rows=[];
+  if(ACC.sess)try{rows=await (await sbAuth('/rest/v1/skazka_stories?select=title,seed:story->seed&order=created_at.desc&limit=30')).json()}catch(e){rows=[]}
+  let loc=[];try{loc=JSON.parse(localStorage.getItem(PLOT_LOCAL)||'[]')}catch(e){}
+  const all=[...(Array.isArray(rows)?rows:[]),...loc],seen=new Set(),out=[];
+  for(const r of all){const k=(r&&r.title)||'';if(!k||seen.has(k))continue;seen.add(k);out.push({title:String(k).slice(0,90),seed:r.seed||null})}
+  return out.slice(0,20);
+}
+function pickSeed(past,avoid){
+  const used={quest:new Set(),world:new Set(),helper:new Set()};
+  for(const p of [...past.map(x=>x.seed),avoid])if(p)for(const k in used)if(p[k])used[k].add(p[k]);
+  const pick=k=>{const free=PLOT[k].filter(x=>!used[k].has(x)),arr=free.length?free:PLOT[k];return arr[Math.floor(Math.random()*arr.length)]};
+  return{quest:pick('quest'),world:pick('world'),helper:pick('helper')};
+}
+function rememberPlot(story){try{const l=JSON.parse(localStorage.getItem(PLOT_LOCAL)||'[]');l.unshift({title:story.title,seed:story.seed||null});localStorage.setItem(PLOT_LOCAL,JSON.stringify(l.slice(0,30)))}catch(e){}}
+async function makeSeed(avoid){const past=await pastPlots().catch(()=>[]);const seed=pickSeed(past,avoid);st.plot={seed,past};return seed}
+function plotLine(){
+  const P=st.plot;if(!P||!P.seed)return'';const q=x=>x.replace(/["«»\n]/g,"'");
+  return `\nUNIQUENESS: this family must get a new, one-of-a-kind story every time. Keep the topic, the goal and the hero's journey, but build the plot around these fresh ingredients: adventure: ${P.seed.quest}; magical place: ${P.seed.world}; magical helper: ${P.seed.helper} (a fairy-tale being, not a pet or a relative). Adapt them freely so they serve the topic. Invent a fresh, unexpected fairy-tale image for the difficulty itself; avoid the most common clichés (a grey cloud, a shadow monster, a magic flashlight) unless you give them a truly new twist.${P.past.length?`\nPrevious stories of this family (never repeat their plots, images for the difficulty, helpers, places or titles): ${P.past.map(x=>`"${q(x.title)}"`).join('; ')}.`:''}`;
+}
 function childHead(f,theme){return `CHILD AND HERO: name "${f.name}", pet name "${f.nick}", ${f.gender==='m'?'boy':'girl'} (use this gender consistently). The hero is ${({child:'the child themself',toy:"the child's favourite toy, with the child beside it",animal:'an animal with the child\'s name and traits'})[f.hero]}.
 GOAL: ${f.goal==='cope'?'therapeutic story: help the child cope with a difficult situation (the difficulty becomes a character the hero learns to handle)':'self-belief story: strengthen a quality for the future; the hero repeatedly proves it, the child hears warm "I can" messages about themselves, and near the end the hero briefly glimpses their future self (grown up) using this quality to make a dream come true'}; topic: ${theme}.${f.goal==='cope'&&f.sit?` Situation from the parent: "${f.sit}".`:''}`}
 function prompt(){
@@ -1189,7 +1287,7 @@ function prompt(){
   const mom=f.age==='mom',theme=f.theme==='own'&&!mom?`${f.ownTheme.trim()} (written by the parent)`:([...THEMES.cope,...THEMES.grow,...THEMES.mom].find(x=>x[0]===f.theme)||['','','','support'])[3];
   return `You write one personalized bedtime fairy tale for a printed children's booklet.
 ${mom?momHead(f,theme):childHead(f,theme)}
-${mom?'HER WORLD (her own words)':"CHILD'S WORLD (free text from the parent)"}: "${f.world}". Weave 2-4 of these real details into the story naturally, as small surprises the reader will recognise; never list them all at once. If it is empty, invent cosy neutral details.${thingsLine(f)}
+${mom?'HER WORLD (her own words)':"CHILD'S WORLD (free text from the parent)"}: "${f.world}". Weave 2-4 of these real details into the story naturally, as small surprises the reader will recognise; never list them all at once. If it is empty, invent cosy neutral details.${thingsLine(f)}${plotLine()}
 ENDING: the last page has warm, bright closing lines where the hero says in their own simple words what they understood (the lesson). It must sound like the child's own discovery, not a lecture.
 STRUCTURE (hero's journey): exactly ${steps.length} story pages, one per step in this order:
 ${steps.map((s,i)=>`${i+1}. ${s}`).join('\n')}
@@ -1262,12 +1360,14 @@ async function generate(){
   if(badText(f.sit+' '+f.world+' '+(f.theme==='own'?f.ownTheme:'')+' '+st.things.map(x=>x.cap||'').join(' '))){showErr(t(f.age==='mom'?'refuseMom':'refuse'));return}
   try{
     await describeThings();
+    await makeSeed();
     let r=await ask(prompt());
     if(r===null){r=demoStory();st.demo=true}else st.demo=false;
     if(r.refuse){showErr(t(f.age==='mom'?'refuseMom':'refuse'));return}
     if(!r.pages||!r.pages.length)throw new Error('bad');
     const need=AGE_STEPS[f.age].length;r.pages=r.pages.slice(0,need);while(r.pages.length<need)r.pages.push({text:'…',scene:'sky'});
     if(st.photoAI&&st.img)r.photoAI=true; // запомнить: обложку рисовать по фото (нужно, если вкладку перезагрузят)
+    if(!st.demo&&st.plot){r.seed=st.plot.seed;rememberPlot(r)}
     st.story=r;st.pics={};picsRun++;st.paid=false;st.regen=3;st.editing=-1;st.sid=null;st.savedJSON='';
     await document.fonts.load('900 40px Nunito');await document.fonts.load('600 20px Nunito');
     show('res');renderRes();track('generated');saveStory();

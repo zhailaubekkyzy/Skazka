@@ -97,7 +97,7 @@ async function gemini(parts, aspect) {
 
 // Одна попытка у ChatGPT. С фото или образцом — через edits (картинки идут как образцы), без них — generations.
 async function openai(model, prompt, images, kind, quality) {
-  const size = kind === 'cover' ? '1024x1536' : '1536x1024';
+  const size = kind === 'sheet' ? '1536x1024' : '1024x1536'; // обложка и страницы — вертикально (картинка на весь лист), листы героев — широкие
   let r;
   if (images.length) {
     const fd = new FormData();
@@ -162,8 +162,8 @@ module.exports = async function handler(req, res) {
       : kind === 'sheet'
       ? `This is a PROPS AND COMPANIONS SHEET for the illustrator, not a story scene: draw each of these once, side by side, clearly separated, on a plain softly glowing light background with no scenery and without the main character: ${scene}`
       : kind === 'cover'
-      ? `This is the book cover: the main character in the centre, large and close (about half of the picture height), inviting magical night-time atmosphere, leave calm empty space at the top for a title (but do not write any title). Story: ${cut(b.title, 120)}. Scene: ${scene}`
-      : `Scene: ${scene} The main character is clearly visible and recognisable.`,
+      ? `This is the book cover: the main character in the centre, large and close (about half of the picture height), inviting magical night-time atmosphere, leave the top fifth of the picture calm and simple (sky, soft light) because a title ribbon will be placed there (but do not write any title). Story: ${cut(b.title, 120)}. Scene: ${scene}`
+      : `Scene: ${scene} The main character is clearly visible and recognisable. Vertical full-page composition: keep the main character, faces and the action in the upper 60% of the picture; the bottom 35% must be calm and simple (ground, grass, floor, water, sky or soft shadow) with no faces and no important details, because the page text will be placed there.`,
     photo ? 'Use the attached photo only as a likeness reference for the main character, redrawn fully in the illustration style. LIKENESS IS THE TOP PRIORITY: keep face shape, eye shape, eyebrows, nose, smile, ears, hairstyle, hair colour and skin tone, and every distinctive mark; never make the child look older, thinner or like a different child. Do not copy the photo background or clothing if the scene needs different ones.' : '',
     refs.length === 1 ? `The attached cover illustration shows how the main character looks: keep the same character design, face, hair, clothing${style === 'coloring' ? '' : ' and colours'}, and the same art style. Do not copy its composition or background: draw the new scene.` : '',
     refs.length > 1 ? `The attached reference images are the book cover and character sheets: they show exactly how the main character, the companions and the important objects look. Keep every design, face, hair, clothing${style === 'coloring' ? '' : ' and colours'} exactly the same, and the same art style. If an object or companion looks different on different references, follow the props and companions sheet. Do not copy their composition or background: draw the new scene.` : '',
@@ -178,7 +178,7 @@ module.exports = async function handler(req, res) {
   if (photo) parts.push({ inlineData: { mimeType: photo.mime, data: photo.data } });
   refs.forEach(x => parts.push({ inlineData: { mimeType: x.mime, data: x.data } }));
   if (fix) parts.push({ inlineData: { mimeType: prev.mime, data: prev.data } });
-  const aspect = kind === 'cover' ? '3:4' : '5:4';
+  const aspect = kind === 'sheet' ? '5:4' : '3:4';
 
   const images = [photo, ...refs, fix ? prev : null].filter(Boolean);
   const noPhotoText = text.split('\n').filter(l => !l.startsWith('Use the attached photo')).join('\n');
