@@ -9,15 +9,15 @@ const MODEL = process.env.GEMINI_IMAGE_MODEL || 'gemini-2.5-flash-image';
 
 // Стили словами, без брендов и студий (жёсткое правило проекта).
 const STYLE = {
-  kazakh: 'Kazakh folk fairy-tale illustration: warm golden and terracotta palette, steppe, yurts, felt and ornament motifs (koshkar-muiz), flat decorative shapes with soft gradients',
-  cartoon3d: 'soft 3D animated-film look: rounded friendly shapes, big expressive eyes, gentle global illumination, warm saturated colours',
-  anime: 'Japanese anime illustration: clean line art, soft cel shading, bright pastel sky, expressive eyes',
-  watercolor: 'delicate watercolour picture-book illustration: soft washes, visible paper texture, light pencil lines, airy pastel colours',
-  clay: 'handmade clay and felt diorama: plasticine characters, felt textures, miniature set, soft studio light',
-  coloring: 'black-and-white colouring-book line art: clean bold outlines, no shading, no grey, pure white background, large areas to colour',
-  faceless: 'gentle minimalist picture-book illustration where characters have no facial features (blank faces), soft muted colours, simple shapes',
+  kazakh: 'Kazakh folk fairy-tale book illustration: warm golden, terracotta, turquoise and deep blue palette; steppe, yurts, felt and Kazakh ornament motifs (koshkar-muiz) on clothes, carpets and yurts; flat decorative shapes with soft gradients and a gentle paper texture',
+  cartoon3d: '3D animated feature-film render: soft rounded characters with big expressive eyes, smooth skin with gentle subsurface glow, volumetric warm light, soft depth of field, rich saturated colours, cinematic but cosy',
+  anime: 'Japanese anime film illustration: clean confident line art, soft cel shading, luminous hand-painted backgrounds with detailed skies and clouds, expressive eyes, gentle pastel and twilight colours',
+  watercolor: 'delicate watercolour picture-book illustration: loose soft washes, white paper showing through, visible paper texture, light pencil lines, soft edges, airy pastel colours',
+  clay: 'handmade stop-motion look: characters sculpted from plasticine and felt with visible fingerprints and stitches, a miniature handmade set, soft warm studio light, shallow depth of field; the scene fills the whole picture, with no box, frame, table or room edges around it',
+  coloring: 'black-and-white colouring page for children: clean bold black outlines only, pure white everywhere else, no colour at all, no grey, no shading, no gradients, no hatching, no border or frame; large simple closed shapes that are easy to colour in. Ignore any colours mentioned below',
+  faceless: 'gentle minimalist picture-book illustration in the modest faceless tradition: every person and animal has a completely smooth blank face with no eyes, no eyebrows, no nose and no mouth; feelings are shown only through posture, gestures and colour; soft muted earthy colours, simple rounded shapes, light paper texture',
 };
-const SAFE = 'A warm, calm, safe bedtime picture-book illustration for young children. No text, letters, words, numbers, logos, watermarks, signatures or speech bubbles. No famous or copyrighted characters. Nothing scary, violent or sad.';
+const SAFE = 'A warm, calm, safe bedtime picture-book illustration for young children. The picture fills the whole image edge to edge, with no frame, border or margins. No text, letters, words, numbers, logos, watermarks, signatures or speech bubbles. No famous or copyrighted characters. Nothing scary, violent or sad.';
 
 const cut = (s, n) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, n);
 
@@ -88,10 +88,10 @@ module.exports = async function handler(req, res) {
     SAFE,
     `Main character: ${who}${look ? '. Look: ' + look : ''}.`,
     kind === 'cover'
-      ? `This is the book cover: the main character in the centre, inviting magical night-time atmosphere, leave calm empty space at the top for a title (but do not write any title). Story: ${cut(b.title, 120)}. Scene: ${scene}`
-      : `Scene: ${scene}`,
+      ? `This is the book cover: the main character in the centre, large and close (about half of the picture height), inviting magical night-time atmosphere, leave calm empty space at the top for a title (but do not write any title). Story: ${cut(b.title, 120)}. Scene: ${scene}`
+      : `Scene: ${scene} The main character is clearly visible and recognisable.`,
     photo ? 'Use the attached photo only as a likeness reference for the main character (face, hair, skin tone), redrawn fully in the illustration style. Do not copy the photo background or clothing if the scene needs different ones.' : '',
-    ref ? 'The attached cover illustration shows how the main character looks: keep the same character design, face, hair, clothing and colours, and the same art style.' : '',
+    ref ? 'The attached cover illustration shows how the main character looks: keep the same character design, face, hair, clothing and colours, and the same art style. Do not copy its composition or background: draw the new scene.' : '',
   ].filter(Boolean).join('\n');
   const parts = [{ text }];
   if (photo) parts.push({ inlineData: { mimeType: photo.mime, data: photo.data } });
