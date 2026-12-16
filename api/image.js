@@ -7,7 +7,11 @@ const crypto = require('crypto');
 const SB_URL = 'https://uiyfgfltxnbquhhnltzg.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVpeWZnZmx0eG5icXVoaG5sdHpnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0MTYzOTksImV4cCI6MjExMjk5MjM5OX0.SzMRdNPGbpYBbyHDhuVhZtokQd9o8DomHOgId9XFv90';
 const MODEL = process.env.GEMINI_IMAGE_MODEL || 'gemini-2.5-flash-image';
-const OAI_MODELS = [...new Set([process.env.OPENAI_IMAGE_MODEL || 'gpt-image-2.6-flare', 'gpt-image-2'])];
+const OAI_MAIN = process.env.OPENAI_IMAGE_MODEL || 'gpt-image-2.6-flare';
+// Проверено 16.12.2026: Flare красивее и точнее по фото, но 3D, пластилин и аниме рисует как обычную живопись.
+// gpt-image-2 держит эти три стиля по-настоящему. Остальные стили — Flare.
+const STYLE_MODEL = { cartoon3d: 'gpt-image-2', clay: 'gpt-image-2', anime: 'gpt-image-2' };
+const oaiModels = style => [...new Set([STYLE_MODEL[style] || OAI_MAIN, OAI_MAIN, 'gpt-image-2'])];
 const OAI_QUALITY = process.env.OPENAI_IMAGE_QUALITY || 'low';
 
 // Стили словами, без брендов и студий (жёсткое правило проекта).
@@ -19,6 +23,16 @@ const STYLE = {
   clay: 'handmade stop-motion look: characters sculpted from plasticine and felt with visible fingerprints and stitches, a miniature handmade set, soft warm studio light, shallow depth of field; the scene fills the whole picture, with no box, frame, table or room edges around it',
   coloring: 'black-and-white colouring page for children: clean bold black outlines only, pure white everywhere else, no colour at all, no grey, no shading, no gradients, no hatching, no border or frame; large simple closed shapes that are easy to colour in. Ignore any colours mentioned below',
   faceless: 'gentle minimalist picture-book illustration in the modest faceless tradition: every person and animal has a completely smooth blank face with no eyes, no eyebrows, no nose and no mouth; feelings are shown only through posture, gestures and colour; soft muted earthy colours, simple rounded shapes, light paper texture',
+};
+// Техника рисования — повторяем в конце промпта коротко и жёстко: без этого художник рисует все стили одинаковой «книжной живописью».
+const TECH = {
+  kazakh: 'flat decorative folk-art illustration with Kazakh ornament borders and patterns, flat colour shapes, not realistic, not a painting',
+  cartoon3d: 'a 3D computer-animated film render: smooth 3D-modelled characters and objects with soft studio lighting, NOT a drawing or painting',
+  anime: 'Japanese anime cel animation frame: clean thin outlines, flat cel shading with hard-edged shadows, NOT a painting',
+  watercolor: 'loose transparent watercolour on white paper with visible blooms and wet edges, lots of white paper, NOT oil or digital painting',
+  clay: 'a photograph of a real handmade plasticine and felt miniature scene: visible clay texture and fingerprints, felt fabric, real shallow depth of field, NOT a drawing',
+  coloring: 'black outline colouring page, no colour',
+  faceless: 'soft minimalist flat picture-book illustration, blank faces',
 };
 // Последняя строка промпта: модель сильнее слушается того, что в конце.
 const STYLE_END = {
@@ -138,6 +152,7 @@ module.exports = async function handler(req, res) {
     photo || ref ? LIKENESS[style] : '',
     (photo || ref) && style !== 'coloring' && style !== 'faceless' ? STYLISE : '',
     fix ? `This is a redraw. The last attached image is the previous version of this picture: keep everything that is fine (same character, composition and style) and change only this: ${fix}` : '',
+    `Rendering technique (most important, the whole picture must clearly look like this): ${TECH[style]}.`,
     STYLE_END[style] || '',
   ].filter(Boolean).join('\n');
   const parts = [{ text }];
@@ -151,7 +166,7 @@ module.exports = async function handler(req, res) {
   let img = null, by = '';
   // 1) ChatGPT: сначала основная модель, потом запасная; при отказе с фото — без фото.
   if (process.env.OPENAI_API_KEY) {
-    for (const m of OAI_MODELS) {
+    for (const m of oaiModels(style)) {
       try { img = await openai(m, text, images, kind); } catch (e) { console.error(String(e)); }
       if (!img && photo) { try { img = await openai(m, noPhotoText, images.filter(x => x !== photo), kind); } catch (e) { console.error(String(e)); } }
       if (img) { by = m; break; }
