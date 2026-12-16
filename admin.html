@@ -64,7 +64,7 @@ let timer=0,items=[];
 async function rpc(name,args){const r=await fetch(SB.url+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:SB.key,Authorization:'Bearer '+SB.key,'Content-Type':'application/json'},body:JSON.stringify(args||{})});if(!r.ok)throw new Error('sb '+r.status);return r.json()}
 const money=n=>Number(n).toLocaleString('ru-RU')+' ₸';
 const when=d=>d?new Date(d).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
-const plan=p=>p==='set'?'Сборник из 7 сказок':'1 сказка';
+const plan=p=>p==='set'?'Сборник из 7 сказок':p==='hard'?'📕 Твёрдый переплёт сборника':'1 сказка';
 const waShow=n=>n?'+'+n:'';
 
 async function start(){
@@ -96,11 +96,11 @@ function card(x){
   return `<div class="card ${x.status==='wait'?'wait':auto?'auto':''}">
     <div class="row"><span class="sum">${money(x.amount)}</span><span class="code" title="Код в комментарии к переводу">${esc(x.code)}</span></div>
     <div class="who">${esc(x.name||'—')}${tel?` · <a href="tel:${esc(tel)}">${esc(x.phone)}</a>`:''}</div>
-    <div class="meta">${esc(plan(x.plan))}${x.hard?' + <b>📕 твёрдый переплёт</b>':''}${x.promo?' · промокод <b>'+esc(x.promo)+'</b>':''} · ${x.paid_at?'оплата '+when(x.paid_at):'заявка '+when(x.created_at)} ${st}</div>${rc}
-    <p class="tale">Сказка: <b>${esc(x.title||'')}</b>${x.child?' · герой: '+esc(x.child):''}</p>
+    <div class="meta">${esc(plan(x.plan))}${x.hard&&x.plan!=='hard'?' + <b>📕 твёрдый переплёт</b>':''}${x.promo?' · промокод <b>'+esc(x.promo)+'</b>':''} · ${x.paid_at?'оплата '+when(x.paid_at):'заявка '+when(x.created_at)} ${st}</div>${rc}
+    <p class="tale">${x.plan==='hard'?'Заказ из сказки':'Сказка'}: <b>${esc(x.title||'')}</b>${x.child?' · герой: '+esc(x.child):''}</p>
     <div class="btns">${auto?`<button class="ok" data-id="${x.id}" data-ok="1">✅ Всё верно, деньги пришли</button><button class="no" data-id="${x.id}" data-ok="0">Нет оплаты — закрыть</button>`:done
       ?`<button class="no small" data-id="${x.id}" data-ok="${x.status==='ok'?0:1}">${x.status==='ok'?'Отменить — закрыть обратно':'Всё же пришла — открыть'}</button>`
-      :`<button class="ok" data-id="${x.id}" data-ok="1">✅ Деньги пришли — открыть</button><button class="no" data-id="${x.id}" data-ok="0">Нет оплаты</button>`}</div></div>`;
+      :`<button class="ok" data-id="${x.id}" data-ok="1">✅ Деньги пришли${x.plan==='hard'?'':' — открыть'}</button><button class="no" data-id="${x.id}" data-ok="0">Нет оплаты</button>`}</div></div>`;
 }
 function render(){
   const wait=items.filter(x=>x.status==='wait'),auto=items.filter(x=>x.status==='auto'),fresh=items.filter(x=>x.status==='new'),done=items.filter(x=>x.status==='ok'||x.status==='no');
@@ -115,7 +115,7 @@ function render(){
 app.addEventListener('click',async e=>{
   const b=e.target.closest('button[data-id]');if(!b)return;
   const x=items.find(i=>String(i.id)===b.dataset.id),ok=b.dataset.ok==='1';if(!x)return;
-  const q=x.status==='auto'?(ok?`Отметить, что деньги от ${x.name} (${money(x.amount)}) пришли?`:`Закрыть сказку «${x.title}» для ${x.name}? Денег в Kaspi нет.`):ok?`Открыть сказку «${x.title}» для ${x.name}?\n${money(x.amount)}, код ${x.code}${x.plan==='set'?'\nСборник: ещё 6 сказок она откроет сама.':''}`:x.status==='ok'?`Закрыть обратно сказку «${x.title}» для ${x.name}?`:`Отметить, что оплату от ${x.name} (${money(x.amount)}, код ${x.code}) не нашли?`;
+  const q=x.plan==='hard'?(ok?`Отметить, что оплата за твёрдый переплёт от ${x.name} (${money(x.amount)}, код ${x.code}) пришла?\nПотом напишите ей в WhatsApp про печать и доставку.`:`Отметить, что оплату за переплёт от ${x.name} не нашли?`):x.status==='auto'?(ok?`Отметить, что деньги от ${x.name} (${money(x.amount)}) пришли?`:`Закрыть сказку «${x.title}» для ${x.name}? Денег в Kaspi нет.`):ok?`Открыть сказку «${x.title}» для ${x.name}?\n${money(x.amount)}, код ${x.code}${x.plan==='set'?'\nСборник: ещё 6 сказок она откроет сама.':''}`:x.status==='ok'?`Закрыть обратно сказку «${x.title}» для ${x.name}?`:`Отметить, что оплату от ${x.name} (${money(x.amount)}, код ${x.code}) не нашли?`;
   if(!confirm(q))return;
   b.disabled=true;
   try{const r=await rpc('skazka_admin_decide',{p_key:KEY,p_id:x.id,p_ok:ok});if(r.status!=='ok')throw 0}catch(e){alert('Не получилось. Проверьте интернет и попробуйте ещё раз.');b.disabled=false;return}
@@ -173,17 +173,24 @@ async function promoLoad(){
 async function shopInit(){
   const el=$('shop');let r;try{r=await rpc('skazka_admin_settings',{p_key:KEY})}catch(e){return}if(r.status!=='ok')return;
   el.hidden=false;
-  el.innerHTML=`<h2>💬 WhatsApp и переплёт</h2><p class="sub" style="margin:-4px 0 8px">Сюда мамы отправляют код заказа после оплаты. Номер можно поменять в любой момент — на сайте он сменится сразу.</p>
-  <div class="pr"><label>WhatsApp для «1 сказка»<input id="waOne" type="tel" placeholder="+7 7__ ___ __ __" value="${esc(waShow(r.wa_one))}"></label>
-    <label>WhatsApp для «Сборник из 7 сказок»<input id="waSet" type="tel" placeholder="+7 7__ ___ __ __" value="${esc(waShow(r.wa_set))}"></label>
-    <label style="display:flex;gap:10px;align-items:center;color:#24182f"><input id="hardEarly" type="checkbox" style="width:22px;height:22px;flex:none" ${r.hard_early?'checked':''}> Твёрдый переплёт по ранней цене 9 999 ₸ — мама ждёт до 30 дней (выключите — станет 19 990 ₸)</label>
-    <p class="meta">Если номер для сборника пустой, используется номер для 1 сказки. Если оба пустые, на сайте будет простая кнопка «Я оплатила» без WhatsApp.</p>
-    <button class="ok" id="shopSave" type="button" style="width:100%;margin-top:6px">Сохранить</button><p class="msg" id="shopMsg"></p></div>`;
-  $('shopSave').onclick=async()=>{const m=$('shopMsg');m.style.color='';$('shopSave').disabled=true;
-    try{const x=await rpc('skazka_admin_settings_save',{p_key:KEY,p_wa_one:$('waOne').value,p_wa_set:$('waSet').value,p_hard_early:$('hardEarly').checked});
+  el.innerHTML=`<h2>📱 Ваш WhatsApp для оплат</h2>
+  <div class="pr"><p class="meta" style="margin-top:0;color:#24182f">Как это работает: мама оплатила в Kaspi → нажала на сайте зелёную кнопку «Я оплатила» → у неё открылся WhatsApp с готовым сообщением <b>на этот номер</b>: код заказа, сумма, имя. Вы находите здесь карточку с этим кодом, сверяете с Kaspi Pay и нажимаете «Деньги пришли».</p>
+    <label>Номер для оплаты 1 сказки<input id="waOne" type="tel" placeholder="+7 7__ ___ __ __" value="${esc(waShow(r.wa_one))}"></label>
+    <label>Номер для оплаты сборника и твёрдого переплёта<input id="waSet" type="tel" placeholder="тот же, если пусто" value="${esc(waShow(r.wa_set))}"></label>
+    <p class="meta">Можно один и тот же номер. Если второе поле пустое — пишут на первый. Пока оба пустые, мамы видят простую кнопку «Я оплатила» без WhatsApp.</p>
+    <button class="ok" data-save type="button" style="width:100%;margin-top:6px">Сохранить номера</button></div>
+  <h2>📕 Цена твёрдого переплёта</h2>
+  <div class="pr"><p class="meta" style="margin-top:0;color:#24182f">Переплёт мамы заказывают в самом конце, после сборки книги, и только если купили сборник из 7 сказок.</p>
+    <label style="display:flex;gap:10px;align-items:center;color:#24182f"><input type="radio" name="hp" id="hpEarly" style="width:22px;height:22px;flex:none" ${r.hard_early?'checked':''}> <span><b>9 999 ₸</b> — ранняя цена: мама ждёт книгу до 30 дней</span></label>
+    <label style="display:flex;gap:10px;align-items:center;color:#24182f"><input type="radio" name="hp" id="hpFull" style="width:22px;height:22px;flex:none" ${r.hard_early?'':'checked'}> <span><b>19 990 ₸</b> — обычная цена</span></label>
+    <button class="ok" data-save type="button" style="width:100%;margin-top:10px">Сохранить цену</button></div>
+  <p class="msg" id="shopMsg"></p>`;
+  const save=async e=>{const m=$('shopMsg'),btn=e.target;m.style.color='';btn.disabled=true;
+    try{const x=await rpc('skazka_admin_settings_save',{p_key:KEY,p_wa_one:$('waOne').value,p_wa_set:$('waSet').value,p_hard_early:$('hpEarly').checked});
       if(x.status==='badphone')m.textContent='Проверьте номер: нужен полный номер с кодом страны, например +7 701 123 45 67.';
       else if(x.status!=='ok')throw 0;else{m.style.color='#2e9d5b';m.textContent='Сохранено ✓'}}
-    catch(e){m.textContent='Не получилось. Проверьте интернет.'}finally{$('shopSave').disabled=false}};
+    catch(e){m.textContent='Не получилось. Проверьте интернет.'}finally{btn.disabled=false}};
+  el.querySelectorAll('[data-save]').forEach(x=>x.onclick=save);
 }
 start();
 </script>

@@ -193,3 +193,9 @@ grant execute on function skazka_admin_setup(text), skazka_admin_has(), skazka_a
 --   skazka_admin_settings(p_key), skazka_admin_settings_save(p_key, wa_one, wa_set, hard_early) — «8 7xx…» превращается в «7 7xx…»
 --   skazka_pay_request(story, plan, name, phone default '', promo default null, hard default false): переплёт только к 'set', +цена переплёта
 --   skazka_pay_status и skazka_admin_list отдают hard
+
+-- ===== Переплёт отдельным заказом (16.12.2026, миграция skazka_hard_order) =====
+--   plan допускает 'hard'; skazka_has_set(uid) — купил ли сборник (ok/auto)
+--   skazka_hard_request(story, name) — заявка на переплёт (только с купленным сборником), цена skazka_hard_price()
+--   skazka_pay_status: + set, + hard (последняя заявка на переплёт); pay — без 'hard'
+--   skazka_admin_decide: заявка 'hard' не меняет сказку и сборник; skazka_pay_request не берёт заявки 'hard'
