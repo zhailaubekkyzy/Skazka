@@ -39,6 +39,10 @@ input{width:100%;font:600 18px Nunito,system-ui,sans-serif;padding:12px 14px;bor
 .top button{background:rgba(255,255,255,.12);color:#fff}
 .rc{margin:8px 0 0;background:#f6f3fc;border-radius:12px;padding:8px 12px;font-size:14px}.rc b{font-weight:900}.why{color:#a3123f}
 .card.auto{box-shadow:0 0 0 3px #7fd1a1}
+.pr{background:#fff;border-radius:20px;padding:16px;margin-bottom:12px}.pr summary{font-weight:900;font-size:18px;cursor:pointer}
+.pr label{display:block;margin:10px 0 0;font-size:14px;color:#6b5b78}.pr input{width:100%;box-sizing:border-box}
+.pr .two{display:flex;gap:8px}.pr .two>*{flex:1}
+.pc{border-top:1px solid #eee;padding:10px 0}.pc.off{opacity:.5}.pc .code{font-size:18px}
 .hint{background:rgba(255,255,255,.08);color:#dfe5fb;border-radius:16px;padding:12px 14px;font-size:14px}
 </style>
 </head>
@@ -47,6 +51,7 @@ input{width:100%;font:600 18px Nunito,system-ui,sans-serif;padding:12px 14px;bor
   <div class="top"><h1>Оплаты</h1><button class="small" id="outBtn" hidden>Выйти</button></div>
   <p class="sub">Мама, я в сказке! · видите только вы</p>
   <div id="app"></div>
+  <div id="promo" hidden></div>
 </div>
 <script>
 // Страница Томирис: кто оплатил и кнопка «открыть сказку». Пароль хранится только в этом браузере; в базе — его хэш.
@@ -78,7 +83,7 @@ async function load(first){
   let r;try{r=await rpc('skazka_admin_list',{p_key:KEY})}catch(e){if(!first)app.insertAdjacentHTML('afterbegin','<p class="hint">Нет связи с базой. Обновим через минуту.</p>');schedule();return false}
   if(r.status!=='ok'){KEY='';try{localStorage.removeItem('skz-admin')}catch(e){}if(!first)start();return false}
   try{localStorage.setItem('skz-admin',KEY)}catch(e){}
-  items=r.items||[];render();schedule();return true;
+  items=r.items||[];render();schedule();if($('promo').hidden)promoInit();return true;
 }
 function schedule(){clearTimeout(timer);timer=setTimeout(()=>{if(KEY)load()},30000)}
 function card(x){
@@ -89,7 +94,7 @@ function card(x){
   return `<div class="card ${x.status==='wait'?'wait':auto?'auto':''}">
     <div class="row"><span class="sum">${money(x.amount)}</span><span class="code" title="Код в комментарии к переводу">${esc(x.code)}</span></div>
     <div class="who">${esc(x.name||'—')} · <a href="tel:${esc(tel)}">${esc(x.phone||'')}</a></div>
-    <div class="meta">${esc(plan(x.plan))} · ${x.paid_at?'оплата '+when(x.paid_at):'заявка '+when(x.created_at)} ${st}</div>${rc}
+    <div class="meta">${esc(plan(x.plan))}${x.promo?' · промокод <b>'+esc(x.promo)+'</b>':''} · ${x.paid_at?'оплата '+when(x.paid_at):'заявка '+when(x.created_at)} ${st}</div>${rc}
     <p class="tale">Сказка: <b>${esc(x.title||'')}</b>${x.child?' · герой: '+esc(x.child):''}</p>
     <div class="btns">${auto?`<button class="ok" data-id="${x.id}" data-ok="1">✅ Всё верно, деньги пришли</button><button class="no" data-id="${x.id}" data-ok="0">Нет оплаты — закрыть</button>`:done
       ?`<button class="no small" data-id="${x.id}" data-ok="${x.status==='ok'?0:1}">${x.status==='ok'?'Отменить — закрыть обратно':'Всё же пришла — открыть'}</button>`
@@ -114,7 +119,54 @@ app.addEventListener('click',async e=>{
   try{const r=await rpc('skazka_admin_decide',{p_key:KEY,p_id:x.id,p_ok:ok});if(r.status!=='ok')throw 0}catch(e){alert('Не получилось. Проверьте интернет и попробуйте ещё раз.');b.disabled=false;return}
   load();
 });
-$('outBtn').onclick=()=>{KEY='';try{localStorage.removeItem('skz-admin')}catch(e){}clearTimeout(timer);$('outBtn').hidden=true;start()};
+$('outBtn').onclick=()=>{KEY='';$('promo').hidden=true;try{localStorage.removeItem('skz-admin')}catch(e){}clearTimeout(timer);$('outBtn').hidden=true;start()};
+// Промокоды: только для 1 сказки (сборник без скидок). Цена считается от 1 990 ₸ и округляется до 10 ₸.
+const pPrice=p=>Math.round(1990*(100-p)/1000)*10;
+function promoInit(){
+  const el=$('promo');el.hidden=false;
+  const until=new Date(Date.now()+30*864e5).toISOString().slice(0,10);
+  el.innerHTML=`<h2>🎟 Промокоды</h2><p class="sub" style="margin:-4px 0 8px">Только для 1 сказки. На сборник промокод не действует. Один человек может использовать один промокод один раз.</p>
+  <details class="pr"><summary>+ Новый промокод</summary>
+    <label>Код (буквы и цифры, 3–30 знаков)<div class="two"><input id="pcCode" placeholder="МАМЫТАРАЗ" style="text-transform:uppercase"><button class="no small" id="pcGen" type="button" style="flex:0 0 auto">Придумать</button></div></label>
+    <label>Для кого (только для вас): сообщество, сегмент, человек<input id="pcLabel" placeholder="Чат мам Тараза"></label>
+    <div class="two"><label>Скидка, %<input id="pcPct" type="number" min="1" max="100" value="30"></label><label>Сколько раз всего<input id="pcMax" type="number" min="0" placeholder="без лимита"></label></div>
+    <label>Действует до (включительно)<input id="pcUntil" type="date" value="${until}"></label>
+    <p class="meta" id="pcInfo"></p>
+    <button class="ok" id="pcSave" type="button" style="width:100%;margin-top:6px">Создать промокод</button><p class="msg" id="pcMsg"></p>
+  </details><div class="pr" id="pcList"><p class="meta">Загружаем…</p></div>`;
+  const info=()=>{const p=+$('pcPct').value;$('pcInfo').textContent=p>=1&&p<=100?(p===100?'Сказка откроется бесплатно, сразу.':`Мама заплатит ${money(pPrice(p))} вместо 1 990 ₸.`):''};
+  $('pcPct').oninput=info;info();
+  $('pcGen').onclick=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<6;i++)c+=a[Math.floor(Math.random()*a.length)];$('pcCode').value='SKAZKA'+c};
+  $('pcSave').onclick=async()=>{
+    const code=$('pcCode').value.trim().toUpperCase(),pct=+$('pcPct').value,max=+$('pcMax').value||0,d=$('pcUntil').value;
+    const m=$('pcMsg');m.style.color='';
+    if(!/^[A-ZА-ЯЁӘҒҚҢӨҰҮҺІ0-9_-]{3,30}$/.test(code))return m.textContent='Код: только буквы, цифры, - и _, от 3 до 30 знаков, без пробелов.';
+    if(!(pct>=1&&pct<=100))return m.textContent='Скидка — от 1 до 100%.';
+    const ex=promos.find(x=>x.code===code);if(ex&&!confirm(`Промокод ${code} уже есть. Заменить его настройки?`))return;
+    $('pcSave').disabled=true;
+    try{const r=await rpc('skazka_admin_promo_save',{p_key:KEY,p_code:code,p_label:$('pcLabel').value.trim(),p_percent:pct,p_max:max,p_until:d?new Date(d+'T23:59:59+05:00').toISOString():null});
+      if(r.status!=='ok')throw 0;m.style.color='#2e9d5b';m.textContent=`Готово: ${code}. Скопируйте и отправьте.`;$('pcCode').value='';$('pcLabel').value='';promoLoad()}
+    catch(e){m.textContent='Не получилось. Проверьте код и интернет.'}
+    finally{$('pcSave').disabled=false}
+  };
+  $('pcList').onclick=async e=>{
+    const b=e.target.closest('button[data-pc]');if(!b)return;const code=b.dataset.pc;
+    if(b.dataset.act==='copy'){navigator.clipboard&&navigator.clipboard.writeText(code).then(()=>{b.textContent='Скопировано ✓'});return}
+    const on=b.dataset.act==='on';if(!on&&!confirm(`Выключить промокод ${code}? Те, кто уже оплатил с ним, ничего не потеряют.`))return;
+    b.disabled=true;try{await rpc('skazka_admin_promo_toggle',{p_key:KEY,p_code:code,p_active:on})}catch(e){alert('Не получилось.')}promoLoad();
+  };
+  promoLoad();
+}
+let promos=[];
+async function promoLoad(){
+  let r;try{r=await rpc('skazka_admin_promo_list',{p_key:KEY})}catch(e){return}
+  if(r.status!=='ok')return;promos=r.items||[];
+  const day=d=>d?new Date(d).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}):'';
+  $('pcList').innerHTML=promos.length?promos.map(x=>{const exp=x.expires_at&&new Date(x.expires_at)<new Date(),full=x.max_uses&&x.used>=x.max_uses,live=x.active&&!exp&&!full;
+    return `<div class="pc ${live?'':'off'}"><div class="row"><span class="code">${esc(x.code)}</span><b>−${x.percent}% · ${x.amount?money(x.amount):'бесплатно'}</b></div>
+    <div class="meta">${x.label?esc(x.label)+' · ':''}использовали ${x.used}${x.max_uses?' из '+x.max_uses:''}${x.waiting?` · ещё ${x.waiting} в процессе оплаты`:''} · ${x.expires_at?(exp?'срок закончился ':'до ')+day(x.expires_at):'без срока'}${!x.active?' · <b>выключен</b>':full?' · <b>закончился</b>':''}</div>
+    <div class="btns"><button class="no small" data-pc="${esc(x.code)}" data-act="copy">Скопировать</button>${x.active?`<button class="no small" data-pc="${esc(x.code)}" data-act="off">Выключить</button>`:`<button class="no small" data-pc="${esc(x.code)}" data-act="on">Включить снова</button>`}</div></div>`}).join(''):'<p class="meta">Промокодов пока нет.</p>';
+}
 start();
 </script>
 </body>

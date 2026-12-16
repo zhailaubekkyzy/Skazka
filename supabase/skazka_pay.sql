@@ -173,3 +173,14 @@ grant execute on function skazka_admin_setup(text), skazka_admin_has(), skazka_a
 --   unique index skazka_pay_receipt_uniq (receipt_no) where status in ('auto','ok')
 --   skazka_server(hash), skazka_server_ok(secret), skazka_pay_info(id) — для мамы, skazka_pay_auto(secret, …) — для сервера
 --   skazka_admin_decide/list и skazka_pay_status обновлены под 'auto'.
+
+-- ===== Промокоды (16.12.2026, миграция skazka_promo) =====
+-- Только для тарифа «1 сказка» (1 990 ₸); сборник без скидок. Полный текст — в миграции skazka_promo.
+--   table skazka_promo(code pk, label, percent 1..100, max_uses, expires_at, active, created_at), RLS без доступа снаружи
+--   alter table skazka_pay add column promo text
+--   skazka_promo_eval(code, uid) — внутренняя: status ok|empty|bad|expired|full|used, цена round(1990*(100-%)/100) до 10 ₸
+--     использования = заявки со статусом auto|ok; один аккаунт — один раз
+--   skazka_promo_check(code) — для мамы (authenticated)
+--   skazka_pay_request(story, plan, name, phone, p_promo default null) — для 'one' с промокодом ставит цену и promo;
+--     ошибка промокода → {status:'promo', promo:<причина>}; цена 0 (100%) → сразу status ok и paid=true
+--   skazka_admin_promo_list/save/toggle(p_key, …) — админка; skazka_admin_list отдаёт promo
