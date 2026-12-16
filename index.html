@@ -349,6 +349,7 @@ textarea.inp{min-height:80px;resize:vertical}
 .pform{display:grid;gap:10px;margin:14px 0 4px}
 .pcons{display:flex;gap:10px;font-size:14px;align-items:flex-start}
 .psum{font-size:24px;font-weight:900;margin:0 0 10px}.kqr{display:block;width:220px;max-width:100%;margin:6px auto 10px;border-radius:16px}.kcode{background:var(--lil);border-radius:16px;padding:12px 14px;margin:12px 0;display:flex;justify-content:space-between;align-items:center;gap:10px}.kcode span{flex:1;min-width:0}.kcode b{flex:none;font-size:28px;letter-spacing:3px;white-space:nowrap}.paystate{flex-basis:100%;margin:0;background:rgba(255,255,255,.1);border-radius:16px;padding:14px 16px;color:#fff}.paystate b{color:var(--gold);display:block;font-size:18px;margin-bottom:4px}.unlock #creditBtn{color:#fff;border-color:rgba(255,255,255,.5)}
+.kstep{display:grid;gap:10px;justify-items:start;margin:0 0 14px}.ksum{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ksum .psum{margin:0;font-size:28px}.ksum .btn{padding:6px 14px;font-size:14px}.kwarn{margin:0;color:var(--cor2)}#kLink{text-decoration:none}
 .rcpt{display:grid;gap:8px;justify-items:start;border-top:1px solid var(--line);padding-top:14px;margin-top:6px}.rcpt .note{margin:0}
 .picretry{margin-left:8px;padding:6px 14px;font-size:14px}
 .pcons input{width:20px;height:20px;flex:none;margin-top:2px}
@@ -374,12 +375,14 @@ footer{border-top:1px solid var(--line);padding:20px 0;color:var(--mut);font-siz
   </div>
   <div class="mbox" id="payKaspi" hidden>
     <h3 data-i="payStepT">Оплатите в Kaspi</h3>
-    <p class="psum" id="kSum"></p>
-    <img id="kQR" class="kqr" alt="Kaspi QR" hidden>
-    <p id="kNum"></p>
-    <div class="kcode"><span data-i="payCode"></span><b id="kCode"></b></div>
+    <div class="kstep"><b data-i="payS1">1. Нажмите кнопку и впишите в Kaspi сумму</b>
+      <div class="ksum"><span class="psum" id="kSum"></span><button class="btn ghost" type="button" id="kCopy" data-i="payCopy">Скопировать сумму</button></div>
+      <a class="btn" id="kLink" target="_blank" rel="noopener" data-i="payLinkBtn">Оплатить в Kaspi</a>
+      <p class="note kwarn" id="kExact"></p>
+      <img id="kQR" class="kqr" alt="Kaspi QR" hidden><p id="kNum" hidden></p></div>
+    <div class="kstep"><b data-i="payS2">2. Сохраните чек: скриншот экрана «Успешно» или PDF</b></div>
     <p class="note" id="kSet" data-i="paySetNote" hidden></p>
-    <div class="rcpt"><b data-i="payRcptT">Оплатили? Загрузите чек — сказка откроется сразу</b>
+    <div class="rcpt"><b data-i="payRcptT">3. Вернитесь сюда и загрузите чек — сказка откроется сразу</b>
       <label class="btn" id="kFileBtn">📎 <span data-i="payRcptBtn">Загрузить чек</span><input type="file" id="kFile" accept="image/*,application/pdf" hidden></label>
       <p class="note" data-i="payRcptHint"></p></div>
     <p class="note" id="kMsg" style="margin:0;color:var(--cor2)"></p>
@@ -474,7 +477,7 @@ refuse:'Эта ситуация требует бережной помощи с�
 demoNote:'Тестовая версия: пока показывается пробная сказка по шаблону.',
 preview:'Предпросмотр: открыты первые страницы',full:'Вся сказка открыта',pagesN:'{n} страниц',
 lockedT:'Продолжение откроется после оплаты',lockedSub:'Финал, страница мечты и PDF для печати.',unlock:'Открыть всю сказку',locked:'Закрыто',
-priceOne:'1 сказка',priceSet:'Коллекция из 7 сказок',priceNote:'Оплата через Kaspi. Сказка откроется, как только мы увидим оплату.',close:'Закрыть',payGo:'Перейти к оплате',payStepT:'Оплатите в Kaspi',paySum:'Сумма: {n} ₸',payQR:'Отсканируйте QR в приложении Kaspi',payNum:'Или переведите по номеру {p}',payCode:'Код заказа — напишите его в комментарии к переводу',paySetNote:'Эта сказка откроется целиком, и ещё 6 новых сказок вы сможете открыть без оплаты.',paySent:'Я оплатила',payBack:'Назад',payWaitT:'Оплата проверяется',payWaitP:'Мы сверим оплату в Kaspi и откроем сказку сами — обычно в течение часа, с 9:00 до 22:00. Сайт можно закрыть: сказка ждёт в «Мои сказки». Код заказа: {c}',payNoT:'Оплату не нашли',payNoP:'Проверьте, что перевод прошёл, и нажмите «Открыть всю сказку» ещё раз.',payCredit:'Открыть из коллекции · осталось {n}',payRcptT:'Оплатили? Загрузите чек — сказка откроется сразу',payRcptBtn:'Загрузить чек',payRcptHint:'Скриншот экрана «Успешно» в Kaspi или PDF чека. Чек не сохраняется: мы только сверяем сумму, получателя и время.',payChecking:'Проверяем чек…',payManual:'Нет чека',payChkT:'Чек не подошёл автоматически',payChkP:'Ничего страшного: проверим оплату вручную и откроем сказку — обычно в течение часа, с 9:00 до 22:00. Можно загрузить другой чек. Код заказа: {c}',payBig:'Файл слишком большой. Сделайте скриншот экрана с чеком.',payTries:'Попытки проверки чека закончились — проверим оплату вручную.',payErr:'Не получилось. Проверьте интернет и попробуйте ещё раз.',payPhone:'Телефон, с которого будете платить в Kaspi',
+priceOne:'1 сказка',priceSet:'Коллекция из 7 сказок',priceNote:'Оплата через Kaspi. Сказка откроется, как только мы увидим оплату.',close:'Закрыть',payGo:'Перейти к оплате',payStepT:'Оплатите в Kaspi',paySum:'Сумма: {n} ₸',payQR:'Отсканируйте QR в приложении Kaspi',payNum:'Или переведите по номеру {p}',payCode:'Код заказа — напишите его в комментарии к переводу',paySetNote:'Эта сказка откроется целиком, и ещё 6 новых сказок вы сможете открыть без оплаты.',paySent:'Я оплатила',payBack:'Назад',payWaitT:'Оплата проверяется',payWaitP:'Мы сверим оплату в Kaspi и откроем сказку сами — обычно в течение часа, с 9:00 до 22:00. Сайт можно закрыть: сказка ждёт в «Мои сказки». Код заказа: {c}',payNoT:'Оплату не нашли',payNoP:'Проверьте, что перевод прошёл, и нажмите «Открыть всю сказку» ещё раз.',payCredit:'Открыть из коллекции · осталось {n}',payRcptT:'3. Вернитесь сюда и загрузите чек — сказка откроется сразу',payS1:'1. Нажмите кнопку и впишите в Kaspi сумму',payS2:'2. Сохраните чек: скриншот экрана «Успешно» или PDF',payLinkBtn:'Оплатить в Kaspi',payExact:'Впишите ровно {n} ₸. Если сумма будет меньше, сказка не откроется сама.',payCopy:'Скопировать сумму',payCopied:'Скопировано ✓',payRcptBtn:'Загрузить чек',payRcptHint:'Скриншот экрана «Успешно» в Kaspi или PDF чека. Чек не сохраняется: мы только сверяем сумму, получателя и время.',payChecking:'Проверяем чек…',payManual:'Нет чека',payChkT:'Чек не подошёл автоматически',payChkP:'Ничего страшного: проверим оплату вручную и откроем сказку — обычно в течение часа, с 9:00 до 22:00. Можно загрузить другой чек. Код заказа: {c}',payBig:'Файл слишком большой. Сделайте скриншот экрана с чеком.',payTries:'Попытки проверки чека закончились — проверим оплату вручную.',payErr:'Не получилось. Проверьте интернет и попробуйте ещё раз.',payPhone:'Телефон, с которого будете платить в Kaspi',
 edit:'Изменить текст',save:'Сохранить',cancel:'Отмена',regen:'Переписать',left:'осталось {n}',regenBusy:'Переписываю…',noRegen:'Бесплатные перезаписи закончились',
 sheetsT:'Листы для печати',foldT:'Как сложить книжку',pdf:'Скачать PDF для печати',pdfBusy:'Готовлю PDF…',pdfNo:'Скачивание недоступно в этом окне. Сохраните листы выше как картинки.',pdfOk:'PDF сохранён.',pdfFail:'Не удалось сохранить файл.',
 zine:['Распечатайте лист A4 в альбомной ориентации, с одной стороны.','Сложите пополам по длинной стороне, потом ещё дважды — получится 8 прямоугольников.','Разверните, сложите пополам по короткой стороне и надрежьте по пунктиру в центре.','Сложите по длинной стороне и сдвиньте края к центру — получится книжка с обложкой снаружи.'],
@@ -499,7 +502,7 @@ refuse:'Бұл жағдайға маманның мұқият көмегі ке�
 demoNote:'Тест нұсқасы: әзірге үлгі бойынша сынақ ертегі көрсетіледі.',
 preview:'Алдын ала қарау: алғашқы беттер ашық',full:'Ертегі толық ашық',pagesN:'{n} бет',
 lockedT:'Жалғасы төлемнен кейін ашылады',lockedSub:'Соңы, арман беті және басып шығаруға PDF.',unlock:'Бүкіл ертегіні ашу',locked:'Жабық',
-priceOne:'1 ертегі',priceSet:'7 ертегілік топтама',priceNote:'Kaspi арқылы төлем. Төлемді көрген бойда ертегі ашылады.',close:'Жабу',payGo:'Төлемге өту',payStepT:'Kaspi-де төлеңіз',paySum:'Сомасы: {n} ₸',payQR:'Kaspi қосымшасында QR-ды сканерлеңіз',payNum:'Немесе {p} нөміріне аударыңыз',payCode:'Тапсырыс коды — аударымға пікірде жазыңыз',paySetNote:'Бұл ертегі толық ашылады, тағы 6 жаңа ертегіні төлемсіз аша аласыз.',paySent:'Төледім',payBack:'Артқа',payWaitT:'Төлем тексерілуде',payWaitP:'Kaspi-дегі төлемді тексеріп, ертегіні өзіміз ашамыз — әдетте бір сағат ішінде, 9:00-ден 22:00-ге дейін. Сайтты жаба беріңіз: ертегі «Менің ертегілерім» бөлімінде. Тапсырыс коды: {c}',payNoT:'Төлем табылмады',payNoP:'Аударым өткенін тексеріп, «Ертегіні толық ашу» түймесін қайта басыңыз.',payCredit:'Топтамадан ашу · қалды {n}',payRcptT:'Төледіңіз бе? Чекті жүктеңіз — ертегі бірден ашылады',payRcptBtn:'Чекті жүктеу',payRcptHint:'Kaspi-дегі «Сәтті» экранының скриншоты немесе чектің PDF-і. Чек сақталмайды: тек сомасын, алушыны және уақытын тексереміз.',payChecking:'Чекті тексеріп жатырмыз…',payManual:'Чек жоқ',payChkT:'Чек автоматты түрде сәйкес келмеді',payChkP:'Ештеңе етпейді: төлемді қолмен тексеріп, ертегіні ашамыз — әдетте бір сағат ішінде, 9:00-ден 22:00-ге дейін. Басқа чек жүктеуге болады. Тапсырыс коды: {c}',payBig:'Файл тым үлкен. Чек экранының скриншотын жасаңыз.',payTries:'Чекті тексеру мүмкіндігі таусылды — төлемді қолмен тексереміз.',payErr:'Болмады. Интернетті тексеріп, қайталап көріңіз.',payPhone:'Kaspi-де төлейтін телефон нөміріңіз',
+priceOne:'1 ертегі',priceSet:'7 ертегілік топтама',priceNote:'Kaspi арқылы төлем. Төлемді көрген бойда ертегі ашылады.',close:'Жабу',payGo:'Төлемге өту',payStepT:'Kaspi-де төлеңіз',paySum:'Сомасы: {n} ₸',payQR:'Kaspi қосымшасында QR-ды сканерлеңіз',payNum:'Немесе {p} нөміріне аударыңыз',payCode:'Тапсырыс коды — аударымға пікірде жазыңыз',paySetNote:'Бұл ертегі толық ашылады, тағы 6 жаңа ертегіні төлемсіз аша аласыз.',paySent:'Төледім',payBack:'Артқа',payWaitT:'Төлем тексерілуде',payWaitP:'Kaspi-дегі төлемді тексеріп, ертегіні өзіміз ашамыз — әдетте бір сағат ішінде, 9:00-ден 22:00-ге дейін. Сайтты жаба беріңіз: ертегі «Менің ертегілерім» бөлімінде. Тапсырыс коды: {c}',payNoT:'Төлем табылмады',payNoP:'Аударым өткенін тексеріп, «Ертегіні толық ашу» түймесін қайта басыңыз.',payCredit:'Топтамадан ашу · қалды {n}',payRcptT:'3. Осында оралып, чекті жүктеңіз — ертегі бірден ашылады',payS1:'1. Түймені басып, Kaspi-ге соманы жазыңыз',payS2:'2. Чекті сақтаңыз: «Сәтті» экранының скриншоты немесе PDF',payLinkBtn:'Kaspi-де төлеу',payExact:'Дәл {n} ₸ жазыңыз. Сома аз болса, ертегі өзі ашылмайды.',payCopy:'Соманы көшіру',payCopied:'Көшірілді ✓',payRcptBtn:'Чекті жүктеу',payRcptHint:'Kaspi-дегі «Сәтті» экранының скриншоты немесе чектің PDF-і. Чек сақталмайды: тек сомасын, алушыны және уақытын тексереміз.',payChecking:'Чекті тексеріп жатырмыз…',payManual:'Чек жоқ',payChkT:'Чек автоматты түрде сәйкес келмеді',payChkP:'Ештеңе етпейді: төлемді қолмен тексеріп, ертегіні ашамыз — әдетте бір сағат ішінде, 9:00-ден 22:00-ге дейін. Басқа чек жүктеуге болады. Тапсырыс коды: {c}',payBig:'Файл тым үлкен. Чек экранының скриншотын жасаңыз.',payTries:'Чекті тексеру мүмкіндігі таусылды — төлемді қолмен тексереміз.',payErr:'Болмады. Интернетті тексеріп, қайталап көріңіз.',payPhone:'Kaspi-де төлейтін телефон нөміріңіз',
 edit:'Мәтінді өзгерту',save:'Сақтау',cancel:'Болдырмау',regen:'Қайта жазу',left:'{n} қалды',regenBusy:'Қайта жазылуда…',noRegen:'Тегін қайта жазу таусылды',
 sheetsT:'Басып шығаратын парақтар',foldT:'Кітапшаны қалай бүктеу керек',pdf:'Басып шығаруға PDF жүктеу',pdfBusy:'PDF дайындалуда…',pdfNo:'Бұл терезеде жүктеу мүмкін емес. Жоғарыдағы парақтарды сурет ретінде сақтаңыз.',pdfOk:'PDF сақталды.',pdfFail:'Файлды сақтау мүмкін болмады.',
 zine:['A4 парағын көлденең күйде, бір жағына басып шығарыңыз.','Ұзын жағымен екіге бүктеп, тағы екі рет бүктеңіз — 8 тіктөртбұрыш шығады.','Жазып, қысқа жағымен екіге бүктеңіз де, ортасындағы үзік сызықпен кесіңіз.','Ұзын жағымен бүктеп, шеттерін ортаға қарай жылжытыңыз — мұқабасы сыртта болатын кітапша шығады.'],
@@ -524,7 +527,7 @@ refuse:"This situation needs careful help from a specialist: a story can't repla
 demoNote:'Test version: a template sample story is shown for now.',
 preview:'Preview: the first pages are open',full:'The whole story is open',pagesN:'{n} pages',
 lockedT:'The rest unlocks after payment',lockedSub:'The ending, the dream page and a printable PDF.',unlock:'Unlock the whole story',locked:'Locked',
-priceOne:'1 story',priceSet:'7-story collection',priceNote:'Payment via Kaspi. The story opens as soon as we see the payment.',close:'Close',payGo:'Go to payment',payStepT:'Pay in Kaspi',paySum:'Amount: {n} ₸',payQR:'Scan the QR code in the Kaspi app',payNum:'Or transfer to {p}',payCode:'Order code: write it in the transfer comment',paySetNote:'This story opens in full, and you can open 6 more new stories without paying.',paySent:"I've paid",payBack:'Back',payWaitT:'Checking your payment',payWaitP:'We will check the payment in Kaspi and open the story for you, usually within an hour, 9:00 to 22:00. You can close the site: the story waits in "My stories". Order code: {c}',payNoT:'Payment not found',payNoP:'Check that the transfer went through and tap "Unlock the whole story" again.',payCredit:'Open from your collection · {n} left',payRcptT:'Paid? Upload the receipt and the story opens right away',payRcptBtn:'Upload receipt',payRcptHint:'A screenshot of the Kaspi "Success" screen or the receipt PDF. The receipt is not stored: we only check the amount, recipient and time.',payChecking:'Checking the receipt…',payManual:'No receipt',payChkT:"The receipt didn't pass the automatic check",payChkP:'No problem: we will check the payment by hand and open the story, usually within an hour, 9:00 to 22:00. You can upload another receipt. Order code: {c}',payBig:'The file is too large. Please take a screenshot of the receipt screen.',payTries:'No more receipt checks left: we will check the payment by hand.',payErr:'Something went wrong. Check your connection and try again.',payPhone:'The phone you will pay from in Kaspi',
+priceOne:'1 story',priceSet:'7-story collection',priceNote:'Payment via Kaspi. The story opens as soon as we see the payment.',close:'Close',payGo:'Go to payment',payStepT:'Pay in Kaspi',paySum:'Amount: {n} ₸',payQR:'Scan the QR code in the Kaspi app',payNum:'Or transfer to {p}',payCode:'Order code: write it in the transfer comment',paySetNote:'This story opens in full, and you can open 6 more new stories without paying.',paySent:"I've paid",payBack:'Back',payWaitT:'Checking your payment',payWaitP:'We will check the payment in Kaspi and open the story for you, usually within an hour, 9:00 to 22:00. You can close the site: the story waits in "My stories". Order code: {c}',payNoT:'Payment not found',payNoP:'Check that the transfer went through and tap "Unlock the whole story" again.',payCredit:'Open from your collection · {n} left',payRcptT:'3. Come back here and upload the receipt: the story opens right away',payS1:'1. Tap the button and enter the amount in Kaspi',payS2:'2. Save the receipt: a screenshot of the "Success" screen or the PDF',payLinkBtn:'Pay in Kaspi',payExact:'Enter exactly {n} ₸. If the amount is lower, the story will not open by itself.',payCopy:'Copy amount',payCopied:'Copied ✓',payRcptBtn:'Upload receipt',payRcptHint:'A screenshot of the Kaspi "Success" screen or the receipt PDF. The receipt is not stored: we only check the amount, recipient and time.',payChecking:'Checking the receipt…',payManual:'No receipt',payChkT:"The receipt didn't pass the automatic check",payChkP:'No problem: we will check the payment by hand and open the story, usually within an hour, 9:00 to 22:00. You can upload another receipt. Order code: {c}',payBig:'The file is too large. Please take a screenshot of the receipt screen.',payTries:'No more receipt checks left: we will check the payment by hand.',payErr:'Something went wrong. Check your connection and try again.',payPhone:'The phone you will pay from in Kaspi',
 edit:'Edit text',save:'Save',cancel:'Cancel',regen:'Rewrite',left:'{n} left',regenBusy:'Rewriting…',noRegen:'No free rewrites left',
 sheetsT:'Print sheets',foldT:'How to fold the booklet',pdf:'Download printable PDF',pdfBusy:'Preparing PDF…',pdfNo:"Downloads aren't available in this window. Save the sheets above as images.",pdfOk:'PDF saved.',pdfFail:"Couldn't save the file.",
 zine:['Print the A4 sheet in landscape, one side only.','Fold it in half along the long side, then twice more — you get 8 rectangles.','Unfold, fold in half along the short side and cut along the dashed line in the middle.','Fold along the long side and push the ends to the centre — you get a booklet with the cover outside.'],
@@ -1153,15 +1156,36 @@ Write in ${langName[st.f.lang]}. Return ONLY JSON: {"text":string${bi?',"text2":
   return w;
 }
 /* ---------- оплата через Kaspi (полуавтомат): заявка → мама платит → Томирис подтверждает в /admin.html ---------- */
-// Номер для перевода и картинка QR (например img/kaspi-qr.jpg). Пусто — этот способ не показывается.
-const KASPI={phone:'',qr:''};
+// Ссылка на оплату Kaspi Pay (мама сама вписывает сумму). Номер и картинка QR — по желанию, пусто — не показываются.
+const KASPI={link:'https://pay.kaspi.kz/pay/osta01jq',phone:'',qr:''};
+// Заявку помним в браузере: мама уходит в приложение Kaspi и возвращается — сразу экран загрузки чека.
+const payKey=()=>'skz-pay-'+st.sid;
+function showKaspi(r){
+  PAY.req=r;try{localStorage.setItem(payKey(),JSON.stringify({id:r.id,amount:r.amount,plan:r.plan,code:r.code}))}catch(e){}
+  const n=r.amount.toLocaleString('ru-RU');
+  $('kSum').textContent=n+' ₸';$('kExact').textContent=t('payExact',{n});$('kCopy').textContent=t('payCopy');
+  $('kLink').href=KASPI.link;$('kLink').hidden=!KASPI.link;
+  $('kQR').hidden=!KASPI.qr;if(KASPI.qr)$('kQR').src=KASPI.qr;
+  $('kNum').hidden=!KASPI.phone;$('kNum').textContent=KASPI.phone?t('payNum',{p:KASPI.phone}):'';
+  $('kSet').hidden=r.plan!=='set';
+  payShow('kaspi');
+}
+// Мама ушла в Kaspi: если браузер перезагрузит страницу, вернём её к этой сказке и загрузке чека.
+$('kLink').addEventListener('click',()=>{try{localStorage.setItem('skz-resume',JSON.stringify({sid:st.sid,t:Date.now()}))}catch(e){}});
+$('kCopy').addEventListener('click',()=>{const v=String(PAY.req&&PAY.req.amount||'');(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>{$('kCopy').textContent=t('payCopied')}).catch(()=>{})});
 const PAY={st:null,req:null,sid:null,timer:0};
 async function rpcA(name,args){const r=await sbAuth('/rest/v1/rpc/'+name,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(args)});return r.json()}
 function payShow(step){$('payModal').hidden=false;$('payForm').hidden=step!=='form';$('payKaspi').hidden=step!=='kaspi';$('pMsg').textContent='';$('kMsg').textContent='';(step==='form'?$('payBtn'):$('kSent')).focus()}
-function openPay(){payShow('form')}
+function openPay(){
+  let saved=null;try{saved=JSON.parse(localStorage.getItem(payKey())||'null')}catch(e){}
+  const p=PAY.sid===st.sid&&PAY.st&&PAY.st.pay;
+  if(saved&&(!p||p.id===saved.id&&(p.status==='new'||p.status==='wait')))return showKaspi(saved);
+  try{const who=JSON.parse(localStorage.getItem('skz-payer')||'null');if(who){if(!$('pName').value)$('pName').value=who.n||'';if(!$('pPhone').value)$('pPhone').value=who.p||''}}catch(e){}
+  payShow('form');
+}
 $('unlockBtn').addEventListener('click',openPay);
 $('payClose').addEventListener('click',()=>{$('payModal').hidden=true});
-$('kBack').addEventListener('click',()=>payShow('form'));
+$('kBack').addEventListener('click',()=>{try{localStorage.removeItem(payKey());localStorage.removeItem('skz-resume')}catch(e){}payShow('form')});
 $('payModal').addEventListener('click',e=>{if(e.target.id==='payModal')$('payModal').hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('payModal').hidden=true});
 document.querySelectorAll('.plan').forEach(b=>b.addEventListener('click',()=>document.querySelectorAll('.plan').forEach(x=>x.setAttribute('aria-pressed',x===b))));
@@ -1176,12 +1200,8 @@ $('payBtn').addEventListener('click',async()=>{
     const r=await rpcA('skazka_pay_request',{p_story:st.sid,p_plan:plan,p_name:name,p_phone:phone});
     if(r.status==='ok'){$('payModal').hidden=true;await refreshPay(true);return}
     if(!r.code)throw new Error(r.status);
-    PAY.req=r;
-    $('kSum').textContent=t('paySum',{n:r.amount.toLocaleString('ru-RU')});
-    $('kQR').hidden=!KASPI.qr;if(KASPI.qr)$('kQR').src=KASPI.qr;
-    $('kNum').hidden=!KASPI.phone;$('kNum').textContent=KASPI.phone?t('payNum',{p:KASPI.phone}):'';
-    $('kCode').textContent=r.code;$('kSet').hidden=r.plan!=='set';
-    payShow('kaspi');
+    try{localStorage.setItem('skz-payer',JSON.stringify({n:name,p:phone}))}catch(e){}
+    showKaspi(r);
   }catch(e){$('pMsg').textContent=t('payErr')}
   finally{b.disabled=false}
 });
@@ -1223,6 +1243,7 @@ async function refreshPay(force){
 }
 async function applyPay(){
   const r=PAY.st;if(!r)return;
+  if(r.paid)try{localStorage.removeItem('skz-resume');localStorage.removeItem(payKey())}catch(e){}
   if(r.paid&&!st.paid){st.paid=true;renderRes();refreshLeft();$('printBox').scrollIntoView({behavior:'smooth'});return}
   renderPay();
 }
@@ -1358,13 +1379,15 @@ function renderMy(){
   const loc=st.ui==='kk'?'kk-KZ':st.ui==='en'?'en-GB':'ru-RU';
   $('myList').innerHTML=myRows.length?myRows.map((r,i)=>`<div class="myit"><div class="mt"><b>${esc(r.title||'…')}</b><small>${esc(new Date(r.created_at).toLocaleDateString(loc,{day:'numeric',month:'long'}))}${r.photo_path?' · '+esc(t('withPhoto')):''}${r.paid?' · '+esc(t('full')):''}</small></div><button class="btn" type="button" data-open="${i}">${esc(t('open'))}</button><button class="btn ghost" type="button" data-del="${i}">${esc(t('del'))}</button></div>`).join(''):`<p class="note">${esc(t('myEmpty'))}</p>`;
 }
-$('myList').addEventListener('click',async ev=>{
-  const o=ev.target.closest('[data-open]'),d=ev.target.closest('[data-del]');
-  if(o){const r=myRows[+o.dataset.open];
+async function openRow(r){
     st.f={...st.f,...r.form};st.story=r.story;st.pics={};picsRun++;st.photoAI=false;st.picsLoad=null;st.paid=!!r.paid;st.sid=r.id;st.demo=false;st.regen=3;st.editing=-1;st.photoPath=r.photo_path||'';st.photoSave=!!r.photo_path;st.img=null;st.photoURL='';
     st.savedJSON=JSON.stringify(storyRow());st.picsLoad=loadPics(r.story).then(()=>{if(st.story===r.story)Object.keys(st.pics).forEach(refreshPage)});
     if(r.photo_path)loadPhoto(r.photo_path).then(p=>{if(st.story!==r.story)return;st.img=p.im;st.photoURL=p.u;if(!$('res').hidden)renderRes()}).catch(()=>{});
-    await document.fonts.load('900 40px Nunito');show('res');renderRes();return}
+    await document.fonts.load('900 40px Nunito');show('res');renderRes();
+}
+$('myList').addEventListener('click',async ev=>{
+  const o=ev.target.closest('[data-open]'),d=ev.target.closest('[data-del]');
+  if(o)return openRow(myRows[+o.dataset.open]);
   if(d){const r=myRows[+d.dataset.del];if(!confirm(t('delQ')))return;
     try{if(r.photo_path&&!myRows.some(x=>x!==r&&x.photo_path===r.photo_path))await sbAuth(PB+r.photo_path,{method:'DELETE'}).catch(()=>{});
       const pp=picPaths(r);if(pp.length)await sbAuth('/storage/v1/object/skazka-photos',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({prefixes:pp})}).catch(()=>{});
@@ -1385,6 +1408,12 @@ $('delAllBtn').addEventListener('click',async()=>{if(!confirm(t('delAllQ')))retu
     saveSess(null);myRows=[];st.sid=null;st.story=null;st.pics={};picsRun++;$('myBtn').hidden=true;renderMy();$('myMsg').textContent=t('delAllOk')}catch(e){$('myMsg').textContent=t('errGen')}});
 $('myBtn').addEventListener('click',openMy);
 if(ACC.sess){$('myBtn').hidden=false;refreshLeft()}
+// Возврат из Kaspi после перезагрузки страницы: открыть ту же сказку и окно с загрузкой чека (метка живёт 1 сутки).
+(async()=>{let m=null;try{m=JSON.parse(localStorage.getItem('skz-resume')||'null')}catch(e){}
+  if(!m||!m.sid||!ACC.sess||Date.now()-m.t>864e5){try{localStorage.removeItem('skz-resume')}catch(e){}return}
+  try{const rows=await (await sbAuth('/rest/v1/skazka_stories?select=id,created_at,title,form,story,photo_path,paid&id=eq.'+encodeURIComponent(m.sid))).json();
+    const r=rows&&rows[0];if(!r||r.paid){localStorage.removeItem('skz-resume');return}
+    await openRow(r);openPay()}catch(e){}})();
 track('visit');
 ['startBtn','startBtn2'].forEach(id=>$(id).addEventListener('click',()=>track('start')));
 $('readBtn').addEventListener('click',()=>track('read'));
