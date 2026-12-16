@@ -255,6 +255,9 @@ textarea.inp{min-height:80px;resize:vertical}
 .pnum{font-size:13px;color:var(--mut);font-weight:700;margin-top:6px}
 .herobox{margin:14px 0;background:var(--card);border:2px solid var(--cor);border-radius:20px;padding:18px}
 .herobox h3{margin:0 0 6px}.herobox p{margin:0 0 12px}
+.stagebox .castimgs{display:grid;gap:14px;margin:6px 0 14px}.stagebox figure{margin:0;position:relative}.stagebox figure img{width:100%;border-radius:14px;display:block;background:rgba(255,255,255,.08)}
+.stagebox figcaption{font-weight:800;margin:0 0 6px}.stagebox .ph{aspect-ratio:3/2;border-radius:14px;background:rgba(255,255,255,.08);display:grid;place-items:center;opacity:.8}
+.stagebox.done{border-color:var(--gold,#f5c84c)}.stagebox.done p{margin:0}.regwish{margin-top:6px;font-size:15px}.stagebox .stwarn{background:rgba(255,190,80,.16);border-radius:12px;padding:10px 12px}
 .fixp{margin-top:10px}.fixp .chips{gap:6px}.fixp .chips button{min-height:38px;padding:6px 10px;font-size:13px;border-radius:10px}
 .fixp input{margin-top:8px;font-size:15px}.fixp .tools{align-items:center}.fixp small{opacity:.8}
 .fontbox{margin:18px 0 6px}.fontbox .chips button{font-size:15px}.fontbox .note{display:block;margin:4px 0 8px}
@@ -272,7 +275,7 @@ textarea.inp{min-height:80px;resize:vertical}
 .more{margin:0 0 28px;text-align:center}
 .more p{margin:10px 0 0;font-weight:700}
 .more .note{font-weight:400;max-width:560px;margin:10px auto 0}
-.extra{margin-top:34px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.extra{margin-top:34px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.extra .gift{grid-column:1/-1;border:2px solid var(--gold,#f5c84c)}
 .box{background:var(--lil);border-radius:20px;padding:22px}
 .box h3{font-size:22px;margin-bottom:10px}
 .box ol{padding-left:22px;margin:0}.box li{margin-bottom:8px}
@@ -299,6 +302,7 @@ textarea.inp{min-height:80px;resize:vertical}
     <div class="tools" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="heroYes" data-i="heroYes">Да</button><button class="btn ghost" type="button" id="heroNo" data-i="heroNo">Перерисовать</button></div>
     <div id="heroFix"></div>
   </div>
+  <div class="herobox stagebox" id="stageBox" hidden></div>
   <div class="pages" id="pages"></div>
   <div class="fontbox" id="fontBox"><b data-i="fontT">Шрифт</b><div id="fontNote"></div><div class="chips" id="fontChips"></div></div>
   <div class="unlock" id="unlockBox">
@@ -324,6 +328,7 @@ textarea.inp{min-height:80px;resize:vertical}
   <div class="extra" id="extra" hidden>
     <div class="box"><h3 data-i="copyT">Печать в копицентре</h3><p data-i="copySub"></p><div class="quote" id="copyText"></div><button class="btn ghost" type="button" id="copyBtn" data-i="copyBtn">Скопировать</button></div>
     <div class="box"><h3 data-i="diyT">Своими руками, с любовью</h3><ol id="diyList"></ol></div>
+    <div class="box gift"><h3 data-i="giftT">Сказочный подарок: книга в переплёте</h3><p data-i="giftSub"></p><ol id="giftList"></ol><div class="quote" id="giftText"></div><div class="rfoot"><button class="btn ghost" type="button" id="giftCopy" data-i="copyBtn">Скопировать</button><button class="btn" type="button" id="pdfA5" data-i="pdfA5">Скачать PDF по страницам</button></div><p class="note" id="pdfA5Msg"></p></div>
   </div>
   <div class="wait">
     <div><h3 data-i="waitT">Печатная книга — скоро</h3><p data-i="waitSub"></p><p id="waitMsg"></p></div>
@@ -363,7 +368,7 @@ footer{border-top:1px solid var(--line);padding:20px 0;color:var(--mut);font-siz
   <div class="mbox" id="payForm">
     <h3 id="payT" data-i="unlock">Открыть всю сказку</h3>
     <button type="button" class="plan" data-plan="one" aria-pressed="true"><span data-i="priceOne">1 сказка</span><b>1 990 ₸</b></button>
-    <button type="button" class="plan" data-plan="set" aria-pressed="false"><span><span data-i="priceSet">Коллекция из 7 сказок</span><em>−28%</em></span><b>9 990 ₸</b></button>
+    <button type="button" class="plan" data-plan="set" aria-pressed="false"><span><span data-i="priceSet">Сборник из 7 сказок</span><em>−28%</em></span><b>9 990 ₸</b></button>
     <div class="pform">
       <input class="inp" id="pName" autocomplete="name" data-ph="payName">
       <input class="inp" type="tel" id="pPhone" autocomplete="tel" data-ph="payPhone">
@@ -436,7 +441,8 @@ footer{border-top:1px solid var(--line);padding:20px 0;color:var(--mut);font-siz
 
 <style>
 .reader{position:fixed;inset:0;z-index:20;background:radial-gradient(ellipse at 50% 30%,#2b3f8c,#070c24 72%);display:grid;place-items:center;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-#stars{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#stars{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}.rx.rs{right:auto;left:14px;font-size:22px}
+#rTop.alive{animation:alive 2.4s ease-in-out}@keyframes alive{0%{scale:1;filter:brightness(1)}45%{scale:1.025;filter:brightness(1.08) saturate(1.08)}100%{scale:1;filter:brightness(1)}}
 .rbook{position:relative;height:min(80vh,calc(88vw*1.4133));aspect-ratio:600/848;perspective:2200px;margin-bottom:56px}
 .rbook img{position:absolute;inset:0;width:100%;height:100%;border-radius:10px;box-shadow:0 24px 70px rgba(0,0,0,.55),0 0 40px rgba(255,214,120,.18);-webkit-user-drag:none;pointer-events:none}
 #rTop{transform-origin:left center;transition:transform .8s cubic-bezier(.45,.05,.2,1),filter .8s;backface-visibility:hidden;will-change:transform}
@@ -450,7 +456,7 @@ footer{border-top:1px solid var(--line);padding:20px 0;color:var(--mut);font-siz
 </style>
 <div class="reader" id="reader" hidden role="dialog" aria-modal="true">
   <canvas id="stars"></canvas>
-  <button class="rx" type="button" id="rClose">×</button>
+  <button class="rx" type="button" id="rClose">×</button><button class="rx rs" type="button" id="rSound">🔔</button>
   <div class="rbook" id="rBook"><img id="rUnder" alt=""><img id="rTop" alt=""><div class="rlock" id="rLockBox" hidden><div><h3 data-i="rLock">Продолжение откроется после оплаты</h3><button class="btn" type="button" id="rUnlock" data-i="unlock">Открыть всю сказку</button></div></div></div>
   <div class="rnav"><button type="button" id="rPrev" aria-label="←">‹</button><span id="rNum"></span><button type="button" id="rNext" aria-label="→">›</button></div>
 </div>
@@ -472,12 +478,12 @@ s5:'Мир ребёнка',friend:'Друг, питомец или любима�
 s6:'Стиль иллюстраций',phrase:'Ваша фраза для финала (до 15 слов)',style:'Стиль иллюстраций',
 worldQ:'Расскажите о мире ребёнка',worldHint:'Всё, что сделает сказку узнаваемой: питомцы, любимые игрушки, кто есть в семье, друзья, любимые места и еда, о чём мечтает. Пишите как удобно — эти детали станут сюрпризом для ребёнка.',ph:{world:'Например: обожает кошку Мурку и плюшевого зайца Бобо, есть младший брат Алихан, бабушка печёт баурсаки, мечтает стать ветеринаром',name:'Айша',nick:'Айшажан',sit:'Боится засыпать одна и просит не выключать свет',friend:'кот Барсик',fav:'качели во дворе, баурсаки',dream:'полететь в космос',phrase:'Мы гордимся тобой, даже когда что-то не получается'},
 needName:'Напишите имя героя',
-gen:'Пишем сказку…',genSub:'Обычно это занимает до минуты.',retry:'Попробовать ещё раз',backToForm:'К анкете',errGen:'Не получилось создать сказку. Попробуйте ещё раз.',limitGen:'Вы создали 3 бесплатные сказки. Чтобы читать дальше, откройте любую из них целиком.',busyGen:'Сейчас слишком много желающих. Попробуйте чуть позже.',registerGen:'Чтобы создать ещё сказку, зарегистрируйтесь: так ваши сказки не потеряются.',myT:'Мои сказки',myNote:'Сказки сохраняются в вашем аккаунте, их видите только вы. Пока аккаунт живёт в этом браузере; скоро появится вход по email и телефону, и сказки будут с вами на любом устройстве.',myLoading:'Загружаем…',myEmpty:'Здесь появятся ваши сказки.',myDataT:'Мои данные',myDataP:'Фото ребёнка видите только вы. Удалить фото или все данные можно в любой момент.',open:'Открыть',del:'Удалить',delQ:'Удалить эту сказку?',delPhotos:'Удалить все фото',delPhotosQ:'Удалить все сохранённые фото? Сказки останутся.',delPhotosOk:'Фото удалены.',delAll:'Удалить все мои данные',delAllQ:'Удалить все сказки, фото и аккаунт? Это нельзя отменить.',delAllOk:'Все ваши данные удалены.',withPhoto:'с фото',moreBtn:'Создать ещё сказку',leftN:'Бесплатных сказок осталось: {n}',leftNone:'Бесплатные сказки закончились',savedNote:'Сказка сохранена в «Мои сказки» (кнопка вверху).',photoSave:'Сохранить фото в моём аккаунте',photoSaveD:'Тогда сказка откроется с фото и позже. Фото видите только вы, удалить можно в любой момент в «Мои сказки».',photoNoteAcc:'Без галочек фото остаётся только в вашем браузере.',photoAI:'Нарисовать героя похожим на фото',photoAID:'Фото отправляется ИИ-художнику (OpenAI, запасной — Google) только для рисования героя. Без галочки герой рисуется по описанию.',picBusy:'Рисуем картинки… Это занимает около минуты, страницы обновятся сами.',picErr:'Часть картинок не получилась.',picRetry:'Дорисовать',picLimit:'Лимит бесплатных картинок исчерпан.',heroQ:'Это ваш герой?',heroQd:'Посмотрите на обложку. Если нравится — дорисуем остальные страницы с этим героем.',heroYes:'Да, рисуйте дальше',heroNo:'Перерисовать героя',fixBtn:'Перерисовать',fixT:'Что не так?',fixPh:'Что изменить? Например: волосы короче',fixGo:'Перерисовать',fixLeft:'Перерисовок осталось: {n}',fixNone:'Перерисовки закончились',fixBusy:'Рисуем заново…',fixPick:'Выберите причину или напишите, что изменить.',fixR:['Не похож','Не та эмоция','Лишний предмет или персонаж','Другая одежда или цвет','Страшновато','Буквы на картинке'],fontT:'Шрифт',fontChange:'Изменить',fontAuto:'Подобран под возраст и тему, можно поменять.',
+gen:'Пишем сказку…',genSub:'Обычно это занимает до минуты.',retry:'Попробовать ещё раз',backToForm:'К анкете',errGen:'Не получилось создать сказку. Попробуйте ещё раз.',limitGen:'Вы создали 3 бесплатные сказки. Чтобы читать дальше, откройте любую из них целиком.',busyGen:'Сейчас слишком много желающих. Попробуйте чуть позже.',registerGen:'Чтобы создать ещё сказку, зарегистрируйтесь: так ваши сказки не потеряются.',myT:'Мои сказки',myNote:'Сказки сохраняются в вашем аккаунте, их видите только вы. Пока аккаунт живёт в этом браузере; скоро появится вход по email и телефону, и сказки будут с вами на любом устройстве.',myLoading:'Загружаем…',myEmpty:'Здесь появятся ваши сказки.',myDataT:'Мои данные',myDataP:'Фото ребёнка видите только вы. Удалить фото или все данные можно в любой момент.',open:'Открыть',del:'Удалить',delQ:'Удалить эту сказку?',delPhotos:'Удалить все фото',delPhotosQ:'Удалить все сохранённые фото? Сказки останутся.',delPhotosOk:'Фото удалены.',delAll:'Удалить все мои данные',delAllQ:'Удалить все сказки, фото и аккаунт? Это нельзя отменить.',delAllOk:'Все ваши данные удалены.',withPhoto:'с фото',moreBtn:'Создать ещё сказку',leftN:'Бесплатных сказок осталось: {n}',leftNone:'Бесплатные сказки закончились',savedNote:'Сказка сохранена в «Мои сказки» (кнопка вверху).',photoSave:'Сохранить фото в моём аккаунте',photoSaveD:'Тогда сказка откроется с фото и позже. Фото видите только вы, удалить можно в любой момент в «Мои сказки».',photoNoteAcc:'Без галочек фото остаётся только в вашем браузере.',photoAI:'Нарисовать героя похожим на фото',photoAID:'Фото отправляется ИИ-художнику (OpenAI, запасной — Google) только для рисования героя. Без галочки герой рисуется по описанию.',picBusy:'Рисуем картинки… Это занимает около минуты, страницы обновятся сами.',picErr:'Часть картинок не получилась.',picRetry:'Дорисовать',picLimit:'Лимит бесплатных картинок исчерпан.',heroQ:'Это ваш герой?',stT1:"Шаг 1 из 3 · Проверьте текст",stD1:"Прочитайте всю сказку. Любую страницу можно исправить самой — бесплатно и сколько угодно, или попросить ИИ переписать страницу (осталось {n}). Картинки нарисуем после этого, чтобы они точно совпали с текстом.",stOk1:"✅ Текст нравится — дальше",stPlan:"Художник продумывает картинки…",stT2:"Шаг 2 из 3 · Герои и вещи",stD2:"Так художник будет рисовать героя и важные вещи — с эмоциями и ракурсами из вашей сказки. Проверьте, что всё похоже. Сейчас можно поправить только главное: похожесть и вещи. После сборки книги картинки уже не меняются.",stOk2:"✅ Всё похоже — собрать книгу",stHero:"Герой",stThings:"Вещи и друзья из сказки",stDrawing:"Рисуем…",stT3:"Шаг 3 из 3 · Собираем книгу",stD3:"Рисуем страницы: {n} из {m}. Это займёт пару минут, не закрывайте страницу.",stDone:"Книга собрана ✨ Текст можно поправить вручную, картинки уже не меняются.",castR:["Герой не похож", "Не тот цвет волос или одежды", "Вещь не похожа на настоящую", "Лишнее или чужое на картинке"],castFix:"Поправить",regenWish:"Что изменить? (необязательно)",planErr:"Не получилось. Попробуйте ещё раз.",stWarn:"⚠️ ИИ может ошибаться. Пожалуйста, проверьте текст: имена, слова и смысл каждой страницы.",rSound:"Звук",giftT:"Сказочный подарок: книга в переплёте",giftSub:"Хотите настоящую книгу на полку или в подарок? Вот как её сделать:",gift:["Скачайте «PDF по страницам» ниже — это файл для переплёта, каждая страница отдельно, формат A5.", "Бумага: для страниц попросите плотную 160–200 г/м², для обложки — картон 250–300 г/м². Книжка не помнётся.", "Заклейте обложку: попросите матовую ламинацию — обложку не испортят детские руки, чай и время.", "Переплёт: мягкая обложка — быстро и недорого; пружина — книжка раскрывается совсем плоско; твёрдый переплёт — как настоящая книга, обычно 1–3 дня.", "Без копицентра: распечатайте обычный PDF, сложите листы, проклейте сгиб изнутри клеем-карандашом и оставьте на ночь под стопкой книг. Снаружи заклейте корешок цветной тканевой лентой.", "Для подарка: заверните в крафт-бумагу, перевяжите лентой и вложите открытку «Эта сказка — про тебя»."],giftB:"Здравствуйте! Хочу сделать книгу A5 в подарок. Файл — по страницам. Распечатайте, пожалуйста, в цвете с двух сторон на плотной бумаге 160–200 г/м², обложку — на картоне 250–300 г/м² с матовой ламинацией. Переплёт: твёрдый (или пружина / мягкая обложка). Сколько будет стоить и когда будет готово?",pdfA5:"Скачать PDF по страницам (для переплёта)",heroQd:'Посмотрите на обложку. Если нравится — дорисуем остальные страницы с этим героем.',heroYes:'Да, рисуйте дальше',heroNo:'Перерисовать героя',fixBtn:'Перерисовать',fixT:'Что не так?',fixPh:'Что изменить? Например: волосы короче',fixGo:'Перерисовать',fixLeft:'Перерисовок осталось: {n}',fixNone:'Перерисовки закончились',fixBusy:'Рисуем заново…',fixPick:'Выберите причину или напишите, что изменить.',fixR:['Не похож','Не та эмоция','Лишний предмет или персонаж','Другая одежда или цвет','Страшновато','Буквы на картинке'],fontT:'Шрифт',fontChange:'Изменить',fontAuto:'Подобран под возраст и тему, можно поменять.',
 refuse:'Эта ситуация требует бережной помощи специалиста: сказка не заменит разговор с детским психологом. Если ребёнку угрожает опасность, звоните 112. Телефон доверия для детей в Казахстане — 111.',
 demoNote:'Тестовая версия: пока показывается пробная сказка по шаблону.',
 preview:'Предпросмотр: открыты первые страницы',full:'Вся сказка открыта',pagesN:'{n} страниц',
 lockedT:'Продолжение откроется после оплаты',lockedSub:'Финал, страница мечты и PDF для печати.',unlock:'Открыть всю сказку',locked:'Закрыто',
-priceOne:'1 сказка',priceSet:'Коллекция из 7 сказок',priceNote:'Оплата через Kaspi. Сказка откроется, как только мы увидим оплату.',close:'Закрыть',payGo:'Перейти к оплате',payStepT:'Оплатите в Kaspi',paySum:'Сумма: {n} ₸',payQR:'Отсканируйте QR в приложении Kaspi',payNum:'Или переведите по номеру {p}',payCode:'Код заказа — напишите его в комментарии к переводу',paySetNote:'Эта сказка откроется целиком, и ещё 6 новых сказок вы сможете открыть без оплаты.',paySent:'Я оплатила',payBack:'Назад',payWaitT:'Оплата проверяется',payWaitP:'Мы сверим оплату в Kaspi и откроем сказку сами — обычно в течение часа, с 9:00 до 22:00. Сайт можно закрыть: сказка ждёт в «Мои сказки». Код заказа: {c}',payNoT:'Оплату не нашли',payNoP:'Проверьте, что перевод прошёл, и нажмите «Открыть всю сказку» ещё раз.',payCredit:'Открыть из коллекции · осталось {n}',payRcptT:'3. Вернитесь сюда и загрузите чек — сказка откроется сразу',payS1:'1. Нажмите кнопку и впишите в Kaspi сумму',payS2:'2. Сохраните чек: в Kaspi нажмите «Поделиться» → «Сохранить в Файлы» (скриншот Kaspi делать не даёт)',payLinkBtn:'Оплатить в Kaspi',payExact:'Впишите ровно {n} ₸. Если сумма будет меньше, сказка не откроется сама.',payCopy:'Скопировать сумму',payCopied:'Скопировано ✓',payRcptBtn:'Загрузить чек',payRcptHint:'Выберите сохранённый PDF чека в «Файлах». Чек не сохраняется: мы только сверяем сумму, получателя и время.',payChecking:'Проверяем чек…',payManual:'Нет чека',payChkT:'Чек не подошёл автоматически',payChkP:'Ничего страшного: проверим оплату вручную и откроем сказку — обычно в течение часа, с 9:00 до 22:00. Можно загрузить другой чек. Код заказа: {c}',payBig:'Файл слишком большой. Загрузите PDF чека из Kaspi.',payTries:'Попытки проверки чека закончились — проверим оплату вручную.',payErr:'Не получилось. Проверьте интернет и попробуйте ещё раз.',payPhone:'Телефон, с которого будете платить в Kaspi',
+priceOne:'1 сказка',priceSet:'Сборник из 7 сказок',priceNote:'Оплата через Kaspi. Сказка откроется, как только мы увидим оплату.',close:'Закрыть',payGo:'Перейти к оплате',payStepT:'Оплатите в Kaspi',paySum:'Сумма: {n} ₸',payQR:'Отсканируйте QR в приложении Kaspi',payNum:'Или переведите по номеру {p}',payCode:'Код заказа — напишите его в комментарии к переводу',paySetNote:'Эта сказка откроется целиком, и ещё 6 новых сказок вы сможете открыть без оплаты.',paySent:'Я оплатила',payBack:'Назад',payWaitT:'Оплата проверяется',payWaitP:'Мы сверим оплату в Kaspi и откроем сказку сами — обычно в течение часа, с 9:00 до 22:00. Сайт можно закрыть: сказка ждёт в «Мои сказки». Код заказа: {c}',payNoT:'Оплату не нашли',payNoP:'Проверьте, что перевод прошёл, и нажмите «Открыть всю сказку» ещё раз.',payCredit:'Открыть из сборника · осталось {n}',payRcptT:'3. Вернитесь сюда и загрузите чек — сказка откроется сразу',payS1:'1. Нажмите кнопку и впишите в Kaspi сумму',payS2:'2. Сохраните чек: в Kaspi нажмите «Поделиться» → «Сохранить в Файлы» (скриншот Kaspi делать не даёт)',payLinkBtn:'Оплатить в Kaspi',payExact:'Впишите ровно {n} ₸. Если сумма будет меньше, сказка не откроется сама.',payCopy:'Скопировать сумму',payCopied:'Скопировано ✓',payRcptBtn:'Загрузить чек',payRcptHint:'Выберите сохранённый PDF чека в «Файлах». Чек не сохраняется: мы только сверяем сумму, получателя и время.',payChecking:'Проверяем чек…',payManual:'Нет чека',payChkT:'Чек не подошёл автоматически',payChkP:'Ничего страшного: проверим оплату вручную и откроем сказку — обычно в течение часа, с 9:00 до 22:00. Можно загрузить другой чек. Код заказа: {c}',payBig:'Файл слишком большой. Загрузите PDF чека из Kaspi.',payTries:'Попытки проверки чека закончились — проверим оплату вручную.',payErr:'Не получилось. Проверьте интернет и попробуйте ещё раз.',payPhone:'Телефон, с которого будете платить в Kaspi',
 edit:'Изменить текст',save:'Сохранить',cancel:'Отмена',regen:'Переписать',left:'осталось {n}',regenBusy:'Переписываю…',noRegen:'Бесплатные перезаписи закончились',
 sheetsT:'Листы для печати',foldT:'Как сложить книжку',pdf:'Скачать PDF для печати',pdfBusy:'Готовлю PDF…',pdfNo:'Скачивание недоступно в этом окне. Сохраните листы выше как картинки.',pdfOk:'PDF сохранён.',pdfFail:'Не удалось сохранить файл.',
 zine:['Распечатайте лист A4 в альбомной ориентации, с одной стороны.','Сложите пополам по длинной стороне, потом ещё дважды — получится 8 прямоугольников.','Разверните, сложите пополам по короткой стороне и надрежьте по пунктиру в центре.','Сложите по длинной стороне и сдвиньте края к центру — получится книжка с обложкой снаружи.'],
@@ -497,12 +503,12 @@ s5:'Баланың әлемі',friend:'Досы, үй жануары не сүй
 s6:'Сурет стилі',phrase:'Соңына арналған сіздің сөзіңіз (15 сөзге дейін)',style:'Сурет стилі',
 worldQ:'Баланың әлемі туралы айтып беріңіз',worldHint:'Ертегіні таныс ететін бәрі: үй жануарлары, сүйікті ойыншықтары, отбасы мүшелері, достары, сүйікті орындары мен тағамы, армандары. Қалай ыңғайлы, солай жазыңыз — бұл егжей-тегжейлер бала үшін тосынсый болады.',ph:{world:'Мысалы: Мурка деген мысықты және Бобо деген ойыншық қоянды жақсы көреді, інісі Әлихан бар, әжесі бауырсақ пісіреді, мал дәрігері болғысы келеді',name:'Айша',nick:'Айшажан',sit:'Жалғыз ұйықтаудан қорқады, жарықты өшірмеуді сұрайды',friend:'Барсик деген мысық',fav:'аулада әткеншек, бауырсақ',dream:'ғарышқа ұшу',phrase:'Бір нәрсе болмай қалса да, біз сені мақтан тұтамыз'},
 needName:'Кейіпкердің есімін жазыңыз',
-gen:'Ертегі жазылып жатыр…',genSub:'Әдетте бір минутқа дейін созылады.',retry:'Қайталап көру',backToForm:'Сауалнамаға оралу',errGen:'Ертегі жасалмады. Қайталап көріңіз.',limitGen:'Сіз 3 тегін ертегі жасадыңыз. Әрі қарай оқу үшін кез келгенін толық ашыңыз.',busyGen:'Қазір қалаушылар тым көп. Сәл кейінірек көріңіз.',registerGen:'Тағы ертегі жасау үшін тіркеліңіз: сонда ертегілеріңіз жоғалмайды.',myT:'Менің ертегілерім',myNote:'Ертегілер аккаунтыңызда сақталады, оларды тек сіз көресіз. Әзірге аккаунт осы браузерде; жақында email және телефон арқылы кіру пайда болады, сонда ертегілер кез келген құрылғыда сізбен бірге болады.',myLoading:'Жүктеліп жатыр…',myEmpty:'Мұнда сіздің ертегілеріңіз пайда болады.',myDataT:'Менің деректерім',myDataP:'Баланың суретін тек сіз көресіз. Суретті немесе барлық деректерді кез келген уақытта өшіруге болады.',open:'Ашу',del:'Өшіру',delQ:'Бұл ертегіні өшіру керек пе?',delPhotos:'Барлық суретті өшіру',delPhotosQ:'Сақталған барлық суретті өшіру керек пе? Ертегілер қалады.',delPhotosOk:'Суреттер өшірілді.',delAll:'Барлық деректерімді өшіру',delAllQ:'Барлық ертегіні, суретті және аккаунтты өшіру керек пе? Мұны қайтару мүмкін емес.',delAllOk:'Барлық деректеріңіз өшірілді.',withPhoto:'суретпен',moreBtn:'Тағы ертегі жасау',leftN:'Тегін ертегі қалды: {n}',leftNone:'Тегін ертегілер бітті',savedNote:'Ертегі «Менің ертегілерім» бөлімінде сақталды (жоғарыдағы батырма).',photoSave:'Суретті аккаунтымда сақтау',photoSaveD:'Сонда ертегі кейін де суретпен ашылады. Суретті тек сіз көресіз, оны «Менің ертегілерім» бөлімінде кез келген уақытта өшіруге болады.',photoNoteAcc:'Белгі қоймасаңыз, сурет тек браузеріңізде қалады.',photoAI:'Кейіпкерді суретке ұқсатып салу',photoAID:'Сурет тек кейіпкерді салу үшін ЖИ-суретшіге (OpenAI, қосалқы — Google) жіберіледі. Белгі қоймасаңыз, кейіпкер сипаттама бойынша салынады.',picBusy:'Суреттер салынып жатыр… Шамамен бір минут, беттер өздері жаңарады.',picErr:'Кейбір суреттер шықпады.',picRetry:'Салып беру',picLimit:'Тегін суреттер лимиті бітті.',heroQ:'Бұл сіздің кейіпкеріңіз бе?',heroQd:'Мұқабаға қараңыз. Ұнаса, қалған беттерді осы кейіпкермен саламыз.',heroYes:'Иә, әрі қарай салыңыз',heroNo:'Кейіпкерді қайта салу',fixBtn:'Қайта салу',fixT:'Не дұрыс емес?',fixPh:'Не өзгерту керек? Мысалы: шашы қысқарақ',fixGo:'Қайта салу',fixLeft:'Қайта салу мүмкіндігі: {n}',fixNone:'Қайта салу мүмкіндігі таусылды',fixBusy:'Қайта салып жатырмыз…',fixPick:'Себебін таңдаңыз немесе не өзгерту керегін жазыңыз.',fixR:['Ұқсамайды','Көңіл-күйі басқа','Артық зат не кейіпкер','Киімі не түсі басқа','Сәл қорқынышты','Суретте әріптер бар'],fontT:'Қаріп',fontChange:'Өзгерту',fontAuto:'Жасына және тақырыбына қарай таңдалды, ауыстыруға болады.',
+gen:'Ертегі жазылып жатыр…',genSub:'Әдетте бір минутқа дейін созылады.',retry:'Қайталап көру',backToForm:'Сауалнамаға оралу',errGen:'Ертегі жасалмады. Қайталап көріңіз.',limitGen:'Сіз 3 тегін ертегі жасадыңыз. Әрі қарай оқу үшін кез келгенін толық ашыңыз.',busyGen:'Қазір қалаушылар тым көп. Сәл кейінірек көріңіз.',registerGen:'Тағы ертегі жасау үшін тіркеліңіз: сонда ертегілеріңіз жоғалмайды.',myT:'Менің ертегілерім',myNote:'Ертегілер аккаунтыңызда сақталады, оларды тек сіз көресіз. Әзірге аккаунт осы браузерде; жақында email және телефон арқылы кіру пайда болады, сонда ертегілер кез келген құрылғыда сізбен бірге болады.',myLoading:'Жүктеліп жатыр…',myEmpty:'Мұнда сіздің ертегілеріңіз пайда болады.',myDataT:'Менің деректерім',myDataP:'Баланың суретін тек сіз көресіз. Суретті немесе барлық деректерді кез келген уақытта өшіруге болады.',open:'Ашу',del:'Өшіру',delQ:'Бұл ертегіні өшіру керек пе?',delPhotos:'Барлық суретті өшіру',delPhotosQ:'Сақталған барлық суретті өшіру керек пе? Ертегілер қалады.',delPhotosOk:'Суреттер өшірілді.',delAll:'Барлық деректерімді өшіру',delAllQ:'Барлық ертегіні, суретті және аккаунтты өшіру керек пе? Мұны қайтару мүмкін емес.',delAllOk:'Барлық деректеріңіз өшірілді.',withPhoto:'суретпен',moreBtn:'Тағы ертегі жасау',leftN:'Тегін ертегі қалды: {n}',leftNone:'Тегін ертегілер бітті',savedNote:'Ертегі «Менің ертегілерім» бөлімінде сақталды (жоғарыдағы батырма).',photoSave:'Суретті аккаунтымда сақтау',photoSaveD:'Сонда ертегі кейін де суретпен ашылады. Суретті тек сіз көресіз, оны «Менің ертегілерім» бөлімінде кез келген уақытта өшіруге болады.',photoNoteAcc:'Белгі қоймасаңыз, сурет тек браузеріңізде қалады.',photoAI:'Кейіпкерді суретке ұқсатып салу',photoAID:'Сурет тек кейіпкерді салу үшін ЖИ-суретшіге (OpenAI, қосалқы — Google) жіберіледі. Белгі қоймасаңыз, кейіпкер сипаттама бойынша салынады.',picBusy:'Суреттер салынып жатыр… Шамамен бір минут, беттер өздері жаңарады.',picErr:'Кейбір суреттер шықпады.',picRetry:'Салып беру',picLimit:'Тегін суреттер лимиті бітті.',heroQ:'Бұл сіздің кейіпкеріңіз бе?',stT1:"1-қадам (3-тен) · Мәтінді тексеріңіз",stD1:"Ертегіні толық оқып шығыңыз. Кез келген бетті өзіңіз түзете аласыз — тегін әрі шексіз, немесе ЖИ-ден бетті қайта жазуды сұраңыз ({n} қалды). Суреттерді осыдан кейін саламыз, сонда олар мәтінге дәл сәйкес келеді.",stOk1:"✅ Мәтін ұнайды — әрі қарай",stPlan:"Суретші суреттерді ойластырып жатыр…",stT2:"2-қадам (3-тен) · Кейіпкерлер мен заттар",stD2:"Суретші кейіпкерді және маңызды заттарды осылай салады — ертегіңіздегі көңіл-күй мен ракурстармен. Бәрі ұқсас екенін тексеріңіз. Қазір тек маңыздысын түзетуге болады: ұқсастық пен заттар. Кітап жиналғаннан кейін суреттер өзгермейді.",stOk2:"✅ Бәрі ұқсас — кітапты жинау",stHero:"Кейіпкер",stThings:"Ертегідегі заттар мен достар",stDrawing:"Салып жатырмыз…",stT3:"3-қадам (3-тен) · Кітапты жинап жатырмыз",stD3:"Беттерді салып жатырмыз: {m}-нің {n}-і. Бұл бірнеше минут алады, бетті жаппаңыз.",stDone:"Кітап дайын ✨ Мәтінді қолмен түзетуге болады, суреттер енді өзгермейді.",castR:["Кейіпкер ұқсамайды", "Шашының не киімінің түсі басқа", "Зат шын нәрсеге ұқсамайды", "Суретте артық не бөгде нәрсе бар"],castFix:"Түзету",regenWish:"Не өзгерту керек? (міндетті емес)",planErr:"Болмады. Қайталап көріңіз.",stWarn:"⚠️ ЖИ қателесуі мүмкін. Мәтінді тексеріңізші: есімдерді, сөздерді және әр беттің мағынасын.",rSound:"Дыбыс",giftT:"Ертегі сыйлық: мұқабалы кітап",giftSub:"Сөреге немесе сыйлыққа нағыз кітап керек пе? Былай жасаңыз:",gift:["Төмендегі «Беттер бойынша PDF» жүктеңіз — бұл түптеуге арналған файл, әр бет бөлек, A5 форматы.", "Қағаз: беттерге 160–200 г/м² қалың қағаз, мұқабаға 250–300 г/м² картон сұраңыз. Кітап мыжылмайды.", "Мұқабаны қаптаңыз: күңгірт ламинация сұраңыз — балалардың қолы мен шайдан бүлінбейді.", "Түптеу: жұмсақ мұқаба — тез әрі арзан; серіппе — кітап толық жазылып ашылады; қатты мұқаба — нағыз кітаптай, әдетте 1–3 күн.", "Көшіру орталығынсыз: кәдімгі PDF басып шығарып, парақтарды бүктеңіз, бүктемені ішінен желім-қарындашпен желімдеп, түнге кітаптардың астына басып қойыңыз. Сыртынан арқасын түрлі түсті мата лентамен желімдеңіз.", "Сыйлыққа: крафт қағазға орап, лентамен байлап, «Бұл ертегі — сен туралы» деген ашықхат салыңыз."],giftB:"Сәлеметсіз бе! Сыйлыққа A5 кітап жасағым келеді. Файл — беттер бойынша. Түрлі түсті, екі жағынан, 160–200 г/м² қалың қағазға, мұқабасын 250–300 г/м² картонға күңгірт ламинациямен басып беріңізші. Түптеу: қатты мұқаба (немесе серіппе / жұмсақ мұқаба). Бағасы қанша және қашан дайын болады?",pdfA5:"Беттер бойынша PDF жүктеу (түптеуге)",heroQd:'Мұқабаға қараңыз. Ұнаса, қалған беттерді осы кейіпкермен саламыз.',heroYes:'Иә, әрі қарай салыңыз',heroNo:'Кейіпкерді қайта салу',fixBtn:'Қайта салу',fixT:'Не дұрыс емес?',fixPh:'Не өзгерту керек? Мысалы: шашы қысқарақ',fixGo:'Қайта салу',fixLeft:'Қайта салу мүмкіндігі: {n}',fixNone:'Қайта салу мүмкіндігі таусылды',fixBusy:'Қайта салып жатырмыз…',fixPick:'Себебін таңдаңыз немесе не өзгерту керегін жазыңыз.',fixR:['Ұқсамайды','Көңіл-күйі басқа','Артық зат не кейіпкер','Киімі не түсі басқа','Сәл қорқынышты','Суретте әріптер бар'],fontT:'Қаріп',fontChange:'Өзгерту',fontAuto:'Жасына және тақырыбына қарай таңдалды, ауыстыруға болады.',
 refuse:'Бұл жағдайға маманның мұқият көмегі керек: ертегі балалар психологымен сөйлесуді алмастырмайды. Балаға қауіп төнсе, 112-ге қоңырау шалыңыз. Қазақстандағы балаларға арналған сенім телефоны — 111.',
 demoNote:'Тест нұсқасы: әзірге үлгі бойынша сынақ ертегі көрсетіледі.',
 preview:'Алдын ала қарау: алғашқы беттер ашық',full:'Ертегі толық ашық',pagesN:'{n} бет',
 lockedT:'Жалғасы төлемнен кейін ашылады',lockedSub:'Соңы, арман беті және басып шығаруға PDF.',unlock:'Бүкіл ертегіні ашу',locked:'Жабық',
-priceOne:'1 ертегі',priceSet:'7 ертегілік топтама',priceNote:'Kaspi арқылы төлем. Төлемді көрген бойда ертегі ашылады.',close:'Жабу',payGo:'Төлемге өту',payStepT:'Kaspi-де төлеңіз',paySum:'Сомасы: {n} ₸',payQR:'Kaspi қосымшасында QR-ды сканерлеңіз',payNum:'Немесе {p} нөміріне аударыңыз',payCode:'Тапсырыс коды — аударымға пікірде жазыңыз',paySetNote:'Бұл ертегі толық ашылады, тағы 6 жаңа ертегіні төлемсіз аша аласыз.',paySent:'Төледім',payBack:'Артқа',payWaitT:'Төлем тексерілуде',payWaitP:'Kaspi-дегі төлемді тексеріп, ертегіні өзіміз ашамыз — әдетте бір сағат ішінде, 9:00-ден 22:00-ге дейін. Сайтты жаба беріңіз: ертегі «Менің ертегілерім» бөлімінде. Тапсырыс коды: {c}',payNoT:'Төлем табылмады',payNoP:'Аударым өткенін тексеріп, «Ертегіні толық ашу» түймесін қайта басыңыз.',payCredit:'Топтамадан ашу · қалды {n}',payRcptT:'3. Осында оралып, чекті жүктеңіз — ертегі бірден ашылады',payS1:'1. Түймені басып, Kaspi-ге соманы жазыңыз',payS2:'2. Чекті сақтаңыз: Kaspi-де «Бөлісу» → «Файлдарға сақтау» (Kaspi скриншот жасатпайды)',payLinkBtn:'Kaspi-де төлеу',payExact:'Дәл {n} ₸ жазыңыз. Сома аз болса, ертегі өзі ашылмайды.',payCopy:'Соманы көшіру',payCopied:'Көшірілді ✓',payRcptBtn:'Чекті жүктеу',payRcptHint:'«Файлдар» ішінен сақталған чектің PDF-ін таңдаңыз. Чек сақталмайды: тек сомасын, алушыны және уақытын тексереміз.',payChecking:'Чекті тексеріп жатырмыз…',payManual:'Чек жоқ',payChkT:'Чек автоматты түрде сәйкес келмеді',payChkP:'Ештеңе етпейді: төлемді қолмен тексеріп, ертегіні ашамыз — әдетте бір сағат ішінде, 9:00-ден 22:00-ге дейін. Басқа чек жүктеуге болады. Тапсырыс коды: {c}',payBig:'Файл тым үлкен. Kaspi-ден чектің PDF-ін жүктеңіз.',payTries:'Чекті тексеру мүмкіндігі таусылды — төлемді қолмен тексереміз.',payErr:'Болмады. Интернетті тексеріп, қайталап көріңіз.',payPhone:'Kaspi-де төлейтін телефон нөміріңіз',
+priceOne:'1 ертегі',priceSet:'7 ертегілік жинақ',priceNote:'Kaspi арқылы төлем. Төлемді көрген бойда ертегі ашылады.',close:'Жабу',payGo:'Төлемге өту',payStepT:'Kaspi-де төлеңіз',paySum:'Сомасы: {n} ₸',payQR:'Kaspi қосымшасында QR-ды сканерлеңіз',payNum:'Немесе {p} нөміріне аударыңыз',payCode:'Тапсырыс коды — аударымға пікірде жазыңыз',paySetNote:'Бұл ертегі толық ашылады, тағы 6 жаңа ертегіні төлемсіз аша аласыз.',paySent:'Төледім',payBack:'Артқа',payWaitT:'Төлем тексерілуде',payWaitP:'Kaspi-дегі төлемді тексеріп, ертегіні өзіміз ашамыз — әдетте бір сағат ішінде, 9:00-ден 22:00-ге дейін. Сайтты жаба беріңіз: ертегі «Менің ертегілерім» бөлімінде. Тапсырыс коды: {c}',payNoT:'Төлем табылмады',payNoP:'Аударым өткенін тексеріп, «Ертегіні толық ашу» түймесін қайта басыңыз.',payCredit:'Жинақтан ашу · қалды {n}',payRcptT:'3. Осында оралып, чекті жүктеңіз — ертегі бірден ашылады',payS1:'1. Түймені басып, Kaspi-ге соманы жазыңыз',payS2:'2. Чекті сақтаңыз: Kaspi-де «Бөлісу» → «Файлдарға сақтау» (Kaspi скриншот жасатпайды)',payLinkBtn:'Kaspi-де төлеу',payExact:'Дәл {n} ₸ жазыңыз. Сома аз болса, ертегі өзі ашылмайды.',payCopy:'Соманы көшіру',payCopied:'Көшірілді ✓',payRcptBtn:'Чекті жүктеу',payRcptHint:'«Файлдар» ішінен сақталған чектің PDF-ін таңдаңыз. Чек сақталмайды: тек сомасын, алушыны және уақытын тексереміз.',payChecking:'Чекті тексеріп жатырмыз…',payManual:'Чек жоқ',payChkT:'Чек автоматты түрде сәйкес келмеді',payChkP:'Ештеңе етпейді: төлемді қолмен тексеріп, ертегіні ашамыз — әдетте бір сағат ішінде, 9:00-ден 22:00-ге дейін. Басқа чек жүктеуге болады. Тапсырыс коды: {c}',payBig:'Файл тым үлкен. Kaspi-ден чектің PDF-ін жүктеңіз.',payTries:'Чекті тексеру мүмкіндігі таусылды — төлемді қолмен тексереміз.',payErr:'Болмады. Интернетті тексеріп, қайталап көріңіз.',payPhone:'Kaspi-де төлейтін телефон нөміріңіз',
 edit:'Мәтінді өзгерту',save:'Сақтау',cancel:'Болдырмау',regen:'Қайта жазу',left:'{n} қалды',regenBusy:'Қайта жазылуда…',noRegen:'Тегін қайта жазу таусылды',
 sheetsT:'Басып шығаратын парақтар',foldT:'Кітапшаны қалай бүктеу керек',pdf:'Басып шығаруға PDF жүктеу',pdfBusy:'PDF дайындалуда…',pdfNo:'Бұл терезеде жүктеу мүмкін емес. Жоғарыдағы парақтарды сурет ретінде сақтаңыз.',pdfOk:'PDF сақталды.',pdfFail:'Файлды сақтау мүмкін болмады.',
 zine:['A4 парағын көлденең күйде, бір жағына басып шығарыңыз.','Ұзын жағымен екіге бүктеп, тағы екі рет бүктеңіз — 8 тіктөртбұрыш шығады.','Жазып, қысқа жағымен екіге бүктеңіз де, ортасындағы үзік сызықпен кесіңіз.','Ұзын жағымен бүктеп, шеттерін ортаға қарай жылжытыңыз — мұқабасы сыртта болатын кітапша шығады.'],
@@ -522,7 +528,7 @@ s5:"The child's world",friend:'A friend, pet or favourite toy',fav:'Favourite pl
 s6:'Illustration style',phrase:'Your line for the ending (up to 15 words)',style:'Illustration style',
 worldQ:"Tell us about your child's world",worldHint:'Anything that makes the story feel like theirs: pets, favourite toys, who is in the family, friends, favourite places and food, what they dream of. Write it any way you like — these details become a surprise for your child.',ph:{world:'For example: loves Murka the cat and Bobo the plush bunny, has a little brother Alikhan, grandma bakes baursaks, dreams of becoming a vet',name:'Aisha',nick:'Aishazhan',sit:'Is scared to fall asleep alone and asks to keep the light on',friend:'Barsik the cat',fav:'the swings outside, baursaks',dream:'to fly to space',phrase:"We're proud of you, even when things don't work out"},
 needName:"Write the hero's name",
-gen:'Writing the story…',genSub:'This usually takes up to a minute.',retry:'Try again',backToForm:'Back to the form',errGen:"Couldn't create the story. Please try again.",limitGen:"You've created 3 free stories. To keep reading, unlock any of them in full.",busyGen:'Too many people are creating stories right now. Please try again a little later.',registerGen:"Sign up to create another story, so your stories aren't lost.",myT:'My stories',myNote:'Stories are saved in your account and only you can see them. For now the account lives in this browser; sign-in by email and phone is coming soon, and then your stories will be with you on any device.',myLoading:'Loading…',myEmpty:'Your stories will appear here.',myDataT:'My data',myDataP:"Only you can see your child's photo. You can delete the photos or all your data at any time.",open:'Open',del:'Delete',delQ:'Delete this story?',delPhotos:'Delete all photos',delPhotosQ:'Delete all saved photos? Your stories will stay.',delPhotosOk:'Photos deleted.',delAll:'Delete all my data',delAllQ:'Delete all stories, photos and the account? This cannot be undone.',delAllOk:'All your data has been deleted.',withPhoto:'with photo',moreBtn:'Create another story',leftN:'Free stories left: {n}',leftNone:'No free stories left',savedNote:'The story is saved in "My stories" (button at the top).',photoSave:'Save the photo in my account',photoSaveD:'Then the story opens with the photo later too. Only you can see it, and you can delete it any time in "My stories".',photoNoteAcc:'Without the ticks the photo stays only in your browser.',photoAI:'Draw the hero to look like the photo',photoAID:"The photo is sent to the AI illustrator (OpenAI, backup: Google) only to draw the hero. Without the tick the hero is drawn from the description.",picBusy:'Drawing the pictures… This takes about a minute; the pages will update by themselves.',picErr:"Some pictures didn't work.",picRetry:'Finish drawing',picLimit:'The free picture limit has been reached.',heroQ:'Is this your hero?',heroQd:'Look at the cover. If you like it, we will draw the rest of the pages with this hero.',heroYes:'Yes, draw the rest',heroNo:'Redraw the hero',fixBtn:'Redraw',fixT:"What's wrong?",fixPh:'What should change? E.g. shorter hair',fixGo:'Redraw',fixLeft:'Redraws left: {n}',fixNone:'No redraws left',fixBusy:'Redrawing…',fixPick:'Pick a reason or write what to change.',fixR:["Doesn't look like my child",'Wrong emotion','Something extra in the picture','Different clothes or colour','A bit scary','Letters in the picture'],fontT:'Font',fontChange:'Change',fontAuto:'Chosen for the age and theme; you can change it.',
+gen:'Writing the story…',genSub:'This usually takes up to a minute.',retry:'Try again',backToForm:'Back to the form',errGen:"Couldn't create the story. Please try again.",limitGen:"You've created 3 free stories. To keep reading, unlock any of them in full.",busyGen:'Too many people are creating stories right now. Please try again a little later.',registerGen:"Sign up to create another story, so your stories aren't lost.",myT:'My stories',myNote:'Stories are saved in your account and only you can see them. For now the account lives in this browser; sign-in by email and phone is coming soon, and then your stories will be with you on any device.',myLoading:'Loading…',myEmpty:'Your stories will appear here.',myDataT:'My data',myDataP:"Only you can see your child's photo. You can delete the photos or all your data at any time.",open:'Open',del:'Delete',delQ:'Delete this story?',delPhotos:'Delete all photos',delPhotosQ:'Delete all saved photos? Your stories will stay.',delPhotosOk:'Photos deleted.',delAll:'Delete all my data',delAllQ:'Delete all stories, photos and the account? This cannot be undone.',delAllOk:'All your data has been deleted.',withPhoto:'with photo',moreBtn:'Create another story',leftN:'Free stories left: {n}',leftNone:'No free stories left',savedNote:'The story is saved in "My stories" (button at the top).',photoSave:'Save the photo in my account',photoSaveD:'Then the story opens with the photo later too. Only you can see it, and you can delete it any time in "My stories".',photoNoteAcc:'Without the ticks the photo stays only in your browser.',photoAI:'Draw the hero to look like the photo',photoAID:"The photo is sent to the AI illustrator (OpenAI, backup: Google) only to draw the hero. Without the tick the hero is drawn from the description.",picBusy:'Drawing the pictures… This takes about a minute; the pages will update by themselves.',picErr:"Some pictures didn't work.",picRetry:'Finish drawing',picLimit:'The free picture limit has been reached.',heroQ:'Is this your hero?',stT1:"Step 1 of 3 · Check the text",stD1:"Read the whole story. You can fix any page yourself, free and as often as you like, or ask the AI to rewrite a page ({n} left). We draw the pictures after this, so they match the text exactly.",stOk1:"✅ I like the text, next",stPlan:"The artist is planning the pictures…",stT2:"Step 2 of 3 · Characters and things",stD2:"This is how the artist will draw the hero and the important things, with emotions and angles from your story. Check that everything looks right. Now you can fix only what matters: likeness and things. After the book is assembled, the pictures can no longer be changed.",stOk2:"✅ All looks right, assemble the book",stHero:"Hero",stThings:"Things and friends from the story",stDrawing:"Drawing…",stT3:"Step 3 of 3 · Assembling the book",stD3:"Drawing pages: {n} of {m}. It takes a couple of minutes, please keep this page open.",stDone:"The book is ready ✨ You can still edit the text by hand; the pictures stay as they are.",castR:["The hero doesn't look right", "Wrong hair or clothes colour", "A thing doesn't look like the real one", "Something extra or wrong in the picture"],castFix:"Fix",regenWish:"What to change? (optional)",planErr:"Something went wrong. Please try again.",stWarn:"⚠️ AI can make mistakes. Please check the text: names, words and the meaning of every page.",rSound:"Sound",giftT:"A fairy-tale gift: a bound book",giftSub:"Want a real book for the shelf or as a gift? Here is how:",gift:["Download the \"page-by-page PDF\" below: it is the file for binding, one A5 page per page.", "Paper: ask for thick 160–200 gsm paper for the pages and 250–300 gsm card for the cover, so the book will not crease.", "Protect the cover: ask for matte lamination, so little hands, tea and time will not spoil it.", "Binding: soft cover is quick and cheap; spiral lets the book open completely flat; hard cover looks like a real book and usually takes 1–3 days.", "Without a print shop: print the usual PDF, fold the sheets, glue the fold from inside with a glue stick and leave it under a pile of books overnight. Cover the spine with coloured fabric tape.", "For a gift: wrap it in kraft paper, tie a ribbon and add a card: \"This story is about you\"."],giftB:"Hello! I would like to make an A5 book as a gift. The file is page by page. Please print it in colour, double-sided, on thick 160–200 gsm paper, with the cover on 250–300 gsm card with matte lamination. Binding: hard cover (or spiral / soft cover). How much will it cost and when will it be ready?",pdfA5:"Download page-by-page PDF (for binding)",heroQd:'Look at the cover. If you like it, we will draw the rest of the pages with this hero.',heroYes:'Yes, draw the rest',heroNo:'Redraw the hero',fixBtn:'Redraw',fixT:"What's wrong?",fixPh:'What should change? E.g. shorter hair',fixGo:'Redraw',fixLeft:'Redraws left: {n}',fixNone:'No redraws left',fixBusy:'Redrawing…',fixPick:'Pick a reason or write what to change.',fixR:["Doesn't look like my child",'Wrong emotion','Something extra in the picture','Different clothes or colour','A bit scary','Letters in the picture'],fontT:'Font',fontChange:'Change',fontAuto:'Chosen for the age and theme; you can change it.',
 refuse:"This situation needs careful help from a specialist: a story can't replace talking to a child psychologist. If a child is in danger, call 112. Kazakhstan's child helpline is 111.",
 demoNote:'Test version: a template sample story is shown for now.',
 preview:'Preview: the first pages are open',full:'The whole story is open',pagesN:'{n} pages',
@@ -657,7 +663,7 @@ function b64Img(x){return new Promise((ok,no)=>{const im=new Image();im.onload=(
 function wantedPics(){
   if(!st.story||picsOff)return[];
   const L=pageList(),out=[];
-  L.forEach((pg,idx)=>{const k=picKey(pg);if(k&&(k==='cover'||heroOk())&&(st.paid||idx<freeN())&&!st.pics[k]&&!picsBusy.has(busyKey(k)))out.push({k,pg})});
+  L.forEach((pg,idx)=>{const k=picKey(pg);if(k&&(k==='cover'||heroOk())&&(idx<freeN()||st.paid&&['build','done'].includes(stage()))&&!st.pics[k]&&!picsBusy.has(busyKey(k)))out.push({k,pg})});
   return out;
 }
 function picsBusyFor(story){const id=storyIds.get(story);return!!id&&[...picsBusy].some(x=>x.startsWith(id+':'))}
@@ -685,14 +691,17 @@ async function drawPics(){
     const rest=todo.filter(x=>x.k!=='cover');
     for(let i=0;i<rest.length;i+=3)await Promise.all(rest.slice(i,i+3).map(x=>one(x).catch(e=>{if(e.limit||e.message==='off')throw e;picErrLog(e)})));
     if(!picsBusyFor(story0))picStatus('');renderHero();
+    if(st.story===story0&&st.paid&&story0.stage==='build'&&allDrawn()){story0.stage='done';persist();renderRes();$('stageBox').scrollIntoView({behavior:'smooth',block:'center'})}
   }catch(e){todo.forEach(x=>picsBusy.delete(busyKey(x.k,story0)));if(!e.limit&&e.message!=='off')picErrLog(e);if(st.story===story0)picStatus(e.limit?t('picLimit'):e.message==='off'?'':t('picErr'),!e.limit&&e.message!=='off')}
 }
 // Один запрос картинки. extra: {fix, prev} — для перерисовки.
 async function reqPic(k,story0,extra){
-  const f=st.f,pg=pageList().find(x=>picKey(x)===k),p=pg&&pg.k==='story'?story0.pages[pg.i]:null;
-  const body={kind:k==='cover'?'cover':'page',style:f.style,hero:f.hero,gender:f.gender,age:f.age,title:story0.title,heroLook:story0.heroLook||'',art:p?(p.art||p.text):(story0.heroLook||story0.title),vid:VID,...(extra||{})};
-  if(st.img&&st.photoAI&&k==='cover')body.photo=imgB64(st.img,768,.85);
-  if(k!=='cover'&&st.pics.cover)body.ref=imgB64(st.pics.cover,768,.8);
+  const f=st.f,pg=pageList().find(x=>picKey(x)===k),p=pg&&pg.k==='story'?story0.pages[pg.i]:null,sh=SHEETS[k],plan=story0.plan||{};
+  const art=sh?(k==='sheetHero'?plan.heroSheet||'joyful front view; curious three-quarter view; calm and sleepy side view':(plan.cast||[]).map(c=>`${c.name}: ${c.look}`).join('; ')):p?(p.art||p.text):(story0.heroLook||story0.title);
+  const body={kind:sh?'sheet':k==='cover'?'cover':'page',sheet:sh||undefined,style:f.style,hero:f.hero,gender:f.gender,age:f.age,title:story0.title,heroLook:story0.heroLook||'',art,vid:VID,sid:st.sid||undefined,...(extra||{})};
+  if(st.img&&st.photoAI&&(k==='cover'||k==='sheetHero'))body.photo=imgB64(st.img,768,.85);
+  // Образцы героя: обложка; при полной сборке ещё листы героя и вещей.
+  if(k!=='cover'){const refs=['cover',...(sh?[]:['sheetHero','sheetThings'])].filter(x=>st.pics[x]).map(x=>imgB64(st.pics[x],768,.8));if(refs.length)body.refs=refs}
   const s=await session(false),h={'Content-Type':'application/json'};if(s)h.Authorization='Bearer '+s.at;
   // Один повтор: Safari обрывает запросы, если вкладку свернули; сервер мог быть занят.
   let r;for(let i=0;i<2;i++){try{r=await fetch('/api/image',{method:'POST',headers:h,body:JSON.stringify(body)})}catch(e){r=null;if(i)throw new Error('net')}
@@ -711,18 +720,19 @@ function heroOk(){const s=st.story;return!!(s&&(s.heroOk||Object.keys(st.pics||{
 function fixesLeft(){return st.story?Math.max(0,FIX_MAX-(st.story.fixes||0)):0}
 function renderHero(){const b=$('heroBox');if(!b)return;b.hidden=!(st.story&&st.pics&&st.pics.cover&&!heroOk()&&!picsOff)}
 function fixPanel(k,host){
+  const cast=!!SHEETS[k],FR=cast?t('castR'):t('fixR'),FE=cast?CAST_EN:FIX_EN,left=cast?castLeft:fixesLeft;
   if(host.querySelector('.fixp')){host.querySelector('.fixp').remove();return}
   const w=document.createElement('div');w.className='fixp';
   const sel=new Set();
-  w.innerHTML=`<b>${esc(t('fixT'))}</b><div class="chips">${t('fixR').map((x,i)=>`<button type="button" data-r="${i}" aria-pressed="false">${esc(x)}</button>`).join('')}</div><input class="inp" maxlength="160" placeholder="${esc(t('fixPh'))}"><div class="tools"><button type="button" class="go">${esc(t('fixGo'))}</button><small></small></div>`;
+  w.innerHTML=`<b>${esc(t('fixT'))}</b><div class="chips">${FR.map((x,i)=>`<button type="button" data-r="${i}" aria-pressed="false">${esc(x)}</button>`).join('')}</div><input class="inp" maxlength="160" placeholder="${esc(t('fixPh'))}"><div class="tools"><button type="button" class="go">${esc(t('fixGo'))}</button><small></small></div>`;
   const info=w.querySelector('small'),go=w.querySelector('.go'),inp=w.querySelector('input');
-  const upd=()=>{const n=fixesLeft();info.textContent=n>0?t('fixLeft',{n}):t('fixNone');go.disabled=n<=0};upd();
+  const upd=()=>{const n=left();info.textContent=n>0?t('fixLeft',{n}):t('fixNone');go.disabled=n<=0};upd();
   w.querySelectorAll('[data-r]').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.r;sel.has(i)?sel.delete(i):sel.add(i);b.setAttribute('aria-pressed',sel.has(i))}));
   go.addEventListener('click',async()=>{
     const own=inp.value.trim();
     if(!sel.size&&!own){info.textContent=t('fixPick');return}
     if(own&&badText(own)){info.textContent=t('fixPick');return}
-    const fix=[...sel].map(i=>FIX_EN[i]).concat(own?['Parent wish: '+own]:[]).join(' ');
+    const fix=[...sel].map(i=>FE[i]).concat(own?['Parent wish: '+own]:[]).join(' ');
     go.disabled=true;info.textContent=t('fixBusy');
     const ok=await redrawPic(k,fix);
     if(ok){w.remove();return}
@@ -732,14 +742,83 @@ function fixPanel(k,host){
 }
 async function redrawPic(k,fix){
   const story0=st.story,bk=busyKey(k,story0);
-  if(!story0||!st.pics[k]||fixesLeft()<=0||picsBusy.has(bk))return false;
+  const cast=!!SHEETS[k];
+  if(!story0||!st.pics[k]||(cast?castLeft():fixesLeft())<=0||picsBusy.has(bk))return false;
   picsBusy.add(bk);
   try{
     const im=await reqPic(k,story0,{fix,prev:imgB64(st.pics[k],768,.8)});
     if(st.story!==story0)return true;
-    story0.fixes=(story0.fixes||0)+1;st.pics[k]=im;refreshPage(k);storePic(k,im,story0);persist();
+    if(cast)story0.castFixes=(story0.castFixes||0)+1;else story0.fixes=(story0.fixes||0)+1;
+    st.pics[k]=im;if(cast)renderStage();else refreshPage(k);storePic(k,im,story0);persist();
     return true;
   }catch(e){return e.limit?null:false}finally{picsBusy.delete(bk)}
+}
+/* ---------- после оплаты: 1) текст → 2) герои и вещи → 3) сборка книги ---------- */
+// st.story.stage: text | cast | build | done. До оплаты — как раньше (обложка, «Это ваш герой?», бесплатные страницы).
+// После сборки текст можно править только вручную, картинки не меняются (кисти нет).
+const REGEN_MAX=3,CAST_MAX=4,SHEETS={sheetHero:'hero',sheetThings:'things'};
+const CAST_EN=['The main character does not look right: match the cover and the photo more closely (face, eyes, hair, ears, skin tone, build).','Fix the hair or clothing colours as the parent asks.','Make the objects and companions look exactly like the real things described (shape, colour, details).','Remove anything extra or foreign that was not asked for.'];
+const STYLE_EN={kazakh:'Kazakh folk-art picture book',cartoon3d:'3D animated film',anime:'anime film',watercolor:'watercolour picture book',clay:'plasticine stop-motion',coloring:'black-and-white colouring book',faceless:'minimalist faceless picture book'};
+function allDrawn(){const P=(st.story&&st.story.pics)||{};return pageList().every(pg=>{const k=picKey(pg);return!k||st.pics[k]||P[k]})}
+function stage(){if(!st.story||!st.paid)return'free';return st.story.stage||(allDrawn()?'done':'text')}
+function regenLeft(){const s=st.story;return s?(s.regenLeft==null?REGEN_MAX:s.regenLeft):0}
+function castLeft(){return st.story?Math.max(0,CAST_MAX-(st.story.castFixes||0)):0}
+function castKeys(){const pl=(st.story&&st.story.plan)||{};return['sheetHero',...((pl.cast||[]).length?['sheetThings']:[])]}
+function artPrompt(){
+  const f=st.f,s=st.story,bi=f.lang==='kkru',things=(f.thingsCards||[]).filter(x=>x&&x.name);
+  return `Plan the illustrations for a personalized bedtime fairy tale picture book. You are the art director: the pictures are the heart of the product, every page must look magical, rich, glowing and cosy, like the best picture books.
+ILLUSTRATION STYLE: ${STYLE_EN[f.style]||'picture book'}.
+MAIN CHARACTER: ${f.age==='mom'?'the mother herself':({child:'the child',toy:"the child's favourite toy",animal:'an animal character'})[f.hero]||'the child'} "${f.name}", ${f.age==='mom'?'adult woman':f.gender==='m'?'boy':'girl'}. Look (keep exactly, do not change): ${s.heroLook||'as on the cover'}.
+${things.length?`REAL THINGS FROM THE CHILD'S LIFE (must look exactly like this whenever they appear):\n${things.map(x=>`- "${x.name}"${x.look?`: ${x.look.replace(/\.+$/,'')}`:''}`).join('\n')}\n`:''}STORY "${s.title}", pages:
+${s.pages.map((p,i)=>`${i+1}. ${p.text}`).join('\n')}
+ART RULES for every page "art" (English, 45-70 words):
+- shot: vary wide establishing shots, medium shots and close-ups (at least one of each); camera angle (eye level, low angle for brave moments, high angle for cosy small moments);
+- the hero's exact emotion and whole-body pose matching this page's text;
+- setting and time of day; a warm light source inside the scene and the colour mood following the story arc: cosy and warm at the start, cooler and dimmer but never scary at the trouble, golden and glowing at the turning point, soft night blue with gold at the end;
+- one small magical detail (sparkles, glowing dust, tiny stars, light trails, a softly glowing object);
+- name which companions or objects appear and describe them briefly with the SAME look every time.
+Write all names in Latin letters (transliterate). Never invent pets, family members or people the story does not have. No text, letters or brands in pictures.${f.version==='muslim'?' Do not depict prophets, companions of the prophet or angels.':''}
+Return ONLY JSON: {"heroSheet":string (English, max 45 words: exactly 3 poses of the main character taken from key moments of THIS story, each with emotion and view angle, e.g. "1) joyful, front view, arms open; 2) worried, three-quarter view, hugging the lantern; 3) brave and proud, side view"),"cast":[{"name":string (as in the story),"look":string (English, max 25 words, consistent design)}] (0-4 companions or important objects that appear on 2 or more pages; always include the real things listed above; never the main character),"pages":[{"art":string}] (exactly ${s.pages.length}, in page order)}`;
+}
+async function planArt(){
+  const s=st.story;
+  if(st.demo){s.plan={heroSheet:'',cast:[]};return}
+  const r=await ask(artPrompt());
+  if(!r||!Array.isArray(r.pages))throw new Error('plan');
+  r.pages.slice(0,s.pages.length).forEach((x,i)=>{if(x&&x.art)s.pages[i].art=String(x.art).slice(0,700)});
+  s.plan={heroSheet:String(r.heroSheet||'').slice(0,400),cast:(Array.isArray(r.cast)?r.cast:[]).filter(c=>c&&c.name&&c.look).slice(0,4).map(c=>({name:String(c.name).slice(0,60),look:String(c.look).slice(0,200)}))};
+}
+let castRun=null;
+async function drawCast(){
+  const story0=st.story;if(!story0||stage()!=='cast'||castRun)return;
+  if(st.picsLoad){const pl=st.picsLoad;await pl;if(st.picsLoad===pl)st.picsLoad=null}
+  const todo=castKeys().filter(k=>!st.pics[k]&&!picsBusy.has(busyKey(k,story0)));if(!todo.length)return;
+  castRun=Promise.all(todo.map(async k=>{const bk=busyKey(k,story0);picsBusy.add(bk);try{const im=await reqPic(k,story0);if(st.story!==story0)return;st.pics[k]=im;storePic(k,im,story0)}catch(e){picErrLog(e);if(st.story===story0)st.castErr=e.limit?'picLimit':'picErr'}finally{picsBusy.delete(bk)}}));
+  st.castErr='';renderStage();await castRun;castRun=null;if(st.story===story0)renderStage();
+}
+function renderStage(){
+  const b=$('stageBox');if(!b)return;let sg=stage();
+  if(picsOff&&(sg==='cast'||sg==='build')){st.story.stage=sg='done';persist();setTimeout(renderRes)} // художник недоступен: книга с canvas-картинками
+  b.hidden=sg==='free';b.classList.toggle('done',sg==='done');if(b.hidden)return;
+  if(sg==='done'){b.innerHTML=`<p>${esc(t('stDone'))}</p>`;return}
+  if(sg==='text'){
+    b.innerHTML=`<h3>${esc(t('stT1'))}</h3><p class="stwarn"><b>${esc(t('stWarn'))}</b></p><p>${esc(t('stD1',{n:regenLeft()}))}</p><button class="btn" type="button" id="stOk1">${esc(t('stOk1'))}</button><p class="note" id="stMsg"></p>`;
+    $('stOk1').addEventListener('click',async()=>{const bt=$('stOk1'),s0=st.story;bt.disabled=true;bt.textContent=t('stPlan');
+      try{await planArt();if(st.story!==s0)return;s0.stage='cast';persist();renderRes();$('stageBox').scrollIntoView({behavior:'smooth',block:'start'})}
+      catch(e){if(st.story!==s0)return;bt.disabled=false;bt.textContent=t('stOk1');$('stMsg').textContent=t(e&&e.kind?'limitGen':'planErr')}});
+    return}
+  if(sg==='cast'){
+    const ks=castKeys(),ready=ks.every(k=>st.pics[k]);
+    b.innerHTML=`<h3>${esc(t('stT2'))}</h3><p>${esc(t('stD2'))}</p><div class="castimgs">${ks.map(k=>`<figure data-k="${k}"><figcaption>${esc(t(k==='sheetHero'?'stHero':'stThings'))}</figcaption>${st.pics[k]?`<img alt="">`:`<div class="ph">${esc(t(st.castErr&&!castRun?st.castErr:'stDrawing'))}</div>`}</figure>`).join('')}</div>${st.castErr&&!castRun?`<button class="btn ghost" type="button" id="stRetry">${esc(t('picRetry'))}</button> `:''}<button class="btn" type="button" id="stOk2" ${ready?'':'disabled'}>${esc(t('stOk2'))}</button>`;
+    b.querySelectorAll('figure').forEach(fg=>{const k=fg.dataset.k,im=st.pics[k];if(!im)return;fg.querySelector('img').src=im.src;
+      const fb=document.createElement('button');fb.type='button';fb.className='btn ghost';fb.style.marginTop='8px';fb.textContent='🖌 '+t('castFix');fb.addEventListener('click',()=>fixPanel(k,fg));fg.appendChild(fb)});
+    if($('stRetry'))$('stRetry').addEventListener('click',()=>{st.castErr='';drawCast()});
+    $('stOk2').addEventListener('click',()=>{const s=st.story;s.stage='build';s.heroOk=true;persist();renderRes()});
+    if(!ready&&!castRun&&!st.castErr)drawCast();
+    return}
+  // build
+  const L=pageList(),keys=L.map(picKey).filter(Boolean),n=keys.filter(k=>st.pics[k]).length;
+  b.innerHTML=`<h3>${esc(t('stT3'))}</h3><p>${esc(t('stD3',{n,m:keys.length}))}</p>`;
 }
 $('heroYes').addEventListener('click',()=>{if(!st.story)return;st.story.heroOk=true;persist();renderHero();$('heroFix').innerHTML='';drawPics()});
 $('heroNo').addEventListener('click',()=>fixPanel('cover',$('heroFix')));
@@ -766,9 +845,10 @@ function addFixBtn(d,k){if(d.querySelector('.fixb'))return;const b=document.crea
 function refreshPage(k){
   const L=pageList(),idx=L.findIndex(pg=>picKey(pg)===k);if(idx<0)return;
   const d=$('pages').children[idx],cv=d&&d.querySelector('canvas');
-  if(d&&st.pics[k]&&(st.paid||idx<freeN()))addFixBtn(d,k);
+  if(d&&st.pics[k]&&!st.paid&&idx<freeN())addFixBtn(d,k);
   if(cv)render(cv,L[idx],idx+1,{textless:!st.paid&&idx>=freeN(),wm:!st.paid&&idx<freeN()});
-  if(st.paid)drawSheets();
+  if(st.paid&&stage()==='done')drawSheets();
+  if(st.paid&&stage()==='build')renderStage();
 }
 async function storePic(k,im,story0){
   if(!ACC.sess)return;
@@ -1097,7 +1177,8 @@ function renderRes(){
   $('resSub').textContent=(st.paid?t('full'):t('preview'))+' · '+t('pagesN',{n:L.length});
   $('demoNote').hidden=!st.demo;$('demoNote').textContent=t('demoNote');
   $('pNote').hidden=!s.parentNote;$('pNote').querySelector('b').textContent=t(st.f.age==='mom'?'pnoteMom':'pnoteT');$('pNoteT').textContent=s.parentNote||'';
-  $('unlockBox').hidden=st.paid;$('printBox').hidden=!st.paid;
+  const done=st.paid&&stage()==='done';
+  $('unlockBox').hidden=st.paid;$('printBox').hidden=!done;
   const box=$('pages');box.innerHTML='';
   L.forEach((pg,idx)=>{
     const lock=!st.paid&&idx>=freeN(),d=document.createElement('div');d.className='pg'+(lock?' lock':'');
@@ -1106,15 +1187,16 @@ function renderRes(){
     if(lock)d.insertAdjacentHTML('beforeend',`<div class="lk"><div><svg width="34" height="34" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1v11H6V10zm2 0h6V7a3 3 0 0 0-6 0z"/></svg>${esc(t('locked'))}</div></div>`);
     const num=document.createElement('div');num.className='pnum';num.textContent=idx===0?t('cover'):t('page',{n:idx+1});d.appendChild(num);
     if(st.paid&&(pg.k==='story'||pg.k==='question'))d.appendChild(tools(pg,cv,idx));
-    const pk=picKey(pg);if(pk&&!lock&&st.pics[pk])addFixBtn(d,pk);
+    const pk=picKey(pg);if(pk&&!lock&&!st.paid&&st.pics[pk])addFixBtn(d,pk);
     d.addEventListener('contextmenu',e=>{if(!st.paid)e.preventDefault()});
     box.appendChild(d);
   });
-  if(st.paid){$('foldList').innerHTML=t('booklet').map(x=>`<li>${esc(x)}</li>`).join('');drawSheets()}
-  $('extra').hidden=!st.paid;
+  if(done){$('foldList').innerHTML=t('booklet').map(x=>`<li>${esc(x)}</li>`).join('');drawSheets()}
+  $('extra').hidden=!done;
   $('copyText').textContent=t('copyB');
+  $('giftList').innerHTML=t('gift').map(x=>`<li>${esc(x)}</li>`).join('');$('giftText').textContent=t('giftB');$('giftCopy').textContent=t('copyBtn');
   $('diyList').innerHTML=t('diy').map(x=>`<li>${esc(x.replace('{name}',st.f.name||''))}</li>`).join('');
-  showWait();renderMore();persist();drawPics();renderHero();renderFonts();refreshPay();
+  showWait();renderMore();persist();drawPics();renderHero();renderStage();renderFonts();refreshPay();
   const fr=fontReady();if(fr)fr.then(()=>{if(st.story===s&&!$('res').hidden)renderRes()});
 }
 function tools(pg,cv,idx){
@@ -1123,8 +1205,10 @@ function tools(pg,cv,idx){
   const eb=document.createElement('button');eb.type='button';eb.textContent=t('edit');
   tb.appendChild(eb);
   let rb;
-  if(pg.k==='story'){rb=document.createElement('button');rb.type='button';rb.textContent=st.regen>0?`${t('regen')} · ${t('left',{n:st.regen})}`:t('noRegen');rb.disabled=st.regen<=0;tb.appendChild(rb)}
+  let wish;
+  if(pg.k==='story'&&stage()==='text'){rb=document.createElement('button');rb.type='button';rb.textContent=regenLeft()>0?`${t('regen')} · ${t('left',{n:regenLeft()})}`:t('noRegen');rb.disabled=regenLeft()<=0;tb.appendChild(rb)}
   w.appendChild(tb);
+  if(rb&&regenLeft()>0){wish=document.createElement('input');wish.className='inp regwish';wish.maxLength=160;wish.placeholder=t('regenWish');w.appendChild(wish)}
   const obj=pg.k==='story'?st.story.pages[pg.i]:null,bi=st.f.lang==='kkru';
   eb.addEventListener('click',()=>{
     if(w.querySelector('textarea'))return;
@@ -1134,11 +1218,11 @@ function tools(pg,cv,idx){
     const sv=document.createElement('button');sv.type='button';sv.textContent=t('save');
     const cn=document.createElement('button');cn.type='button';cn.textContent=t('cancel');
     row.append(sv,cn);w.appendChild(row);ta.focus();
-    sv.addEventListener('click',()=>{if(obj){obj.text=ta.value;if(ta2)obj.text2=ta2.value}else{st.story.question=ta.value;if(ta2)st.story.question2=ta2.value}render(cv,pg,idx+1);ta.remove();ta2&&ta2.remove();row.remove();drawSheets();persist()});
+    sv.addEventListener('click',()=>{if(obj){obj.text=ta.value;if(ta2)obj.text2=ta2.value}else{st.story.question=ta.value;if(ta2)st.story.question2=ta2.value}render(cv,pg,idx+1);ta.remove();ta2&&ta2.remove();row.remove();if(stage()==='done')drawSheets();persist()});
     cn.addEventListener('click',()=>{ta.remove();ta2&&ta2.remove();row.remove()});
   });
   if(rb)rb.addEventListener('click',async()=>{
-    if(st.regen<=0)return;rb.disabled=true;rb.textContent=t('regenBusy');
+    if(regenLeft()<=0)return;const wv=wish?wish.value.trim():'';if(wv&&badText(wv))return;rb.disabled=true;rb.textContent=t('regenBusy');
     try{
       const ctx=st.story.pages.map((p,i)=>`${i+1}. ${p.text}`).join('\n');
       const step=STEP12[AGE_STEPS[st.f.age][pg.i]];
@@ -1146,12 +1230,13 @@ function tools(pg,cv,idx){
 Title: ${st.story.title}
 All pages:
 ${ctx}
-This page's step: ${step}
+This page's step: ${step}${wv?`
+The parent's wish for this page: "${wv}"`:''}
 ${rules()}
 Write in ${langName[st.f.lang]}. Return ONLY JSON: {"text":string${bi?',"text2":string (faithful Russian version)':''}}`);
-      if(r&&r.text){obj.text=r.text;if(r.text2)obj.text2=r.text2;st.regen--;render(cv,pg,idx+1);drawSheets();persist()}
+      if(r&&r.text){obj.text=r.text;if(r.text2)obj.text2=r.text2;st.story.regenLeft=regenLeft()-1;render(cv,pg,idx+1);persist();renderStage();if(wish)wish.value=''}
     }catch(e){}
-    rb.disabled=st.regen<=0;rb.textContent=st.regen>0?`${t('regen')} · ${t('left',{n:st.regen})}`:t('noRegen');
+    rb.disabled=regenLeft()<=0;rb.textContent=regenLeft()>0?`${t('regen')} · ${t('left',{n:regenLeft()})}`:t('noRegen');if(wish&&regenLeft()<=0)wish.remove();
   });
   return w;
 }
@@ -1234,7 +1319,7 @@ $('creditBtn').addEventListener('click',async()=>{
   try{PAY.st=await rpcA('skazka_use_credit',{p_story:st.sid});PAY.sid=st.sid;await applyPay()}catch(e){}
   b.disabled=false;
 });
-// Спросить у базы, оплачена ли сказка и сколько открытий коллекции осталось.
+// Спросить у базы, оплачена ли сказка и сколько открытий сборника осталось.
 async function refreshPay(force){
   if(!st.sid||!ACC.sess)return renderPay();
   if(!force&&PAY.sid===st.sid&&PAY.st)return renderPay();
@@ -1244,7 +1329,7 @@ async function refreshPay(force){
 async function applyPay(){
   const r=PAY.st;if(!r)return;
   if(r.paid)try{localStorage.removeItem('skz-resume');localStorage.removeItem(payKey())}catch(e){}
-  if(r.paid&&!st.paid){st.paid=true;renderRes();refreshLeft();$('printBox').scrollIntoView({behavior:'smooth'});return}
+  if(r.paid&&!st.paid){st.paid=true;if(st.story&&!st.story.stage&&!allDrawn())st.story.stage='text';renderRes();refreshLeft();$('stageBox').scrollIntoView({behavior:'smooth',block:'start'});return}
   renderPay();
 }
 function renderPay(){
@@ -1300,28 +1385,44 @@ function rSet(i){
   const nx=R.pages[i+1];$('rUnder').hidden=lock||!nx||nx==='LOCK';if(nx&&nx!=='LOCK')$('rUnder').src=nx;
   $('rNum').textContent=(i+1)+' / '+R.pages.length;
   $('rPrev').disabled=i===0;$('rNext').disabled=i>=R.pages.length-1;
+  if(!lock)alive();
 }
 function openReader(){
   const L=pageList(),lim=st.paid?L.length:freeN();
   R.pages=L.slice(0,lim).map((pg,i)=>pageImg(pg,i+1));if(!st.paid)R.pages.push('LOCK');
-  R.i=0;$('reader').hidden=false;$('rClose').setAttribute('aria-label',t('rClose'));rSet(0);startStars();$('rNext').focus();
+  R.i=0;$('reader').hidden=false;$('rClose').setAttribute('aria-label',t('rClose'));renderSound();rSet(0);startStars();$('rNext').focus();
   try{const fs=document.documentElement.requestFullscreen;if(fs&&innerWidth<900)document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}
 }
 function closeReader(){$('reader').hidden=true;cancelAnimationFrame(R.raf);try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}}
 function rNext(){
   if(R.busy||R.i>=R.pages.length-1)return;
-  if(R.pages[R.i+1]==='LOCK'||RM){R.i++;rSet(R.i);burst();return}
-  R.busy=true;$('rUnder').hidden=false;$('rTop').classList.add('turn');burst();
+  if(R.pages[R.i+1]==='LOCK'||RM){R.i++;rSet(R.i);magicSound();burst();return}
+  R.busy=true;$('rUnder').hidden=false;$('rTop').classList.remove('alive');$('rTop').classList.add('turn');magicSound();edgeSparks(false);
   setTimeout(()=>{R.i++;const tp=$('rTop');tp.style.transition='none';tp.classList.remove('turn');rSet(R.i);void tp.offsetWidth;tp.style.transition='';R.busy=false},820);
 }
 function rPrev(){
   if(R.busy||R.i===0)return;
-  if(R.pages[R.i]==='LOCK'||RM){R.i--;rSet(R.i);burst();return}
+  if(R.pages[R.i]==='LOCK'||RM){R.i--;rSet(R.i);magicSound();burst();return}
   R.busy=true;const tp=$('rTop'),un=$('rUnder');un.src=R.pages[R.i];un.hidden=false;
   tp.style.transition='none';tp.src=R.pages[R.i-1];tp.classList.add('turn');void tp.offsetWidth;tp.style.transition='';
-  requestAnimationFrame(()=>{tp.classList.remove('turn');burst()});
+  magicSound();requestAnimationFrame(()=>{tp.classList.remove('turn');edgeSparks(true)});
   setTimeout(()=>{R.i--;rSet(R.i);R.busy=false},820);
 }
+// Волшебный звук листания: шелест страницы + перезвон колокольчиков (синтез в браузере, без файлов). Выключатель 🔔 в читалке.
+let AC=null;const soundOn=()=>{try{return localStorage.getItem('skz-sound')!=='0'}catch(e){return true}};
+function magicSound(){if(!soundOn())return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t0=AC.currentTime+.02,sr=AC.sampleRate;
+  const n=Math.round(sr*.4),buf=AC.createBuffer(1,n,sr),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2)*Math.min(1,i/(sr*.04));
+  const ns=AC.createBufferSource(),bp=AC.createBiquadFilter(),g=AC.createGain();ns.buffer=buf;bp.type='bandpass';bp.Q.value=.7;bp.frequency.setValueAtTime(2400,t0);bp.frequency.exponentialRampToValueAtTime(600,t0+.4);g.gain.value=.22;ns.connect(bp).connect(g).connect(AC.destination);ns.start(t0);
+  const sc=[1318.5,1568,1760,2093,2349,2637,3136],st0=Math.floor(Math.random()*2);
+  for(let i=0;i<5;i++){const f=sc[st0+i],o=AC.createOscillator(),o2=AC.createOscillator(),gg=AC.createGain(),s0=t0+.15+i*.075;o.type='sine';o2.type='sine';o.frequency.value=f;o2.frequency.value=f*2.01;gg.gain.setValueAtTime(0,s0);gg.gain.linearRampToValueAtTime(.07,s0+.008);gg.gain.exponentialRampToValueAtTime(.0001,s0+1.4);o.connect(gg);o2.connect(gg);gg.connect(AC.destination);o.start(s0);o2.start(s0);o.stop(s0+1.5);o2.stop(s0+1.5)}
+}catch(e){}}
+function renderSound(){const b=$('rSound');b.textContent=soundOn()?'🔔':'🔕';b.setAttribute('aria-label',t('rSound'));b.setAttribute('aria-pressed',soundOn())}
+$('rSound').addEventListener('click',()=>{try{localStorage.setItem('skz-sound',soundOn()?'0':'1')}catch(e){}renderSound()});
+// Искры летят вслед за краем переворачиваемой страницы.
+function edgeSparks(back){if(RM)return;const b=$('rBook').getBoundingClientRect();for(let k=0;k<7;k++)setTimeout(()=>{const q=back?1-k/6:k/6,x=b.left+b.width*Math.max(.02,Math.cos(q*Math.PI*.64));for(let j=0;j<6;j++)R.parts.push({x:x+(Math.random()-.5)*14,y:b.top+Math.random()*b.height,vx:(Math.random()-.5)*2.2,vy:-Math.random()*1.8-.3,r:2.5+Math.random()*5,life:1,h:Math.random()<.6?'255,214,120':'255,255,255'})},k*110)}
+// Картинка «оживает» на 2 секунды: лёгкий вдох (приближение и свет) и мерцающие звёздочки над рисунком.
+function alive(){if(RM)return;const tp=$('rTop');tp.classList.remove('alive');void tp.offsetWidth;tp.classList.add('alive');
+  const b=$('rBook').getBoundingClientRect();for(let k=0;k<12;k++)setTimeout(()=>{if($('reader').hidden)return;R.parts.push({x:b.left+b.width*(.08+Math.random()*.84),y:b.top+b.height*(.04+Math.random()*.5),vx:0,vy:-.15,g:0,r:2+Math.random()*4,life:1,tw:1,h:'255,240,190'})},150+k*140)}
 function sparkle(c,x,y,r){c.beginPath();for(let k=0;k<8;k++){const a=k*Math.PI/4,rad=k%2?r*.28:r;c.lineTo(x+Math.cos(a)*rad,y+Math.sin(a)*rad)}c.closePath();c.fill()}
 function burst(){if(RM)return;const b=$('rBook').getBoundingClientRect();for(let k=0;k<26;k++)R.parts.push({x:b.left+b.width*(.55+Math.random()*.45),y:b.top+Math.random()*b.height,vx:(Math.random()-.3)*3,vy:-Math.random()*2.5-.5,r:3+Math.random()*6,life:1,h:Math.random()<.5?'255,214,120':'255,255,255'})}
 function startStars(){
@@ -1332,9 +1433,10 @@ function startStars(){
     if($('reader').hidden)return;
     if(cv.width!==Math.round(innerWidth*dpr))size();
     c.clearRect(0,0,innerWidth,innerHeight);
-    for(const s of R.bg){const a=RM?.7:.35+.65*Math.abs(Math.sin(s.p+ts/1000*s.s));c.fillStyle=`rgba(255,240,200,${a})`;sparkle(c,s.x,s.y,s.r*2)}
+    const bk=$('rBook').getBoundingClientRect();
+    for(const s of R.bg){if(s.x>bk.left-4&&s.x<bk.right+4&&s.y>bk.top-4&&s.y<bk.bottom+4)continue;const a=RM?.7:.35+.65*Math.abs(Math.sin(s.p+ts/1000*s.s));c.fillStyle=`rgba(255,240,200,${a})`;sparkle(c,s.x,s.y,s.r*2)}
     R.parts=R.parts.filter(p=>p.life>0);
-    for(const p of R.parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.03;p.life-=.016;c.fillStyle=`rgba(${p.h},${Math.max(0,p.life)})`;sparkle(c,p.x,p.y,p.r)}
+    for(const p of R.parts){p.x+=p.vx;p.y+=p.vy;p.vy+=p.g??.03;p.life-=p.tw?.012:.016;const a=p.tw?Math.max(0,Math.sin(p.life*Math.PI)):Math.max(0,p.life);c.fillStyle=`rgba(${p.h},${a})`;sparkle(c,p.x,p.y,p.tw?p.r*(.6+.4*Math.sin(ts/90+p.x)):p.r)}
     if(!RM)R.raf=requestAnimationFrame(frame);
   };
   cancelAnimationFrame(R.raf);R.raf=requestAnimationFrame(frame);
@@ -1350,6 +1452,17 @@ $('rBook').addEventListener('pointerup',e=>{if(px===null)return;const dx=e.clien
 document.addEventListener('keydown',e=>{if($('reader').hidden)return;if(e.key==='ArrowRight')rNext();if(e.key==='ArrowLeft')rPrev();if(e.key==='Escape')closeReader()});
 
 /* ---------- copy + waitlist ---------- */
+$('giftCopy').addEventListener('click',async()=>{const b=$('giftCopy');try{await navigator.clipboard.writeText($('giftText').textContent);b.textContent=t('copied')}catch(e){}});
+// PDF для переплёта: каждая страница отдельно, A5 (копицентр сам собирает книгу).
+$('pdfA5').addEventListener('click',async()=>{
+  const b=$('pdfA5'),msg=$('pdfA5Msg');b.disabled=true;msg.textContent=t('pdfBusy');
+  try{const dl=await dlP;if(!dl||!window.jspdf){msg.textContent=t('pdfNo');return}
+    const {jsPDF}=window.jspdf,doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a5'}),L=pageList();
+    L.forEach((pg,i)=>{if(i)doc.addPage('a5','portrait');doc.addImage(pageCanvas(pg,i+1,1240).toDataURL('image/jpeg',.9),'JPEG',0,0,148,210)});
+    const name=(st.story.title||'skazka').replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'skazka';
+    await dl.save({filename:name+' A5.pdf',data:doc.output('blob')});msg.textContent=t('pdfOk');
+  }catch(e){msg.textContent=t('pdfFail')}finally{b.disabled=false}
+});
 $('copyBtn').addEventListener('click',async()=>{const b=$('copyBtn');try{await navigator.clipboard.writeText($('copyText').textContent);b.textContent=t('copied')}catch(e){const r=document.createRange();r.selectNodeContents($('copyText'));const s=getSelection();s.removeAllRanges();s.addRange(r)}setTimeout(()=>{b.textContent=t('copyBtn')},2000)});
 let waitN=null,waitState='';
 function showWait(){const m=$('waitMsg');const parts=[];if(waitState)parts.push(t(waitState));if(waitN!==null&&waitN>0)parts.push(t('waitN',{n:waitN}));m.textContent=parts.join(' ');}
