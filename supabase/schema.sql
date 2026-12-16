@@ -52,15 +52,25 @@ create policy skazka_stories_own_update on skazka_stories for update to authenti
 create policy skazka_stories_own_delete on skazka_stories for delete to authenticated using (user_id = auth.uid());
 
 -- ===== Лимит 6 сказок =====
+-- kind: story (6 всего) | page (30 в сутки) | img (60 всего на аккаунт, 80/сутки на IP, 250/сутки на сайт)
 create or replace function skazka_gen_start(p_visitor text, p_ip text, p_kind text default 'story') returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare
   uid uuid := auth.uid();
   anon boolean := coalesce((auth.jwt()->>'is_anonymous')::boolean, true);
   require_register constant boolean := false; -- включить, когда подключим вход по email/SMS
-  kind text := case when p_kind = 'page' then 'page' else 'story' end;
+  kind text := case when p_kind in ('page','img') then p_kind else 'story' end;
   used int; tok uuid; since timestamptz := now() - interval '24 hours';
 begin
+  if kind = 'img' then
+    if (select count(*) from skazka_gens g where g.kind = 'img'
+        and case when uid is not null then g.user_id = uid else g.user_id is null and g.visitor = p_visitor end) >= 60
+      then return jsonb_build_object('status','limit'); end if;
+    if (select count(*) from skazka_gens g where g.kind = 'img' and g.created_at > since) >= 250 then return jsonb_build_object('status','busy'); end if;
+    if (select count(*) from skazka_gens g where g.kind = 'img' and g.created_at > since and g.ip = p_ip) >= 80 then return jsonb_build_object('status','busy'); end if;
+    insert into skazka_gens(visitor, ip, user_id, kind) values (left(p_visitor,64), left(p_ip,32), uid, 'img') returning token into tok;
+    return jsonb_build_object('status','ok','token',tok);
+  end if;
   if kind = 'page' then
     if (select count(*) from skazka_gens g where g.kind = 'page' and g.created_at > since
         and case when uid is not null then g.user_id = uid else g.user_id is null and g.visitor = p_visitor end) >= 30
