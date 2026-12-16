@@ -1,11 +1,14 @@
-// Vercel serverless function: рисует картинку к сказке через Nano Banana (Google Gemini, модель картинок).
-// Ключ: GEMINI_API_KEY в Vercel → Settings → Environment Variables (в код не класть).
-// Модель можно сменить без правки кода: GEMINI_IMAGE_MODEL.
+// Vercel serverless function: рисует картинку к сказке.
+// Художники по очереди: ChatGPT (OPENAI_IMAGE_MODEL, по умолчанию gpt-image-2.6-flare, запасная gpt-image-2),
+// если не вышло — Nano Banana (Google Gemini, GEMINI_IMAGE_MODEL). Ключи: OPENAI_API_KEY, GEMINI_API_KEY в Vercel (в код не класть).
+// Качество ChatGPT: OPENAI_IMAGE_QUALITY (low / medium / high), по умолчанию low.
 // Промпт собирается здесь, на сервере, из полей сказки — функцию нельзя использовать как бесплатный генератор картинок.
 const crypto = require('crypto');
 const SB_URL = 'https://uiyfgfltxnbquhhnltzg.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVpeWZnZmx0eG5icXVoaG5sdHpnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0MTYzOTksImV4cCI6MjExMjk5MjM5OX0.SzMRdNPGbpYBbyHDhuVhZtokQd9o8DomHOgId9XFv90';
 const MODEL = process.env.GEMINI_IMAGE_MODEL || 'gemini-2.5-flash-image';
+const OAI_MODELS = [...new Set([process.env.OPENAI_IMAGE_MODEL || 'gpt-image-2.6-flare', 'gpt-image-2'])];
+const OAI_QUALITY = process.env.OPENAI_IMAGE_QUALITY || 'low';
 
 // Стили словами, без брендов и студий (жёсткое правило проекта).
 const STYLE = {
@@ -22,6 +25,17 @@ const STYLE_END = {
   coloring: 'Final check: only black outlines on pure white. Every colour mentioned above (clothes, hair, sky) is drawn as an empty white area to be coloured in. No colour, no grey, no frame.',
   faceless: 'Final check: EVERY face in the picture, including grandparents, parents, other children and animals, is completely blank and smooth, with no eyes, no nose and no mouth. No frame or border.',
 };
+// Стандарт похожести для каждого стиля: что стиль может упростить, а что обязан сохранить (docs/image-prompts.md).
+const LIKENESS = {
+  kazakh: 'Simplify into flat decorative shapes, but keep the hairstyle silhouette and colour, eye shape, ears, skin tone and distinctive marks.',
+  cartoon3d: 'Eyes may be at most slightly larger than in reality; keep eye and eyebrow shape, nose, ears, hairline, hair texture, exact skin tone, dimples and teeth gaps.',
+  anime: 'Anime eyes are fine, but keep the exact haircut silhouette, hair and eye colour, face shape, ears and distinctive marks.',
+  watercolor: 'Keep a gentle portrait-level likeness: facial proportions, features, ears, hairstyle and skin tone.',
+  clay: 'Sculpt the likeness: hairstyle silhouette, ears, dimples, glasses and marks as sculpted details, colours and body proportions.',
+  coloring: 'Keep the hairstyle silhouette, face and eye shape, ears and distinctive marks as clean lines.',
+  faceless: 'No facial features at all; make the child recognisable by hairstyle silhouette and colour, ears, skin tone, build and clothes.',
+};
+const STYLISE = 'Draw the face fully in the illustration style, not photo-realistic and without photo texture, while keeping every feature that makes the character recognisable.';
 const SAFE = 'A warm, calm, safe bedtime picture-book illustration for young children. The picture fills the whole image edge to edge, with no frame, border or margins. No text, letters, words, numbers, logos, watermarks, signatures or speech bubbles. No famous or copyrighted characters. Nothing scary, violent or sad.';
 
 const cut = (s, n) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, n);
@@ -62,11 +76,33 @@ async function gemini(parts, aspect) {
   return null;
 }
 
+// Одна попытка у ChatGPT. С фото или образцом — через edits (картинки идут как образцы), без них — generations.
+async function openai(model, prompt, images, kind) {
+  const size = kind === 'cover' ? '1024x1536' : '1536x1024';
+  let r;
+  if (images.length) {
+    const fd = new FormData();
+    fd.append('model', model); fd.append('prompt', prompt); fd.append('size', size); fd.append('quality', OAI_QUALITY); fd.append('output_format', 'jpeg'); fd.append('output_compression', '85');
+    images.forEach((im, i) => fd.append('image[]', new Blob([Buffer.from(im.data, 'base64')], { type: im.mime }), 'ref' + i + '.' + im.mime.split('/')[1]));
+    r = await fetch('https://api.openai.com/v1/images/edits', { method: 'POST', headers: { Authorization: 'Bearer ' + process.env.OPENAI_API_KEY }, body: fd });
+  } else {
+    r = await fetch('https://api.openai.com/v1/images/generations', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + process.env.OPENAI_API_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model, prompt, size, quality: OAI_QUALITY, output_format: 'jpeg', output_compression: 85 }),
+    });
+  }
+  if (!r.ok) throw new Error('openai ' + model + ' ' + r.status + ' ' + (await r.text()).slice(0, 300));
+  const d = await r.json();
+  const b64 = d.data && d.data[0] && d.data[0].b64_json;
+  return b64 ? { mime: 'image/jpeg', data: b64 } : null;
+}
+
 const okImg = x => x && /^image\/(jpeg|png|webp)$/.test(x.mime) && typeof x.data === 'string' && x.data.length < 1500000;
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'method' });
-  if (!process.env.GEMINI_API_KEY) return res.status(503).json({ error: 'nokey' });
+  if (!process.env.GEMINI_API_KEY && !process.env.OPENAI_API_KEY) return res.status(503).json({ error: 'nokey' });
   const b = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
   const kind = b.kind === 'cover' ? 'cover' : 'page';
   const style = STYLE[b.style] ? b.style : 'cartoon3d';
@@ -95,8 +131,10 @@ module.exports = async function handler(req, res) {
     kind === 'cover'
       ? `This is the book cover: the main character in the centre, large and close (about half of the picture height), inviting magical night-time atmosphere, leave calm empty space at the top for a title (but do not write any title). Story: ${cut(b.title, 120)}. Scene: ${scene}`
       : `Scene: ${scene} The main character is clearly visible and recognisable.`,
-    photo ? 'Use the attached photo only as a likeness reference for the main character (face, hair, skin tone), redrawn fully in the illustration style. Do not copy the photo background or clothing if the scene needs different ones.' : '',
+    photo ? 'Use the attached photo only as a likeness reference for the main character, redrawn fully in the illustration style. LIKENESS IS THE TOP PRIORITY: keep face shape, eye shape, eyebrows, nose, smile, ears, hairstyle, hair colour and skin tone, and every distinctive mark; never make the child look older, thinner or like a different child. Do not copy the photo background or clothing if the scene needs different ones.' : '',
     ref ? `The attached cover illustration shows how the main character looks: keep the same character design, face, hair, clothing${style === 'coloring' ? '' : ' and colours'}, and the same art style. Do not copy its composition or background: draw the new scene.` : '',
+    photo || ref ? LIKENESS[style] : '',
+    (photo || ref) && style !== 'coloring' && style !== 'faceless' ? STYLISE : '',
     STYLE_END[style] || '',
   ].filter(Boolean).join('\n');
   const parts = [{ text }];
@@ -104,21 +142,32 @@ module.exports = async function handler(req, res) {
   if (ref) parts.push({ inlineData: { mimeType: ref.mime, data: ref.data } });
   const aspect = kind === 'cover' ? '3:4' : '5:4';
 
-  try {
-    let img = await gemini(parts, aspect);
-    // Модель может отказаться работать с фото ребёнка: тогда рисуем по описанию, без фото.
-    if (!img && photo) {
-      const noPhoto = [{ text: text.split('\n').filter(l => !l.startsWith('Use the attached photo')).join('\n') }];
-      if (ref) noPhoto.push({ inlineData: { mimeType: ref.mime, data: ref.data } });
-      img = await gemini(noPhoto, aspect);
+  const images = [photo, ref].filter(Boolean);
+  const noPhotoText = text.split('\n').filter(l => !l.startsWith('Use the attached photo')).join('\n');
+  let img = null, by = '';
+  // 1) ChatGPT: сначала основная модель, потом запасная; при отказе с фото — без фото.
+  if (process.env.OPENAI_API_KEY) {
+    for (const m of OAI_MODELS) {
+      try { img = await openai(m, text, images, kind); } catch (e) { console.error(String(e)); }
+      if (!img && photo) { try { img = await openai(m, noPhotoText, ref ? [ref] : [], kind); } catch (e) { console.error(String(e)); } }
+      if (img) { by = m; break; }
     }
-    if (!img) { await cancel(gate.token, auth); return res.status(422).json({ error: 'noimage' }); }
-    return res.status(200).json(img);
-  } catch (e) {
-    console.error(e);
-    await cancel(gate.token, auth);
-    return res.status(502).json({ error: 'gen' });
   }
+  // 2) Запасной художник: Nano Banana.
+  if (!img && process.env.GEMINI_API_KEY) {
+    try {
+      img = await gemini(parts, aspect);
+      // Модель может отказаться работать с фото ребёнка: тогда рисуем по описанию, без фото.
+      if (!img && photo) {
+        const noPhoto = [{ text: noPhotoText }];
+        if (ref) noPhoto.push({ inlineData: { mimeType: ref.mime, data: ref.data } });
+        img = await gemini(noPhoto, aspect);
+      }
+      if (img) by = MODEL;
+    } catch (e) { console.error(String(e)); }
+  }
+  if (!img) { await cancel(gate.token, auth); return res.status(502).json({ error: 'gen' }); }
+  return res.status(200).json({ ...img, by });
 };
 
 module.exports.config = { maxDuration: 120 };
