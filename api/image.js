@@ -13,6 +13,8 @@ const OAI_MAIN = process.env.OPENAI_IMAGE_MODEL || 'gpt-image-2.6-flare';
 const STYLE_MODEL = { cartoon3d: 'gpt-image-2', clay: 'gpt-image-2', anime: 'gpt-image-2' };
 const oaiModels = style => [...new Set([STYLE_MODEL[style] || OAI_MAIN, OAI_MAIN, 'gpt-image-2'])];
 const OAI_QUALITY = process.env.OPENAI_IMAGE_QUALITY || 'low';
+// Оплаченная сказка (проверяем в базе): листы героев и страницы полной сборки рисуем качественнее.
+const OAI_QUALITY_PAID = process.env.OPENAI_IMAGE_QUALITY_PAID || 'medium';
 
 // Стили словами, без брендов и студий (жёсткое правило проекта).
 const STYLE = {
@@ -50,6 +52,9 @@ const LIKENESS = {
   faceless: 'No facial features at all; make the child recognisable by hairstyle silhouette and colour, ears, skin tone, build and clothes.',
 };
 const STYLISE = 'Draw the face fully in the illustration style, not photo-realistic and without photo texture, while keeping every feature that makes the character recognisable.';
+// Регламент волшебной картинки (docs/image-prompts.md): каждая картинка — как разворот дорогой книги, а не «просто сцена».
+const MAGIC = 'Make it a magical, rich, glowing picture-book spread: one clear focal point on the main character; depth with a foreground, middle ground and background; a warm light source inside the scene (lanterns, starlight, the moon, fireflies, a glowing window or a softly glowing magic object) with soft rim light on the characters; at least one small magical detail (sparkles, floating glowing dust, tiny stars, light trails); rich harmonious colours with a warm-and-cool contrast; the emotion is readable at a glance from the face and the whole body pose; never dull, grey, flat or empty.';
+const MAGIC_LINE = 'Make it a rich, detailed picture with one clear focal point, depth (foreground, middle ground, background) and at least one small magical detail (sparkles, tiny stars, glowing dust drawn as outlines); the emotion is readable at a glance from the face and pose.';
 const SAFE = 'A warm, calm, safe bedtime picture-book illustration for young children. The picture fills the whole image edge to edge, with no frame, border or margins. No text, letters, words, numbers, logos, watermarks, signatures or speech bubbles. No famous or copyrighted characters. Nothing scary, violent or sad.';
 
 const cut = (s, n) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, n);
@@ -91,19 +96,19 @@ async function gemini(parts, aspect) {
 }
 
 // Одна попытка у ChatGPT. С фото или образцом — через edits (картинки идут как образцы), без них — generations.
-async function openai(model, prompt, images, kind) {
+async function openai(model, prompt, images, kind, quality) {
   const size = kind === 'cover' ? '1024x1536' : '1536x1024';
   let r;
   if (images.length) {
     const fd = new FormData();
-    fd.append('model', model); fd.append('prompt', prompt); fd.append('size', size); fd.append('quality', OAI_QUALITY); fd.append('output_format', 'jpeg'); fd.append('output_compression', '85');
+    fd.append('model', model); fd.append('prompt', prompt); fd.append('size', size); fd.append('quality', quality || OAI_QUALITY); fd.append('output_format', 'jpeg'); fd.append('output_compression', '85');
     images.forEach((im, i) => fd.append('image[]', new Blob([Buffer.from(im.data, 'base64')], { type: im.mime }), 'ref' + i + '.' + im.mime.split('/')[1]));
     r = await fetch('https://api.openai.com/v1/images/edits', { method: 'POST', headers: { Authorization: 'Bearer ' + process.env.OPENAI_API_KEY }, body: fd });
   } else {
     r = await fetch('https://api.openai.com/v1/images/generations', {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + process.env.OPENAI_API_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model, prompt, size, quality: OAI_QUALITY, output_format: 'jpeg', output_compression: 85 }),
+      body: JSON.stringify({ model, prompt, size, quality: quality || OAI_QUALITY, output_format: 'jpeg', output_compression: 85 }),
     });
   }
   if (!r.ok) throw new Error('openai ' + model + ' ' + r.status + ' ' + (await r.text()).slice(0, 300));
@@ -118,25 +123,33 @@ module.exports = async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'method' });
   if (!process.env.GEMINI_API_KEY && !process.env.OPENAI_API_KEY) return res.status(503).json({ error: 'nokey' });
   const b = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
-  const kind = b.kind === 'cover' ? 'cover' : 'page';
+  const kind = b.kind === 'cover' ? 'cover' : b.kind === 'sheet' ? 'sheet' : 'page';
+  const sheet = b.sheet === 'things' ? 'things' : 'hero'; // лист героя (позы и эмоции) или лист вещей и спутников
   const style = STYLE[b.style] ? b.style : 'cartoon3d';
   const vid = cut(b.vid || 'anon', 64);
   const photo = okImg(b.photo) ? b.photo : null; // фото ребёнка: только если мама поставила галочку
-  const ref = okImg(b.ref) ? b.ref : null; // обложка как образец героя
+  // Образцы: обложка, лист героя, лист вещей (до 3). Старые клиенты шлют один ref.
+  const refs = (Array.isArray(b.refs) ? b.refs : [b.ref]).filter(okImg).slice(0, 3);
+  const ref = refs[0] || null;
   const prev = okImg(b.prev) ? b.prev : null; // перерисовка: прошлая версия этой картинки
   const fix = prev ? cut(b.fix, 600) : ''; // что мама просит поменять (причины + её слова)
-  const scene = cut(b.art, 400);
+  const scene = cut(b.art, 700);
   if (!scene) return res.status(400).json({ error: 'bad' });
 
   const ipRaw = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
   const ip = crypto.createHash('sha256').update(ipRaw + 'skazka').digest('hex').slice(0, 16);
   const auth = /^Bearer [\w.-]+$/.test(req.headers.authorization || '') ? req.headers.authorization : '';
+  // Оплачена ли сказка — спрашиваем базу от имени мамы (RLS: видна только своя сказка).
+  const sid = /^[0-9a-f-]{36}$/i.test(String(b.sid || '')) ? b.sid : '';
+  const paidP = sid && auth ? fetch(SB_URL + '/rest/v1/skazka_stories?select=paid&id=eq.' + sid, { headers: { apikey: SB_KEY, Authorization: auth } })
+    .then(r => r.ok ? r.json() : []).then(a => !!(a[0] && a[0].paid)).catch(() => false) : Promise.resolve(false);
   let gate;
   try { gate = await rpc('skazka_gen_start', { p_visitor: vid, p_ip: ip, p_kind: 'img' }, auth); }
   catch (e) { console.error(e); return res.status(503).json({ error: 'busy' }); } // без базы картинки не рисуем: это деньги
   if (gate.status === 'auth') return res.status(401).json({ error: 'auth' });
   if (gate.status !== 'ok') return res.status(429).json({ error: gate.status });
 
+  const quality = (await paidP) ? OAI_QUALITY_PAID : OAI_QUALITY;
   const look = cut(b.heroLook, 300);
   const heroKind = { child: 'a child', toy: "a child's favourite toy (the child may appear beside it)", animal: 'a friendly animal character' }[b.hero] || 'a child';
   const who = b.age === 'mom' ? 'an adult woman (a mother)' : heroKind + (b.gender === 'm' ? ', boy' : b.gender === 'f' ? ', girl' : '');
@@ -144,31 +157,37 @@ module.exports = async function handler(req, res) {
     `Illustration style: ${STYLE[style]}.`,
     SAFE,
     `Main character: ${who}${look ? '. Look: ' + look : ''}.`,
-    kind === 'cover'
+    kind === 'sheet' && sheet === 'hero'
+      ? `This is a CHARACTER SHEET for the illustrator, not a story scene: the main character shown 3 times side by side, full body, the same design, face, hair and clothes each time, on a plain softly glowing light background with no scenery. Poses and emotions (from the story): ${scene}`
+      : kind === 'sheet'
+      ? `This is a PROPS AND COMPANIONS SHEET for the illustrator, not a story scene: draw each of these once, side by side, clearly separated, on a plain softly glowing light background with no scenery and without the main character: ${scene}`
+      : kind === 'cover'
       ? `This is the book cover: the main character in the centre, large and close (about half of the picture height), inviting magical night-time atmosphere, leave calm empty space at the top for a title (but do not write any title). Story: ${cut(b.title, 120)}. Scene: ${scene}`
       : `Scene: ${scene} The main character is clearly visible and recognisable.`,
     photo ? 'Use the attached photo only as a likeness reference for the main character, redrawn fully in the illustration style. LIKENESS IS THE TOP PRIORITY: keep face shape, eye shape, eyebrows, nose, smile, ears, hairstyle, hair colour and skin tone, and every distinctive mark; never make the child look older, thinner or like a different child. Do not copy the photo background or clothing if the scene needs different ones.' : '',
-    ref ? `The attached cover illustration shows how the main character looks: keep the same character design, face, hair, clothing${style === 'coloring' ? '' : ' and colours'}, and the same art style. Do not copy its composition or background: draw the new scene.` : '',
+    refs.length === 1 ? `The attached cover illustration shows how the main character looks: keep the same character design, face, hair, clothing${style === 'coloring' ? '' : ' and colours'}, and the same art style. Do not copy its composition or background: draw the new scene.` : '',
+    refs.length > 1 ? `The attached reference images are the book cover and character sheets: they show exactly how the main character, the companions and the important objects look. Keep every design, face, hair, clothing${style === 'coloring' ? '' : ' and colours'} exactly the same, and the same art style. If an object or companion looks different on different references, follow the props and companions sheet. Do not copy their composition or background: draw the new scene.` : '',
     photo || ref ? LIKENESS[style] : '',
     (photo || ref) && style !== 'coloring' && style !== 'faceless' ? STYLISE : '',
+    kind === 'sheet' ? '' : style === 'coloring' ? MAGIC_LINE : MAGIC,
     fix ? `This is a redraw. The last attached image is the previous version of this picture: keep everything that is fine (same character, composition and style) and change only this: ${fix}` : '',
     `Rendering technique (most important, the whole picture must clearly look like this): ${TECH[style]}.`,
     STYLE_END[style] || '',
   ].filter(Boolean).join('\n');
   const parts = [{ text }];
   if (photo) parts.push({ inlineData: { mimeType: photo.mime, data: photo.data } });
-  if (ref) parts.push({ inlineData: { mimeType: ref.mime, data: ref.data } });
+  refs.forEach(x => parts.push({ inlineData: { mimeType: x.mime, data: x.data } }));
   if (fix) parts.push({ inlineData: { mimeType: prev.mime, data: prev.data } });
   const aspect = kind === 'cover' ? '3:4' : '5:4';
 
-  const images = [photo, ref, fix ? prev : null].filter(Boolean);
+  const images = [photo, ...refs, fix ? prev : null].filter(Boolean);
   const noPhotoText = text.split('\n').filter(l => !l.startsWith('Use the attached photo')).join('\n');
   let img = null, by = '';
   // 1) ChatGPT: сначала основная модель, потом запасная; при отказе с фото — без фото.
   if (process.env.OPENAI_API_KEY) {
     for (const m of oaiModels(style)) {
-      try { img = await openai(m, text, images, kind); } catch (e) { console.error(String(e)); }
-      if (!img && photo) { try { img = await openai(m, noPhotoText, images.filter(x => x !== photo), kind); } catch (e) { console.error(String(e)); } }
+      try { img = await openai(m, text, images, kind, quality); } catch (e) { console.error(String(e)); }
+      if (!img && photo) { try { img = await openai(m, noPhotoText, images.filter(x => x !== photo), kind, quality); } catch (e) { console.error(String(e)); } }
       if (img) { by = m; break; }
     }
   }
@@ -179,7 +198,7 @@ module.exports = async function handler(req, res) {
       // Модель может отказаться работать с фото ребёнка: тогда рисуем по описанию, без фото.
       if (!img && photo) {
         const noPhoto = [{ text: noPhotoText }];
-        if (ref) noPhoto.push({ inlineData: { mimeType: ref.mime, data: ref.data } });
+        refs.forEach(x => noPhoto.push({ inlineData: { mimeType: x.mime, data: x.data } }));
         if (fix) noPhoto.push({ inlineData: { mimeType: prev.mime, data: prev.data } });
         img = await gemini(noPhoto, aspect);
       }

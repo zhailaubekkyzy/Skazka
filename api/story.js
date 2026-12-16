@@ -7,6 +7,7 @@ const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
 const MODEL = process.env.OPENAI_MODEL || 'gpt-5.5';
 const HEAD = 'You write one personalized bedtime fairy tale';
 const HEAD_PAGE = 'Rewrite page '; // перегенерация одной страницы (после оплаты): не тратит 3 попытки
+const HEAD_ART = 'Plan the illustrations for a personalized bedtime fairy tale'; // после одобрения текста: картинки и листы героев (лимит как у страницы)
 // Категории модерации, при которых сказку не пишем, а показываем телефоны помощи.
 const STOP = ['self-harm', 'self-harm/intent', 'self-harm/instructions', 'sexual', 'sexual/minors', 'violence/graphic', 'harassment/threatening', 'hate/threatening'];
 
@@ -54,7 +55,7 @@ module.exports = async function handler(req, res) {
   const userText = String(body.userText || '').slice(0, 4000);
   const vid = String(body.vid || 'anon').slice(0, 64);
   // Принимаем только наш промпт сказки, чтобы функцию нельзя было использовать как бесплатный ChatGPT.
-  const kind = prompt.startsWith(HEAD) ? 'story' : prompt.startsWith(HEAD_PAGE) && prompt.includes('personalized bedtime fairy tale') ? 'page' : '';
+  const kind = prompt.startsWith(HEAD) ? 'story' : (prompt.startsWith(HEAD_PAGE) && prompt.includes('personalized bedtime fairy tale')) || prompt.startsWith(HEAD_ART) ? 'page' : '';
   if (!kind || prompt.length > 15000) return res.status(400).json({ error: 'bad' });
 
   const ipRaw = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
@@ -88,7 +89,7 @@ module.exports = async function handler(req, res) {
       model: MODEL,
       messages: [{ role: 'user', content: prompt }],
       response_format: { type: 'json_object' },
-      ...(isReasoning ? { reasoning_effort: 'low', max_completion_tokens: kind === 'page' ? 3000 : 12000 } : { max_tokens: 6000, temperature: 0.9 }),
+      ...(isReasoning ? { reasoning_effort: 'low', max_completion_tokens: kind === 'page' ? (prompt.startsWith(HEAD_ART) ? 8000 : 3000) : 12000 } : { max_tokens: 6000, temperature: 0.9 }),
     });
     const story = parseJSON(out.choices[0].message.content || '');
     if (kind === 'page') return res.status(200).json(story);
