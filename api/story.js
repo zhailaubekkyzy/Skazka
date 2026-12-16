@@ -1,9 +1,9 @@
 // Vercel serverless function: пишет сказку через OpenAI (ChatGPT).
 // Ключ: OPENAI_API_KEY в Vercel → Settings → Environment Variables (в код не класть).
 // Модель можно сменить без правки кода: OPENAI_MODEL.
-const SB_URL = 'https://bcaipxnztlusjpppkhpj.supabase.co';
+const SB_URL = 'https://uiyfgfltxnbquhhnltzg.supabase.co';
 // Публичный anon-ключ (тот же, что в index.html): может только вставлять события и звать разрешённые RPC.
-const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjYWlweG56dGx1c2pwcHBraHBqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA4NDc1MDUsImV4cCI6MjEwNjQyMzUwNX0.EJGSqo3MPvurD-YUfluuffOsJTx2kGoFIwSx95XH56A';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVpeWZnZmx0eG5icXVoaG5sdHpnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0MTYzOTksImV4cCI6MjExMjk5MjM5OX0.SzMRdNPGbpYBbyHDhuVhZtokQd9o8DomHOgId9XFv90';
 const MODEL = process.env.OPENAI_MODEL || 'gpt-5.5';
 const HEAD = 'You write one personalized bedtime fairy tale';
 const HEAD_PAGE = 'Rewrite page '; // перегенерация одной страницы (после оплаты): не тратит 6 попыток

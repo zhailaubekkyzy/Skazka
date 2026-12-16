@@ -540,7 +540,7 @@ const lab=a=>a[st.ui==='kk'?2:st.ui==='en'?3:1];
 const sl=()=>SL[st.f.lang==='kkru'?'kk':st.f.lang];
 
 let samP=null,dlP=null;
-const SB={url:'https://bcaipxnztlusjpppkhpj.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJjYWlweG56dGx1c2pwcHBraHBqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA4NDc1MDUsImV4cCI6MjEwNjQyMzUwNX0.EJGSqo3MPvurD-YUfluuffOsJTx2kGoFIwSx95XH56A'};
+const SB={url:'https://uiyfgfltxnbquhhnltzg.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVpeWZnZmx0eG5icXVoaG5sdHpnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0MTYzOTksImV4cCI6MjExMjk5MjM5OX0.SzMRdNPGbpYBbyHDhuVhZtokQd9o8DomHOgId9XFv90'};
 function sbFetch(path,body){return fetch(SB.url+path,{method:'POST',headers:{apikey:SB.key,Authorization:'Bearer '+SB.key,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(body),keepalive:true})}
 async function sbInsert(table,row){const r=await sbFetch('/rest/v1/'+table,row);if(!r.ok)throw new Error('sb '+r.status)}
 let VID='';try{VID=localStorage.getItem('skz-vid')||'';if(!VID){VID=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2));localStorage.setItem('skz-vid',VID)}}catch(e){VID='anon'}
