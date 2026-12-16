@@ -3,7 +3,7 @@
 // Если всё сходится — сказка открывается сразу (статус auto), Томирис утром сверяет с Kaspi Pay и может закрыть.
 // Если не сходится или не прочиталось — заявка уходит на ручную проверку (wait).
 // Сам чек нигде не сохраняется, в базу пишутся только прочитанные поля.
-// Ключи: OPENAI_API_KEY; RECEIPT_SECRET (секрет сервера, в базе его хэш); KASPI_RECIPIENT — как получатель
+// Ключи: OPENAI_API_KEY; RECEIPT_SECRET (секрет сервера, в базе его хэш); KASPI_RECIPIENT (сейчас «Гулсара Ж.») — как получатель
 // написан в чеке Kaspi, можно несколько через запятую (например «Томирис Ж.,ИП Жайлаубеккызы»).
 const SB_URL = 'https://uiyfgfltxnbquhhnltzg.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVpeWZnZmx0eG5icXVoaG5sdHpnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0MTYzOTksImV4cCI6MjExMjk5MjM5OX0.SzMRdNPGbpYBbyHDhuVhZtokQd9o8DomHOgId9XFv90';
@@ -12,7 +12,8 @@ const RECIPIENT = process.env.KASPI_RECIPIENT || '';
 const MAX_TRIES = 5;
 
 const cut = (s, n) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
-const norm = s => String(s || '').toLowerCase().replace(/ё/g, 'е').replace(/[«»"'.,()\-–—]/g, ' ').replace(/\bип\b/g, ' ').replace(/\s+/g, ' ').trim();
+const KZ = { 'ә': 'а', 'ғ': 'г', 'қ': 'к', 'ң': 'н', 'ө': 'о', 'ұ': 'у', 'ү': 'у', 'һ': 'х', 'і': 'и' };
+const norm = s => String(s || '').toLowerCase().replace(/[әғқңөұүһі]/g, c => KZ[c]).replace(/ё/g, 'е').replace(/[«»"'.,()\-–—]/g, ' ').replace(/\bип\b/g, ' ').replace(/\s+/g, ' ').trim();
 
 async function rpc(name, args, auth) {
   const r = await fetch(SB_URL + '/rest/v1/rpc/' + name, {
@@ -28,7 +29,7 @@ async function rpc(name, args, auth) {
 
 const PROMPT = `This is a payment receipt (screenshot or PDF) uploaded by a customer after paying in a bank app (usually Kaspi.kz, Kazakhstan).
 Read it and return ONLY JSON:
-{"is_receipt":bool (a bank payment receipt or payment confirmation screen),"success":bool (the payment is completed, not pending or failed),"amount":number (paid amount in tenge, integer, without commission),"when":"YYYY-MM-DD HH:MM" (date and time on the receipt, as shown),"number":string (receipt / check / transaction number, "" if none),"recipient":string (who received the money, exactly as shown),"payer":string (who paid, as shown, "" if none),"message":string (comment or message to the recipient, "" if none)}`;
+{"is_receipt":bool (a bank payment receipt or payment confirmation screen),"success":bool (the payment is completed, not pending or failed),"amount":number (paid amount in tenge, integer, without commission),"when":"YYYY-MM-DD HH:MM" (date and time on the receipt, as shown, e.g. "Дата и время по Астане"),"number":string (receipt / check / transaction number, "" if none),"recipient":string (who received the money, exactly as shown; in Kaspi receipts it is the name written right under the amount without a label, e.g. "Аслан С."; "Отправитель" is the payer, not the recipient),"payer":string (who paid, as shown, "" if none),"message":string (comment or message to the recipient, "" if none)}`;
 
 // Время в чеке Kaspi — по Казахстану (UTC+5).
 function parseWhen(s) {
