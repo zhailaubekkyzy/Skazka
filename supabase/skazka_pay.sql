@@ -163,3 +163,13 @@ revoke all on function skazka_paid_guard(), skazka_bonus(uuid), skazka_pay_reque
   skazka_admin_list(text), skazka_admin_decide(text,bigint,boolean) from public, anon, authenticated;
 grant execute on function skazka_pay_request(uuid,text,text,text), skazka_pay_sent(bigint), skazka_pay_status(uuid), skazka_use_credit(uuid) to authenticated;
 grant execute on function skazka_admin_setup(text), skazka_admin_has(), skazka_admin_list(text), skazka_admin_decide(text,bigint,boolean) to anon, authenticated;
+
+-- ===== Проверка чека (api/receipt.js), миграция skazka_pay_receipt, 16.12.2026 =====
+-- Статус auto: чек прочитан и сошёлся (сумма, получатель, время, номер) → сказка открыта сразу, Томирис сверяет с Kaspi и может закрыть.
+-- Один чек — один заказ (уникальный номер). Сам чек не хранится, только прочитанные поля.
+-- skazka_pay_auto зовёт только сервер: он знает RECEIPT_SECRET (в Vercel), в таблице skazka_server — только хэш.
+-- Полный текст функций — в миграции skazka_pay_receipt (list_migrations в Supabase); здесь кратко, что добавлено:
+--   alter table skazka_pay: статус 'auto', поля receipt_no, r_amount, r_when, r_payer, r_recipient, r_note, tries
+--   unique index skazka_pay_receipt_uniq (receipt_no) where status in ('auto','ok')
+--   skazka_server(hash), skazka_server_ok(secret), skazka_pay_info(id) — для мамы, skazka_pay_auto(secret, …) — для сервера
+--   skazka_admin_decide/list и skazka_pay_status обновлены под 'auto'.
