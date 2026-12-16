@@ -62,6 +62,7 @@ declare
   require_register constant boolean := false; -- включить, когда подключим вход по email/SMS
   kind text := case when p_kind in ('page','img','look') then p_kind else 'story' end;
   used int; tok uuid; since timestamptz := now() - interval '24 hours';
+  lim int := 3 + skazka_bonus(uid); -- 3 бесплатные + 1 за каждую оплаченную + открытия коллекции (supabase/skazka_pay.sql)
 begin
   if kind = 'img' then
     if (select count(*) from skazka_gens g where g.kind = 'img'
@@ -90,16 +91,16 @@ begin
   end if;
   select count(*) into used from skazka_gens g where g.kind = 'story'
     and case when uid is not null then g.user_id = uid else g.user_id is null and g.visitor = p_visitor end;
-  if used >= 3 then return jsonb_build_object('status','limit','left',0); end if;
-  if require_register and anon and used >= 1 then return jsonb_build_object('status','register','left',3-used); end if;
+  if used >= lim then return jsonb_build_object('status','limit','left',0); end if;
+  if require_register and anon and used >= 1 then return jsonb_build_object('status','register','left',lim-used); end if;
   if (select count(*) from skazka_gens g where g.kind = 'story' and g.created_at > since) >= 300 then return jsonb_build_object('status','busy'); end if;
   if (select count(*) from skazka_gens g where g.kind = 'story' and g.created_at > since and g.ip = p_ip) >= 15 then return jsonb_build_object('status','busy'); end if;
   insert into skazka_gens(visitor, ip, user_id) values (left(p_visitor,64), left(p_ip,32), uid) returning token into tok;
-  return jsonb_build_object('status','ok','token',tok,'left',3-used-1);
+  return jsonb_build_object('status','ok','token',tok,'left',lim-used-1);
 end $$;
 create or replace function skazka_gen_left(p_visitor text) returns int
 language sql security definer set search_path = public stable as $$
-  select greatest(0, 3 - (select count(*) from skazka_gens g where g.kind = 'story' and
+  select greatest(0, 3 + skazka_bonus(auth.uid()) - (select count(*) from skazka_gens g where g.kind = 'story' and
     case when auth.uid() is not null then g.user_id = auth.uid() else g.user_id is null and g.visitor = p_visitor end))::int
 $$;
 -- Вернуть попытку, если ИИ не смог написать сказку. Токен знает только сервер.

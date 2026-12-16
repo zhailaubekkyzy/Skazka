@@ -304,6 +304,8 @@ textarea.inp{min-height:80px;resize:vertical}
   <div class="unlock" id="unlockBox">
     <div><h3 data-i="lockedT">Продолжение откроется после оплаты</h3><p data-i="lockedSub">Финал, страница мечты и PDF для печати.</p></div>
     <button class="btn" type="button" id="unlockBtn" data-i="unlock">Открыть всю сказку</button>
+    <button class="btn ghost" type="button" id="creditBtn" hidden></button>
+    <p class="paystate" id="payState" hidden></p>
   </div>
   <div class="more" id="moreBox" hidden>
     <button class="btn" type="button" id="moreBtn" data-i="moreBtn">Создать ещё сказку</button>
@@ -346,6 +348,7 @@ textarea.inp{min-height:80px;resize:vertical}
 .mbox{max-height:calc(100vh - 32px);overflow:auto}
 .pform{display:grid;gap:10px;margin:14px 0 4px}
 .pcons{display:flex;gap:10px;font-size:14px;align-items:flex-start}
+.psum{font-size:24px;font-weight:900;margin:0 0 10px}.kqr{display:block;width:220px;max-width:100%;margin:6px auto 10px;border-radius:16px}.kcode{background:var(--lil);border-radius:16px;padding:12px 14px;margin:12px 0;display:flex;justify-content:space-between;align-items:center;gap:10px}.kcode span{flex:1;min-width:0}.kcode b{flex:none;font-size:28px;letter-spacing:3px;white-space:nowrap}.paystate{flex-basis:100%;margin:0;background:rgba(255,255,255,.1);border-radius:16px;padding:14px 16px;color:#fff}.paystate b{color:var(--gold);display:block;font-size:18px;margin-bottom:4px}.unlock #creditBtn{color:#fff;border-color:rgba(255,255,255,.5)}
 .pcons input{width:20px;height:20px;flex:none;margin-top:2px}
 footer{border-top:1px solid var(--line);padding:20px 0;color:var(--mut);font-size:14px}
 .stats{margin-top:16px;background:var(--lil);color:var(--ink);border-radius:16px;padding:16px 18px}
@@ -354,19 +357,28 @@ footer{border-top:1px solid var(--line);padding:20px 0;color:var(--mut);font-siz
 .stats td{padding:5px 8px;border-top:1px solid var(--line)}.stats td+td{text-align:right;font-weight:800;white-space:nowrap}
 </style>
 <div class="modal" id="payModal" hidden role="dialog" aria-modal="true" aria-labelledby="payT">
-  <div class="mbox">
+  <div class="mbox" id="payForm">
     <h3 id="payT" data-i="unlock">Открыть всю сказку</h3>
     <button type="button" class="plan" data-plan="one" aria-pressed="true"><span data-i="priceOne">1 сказка</span><b>1 990 ₸</b></button>
     <button type="button" class="plan" data-plan="set" aria-pressed="false"><span><span data-i="priceSet">Коллекция из 7 сказок</span><em>−28%</em></span><b>9 990 ₸</b></button>
     <div class="pform">
       <input class="inp" id="pName" autocomplete="name" data-ph="payName">
-      <input class="inp" type="email" id="pEmail" autocomplete="email" data-ph="waitEmail">
-      <input class="inp" type="tel" id="pPhone" autocomplete="tel" data-ph="waitPhone">
+      <input class="inp" type="tel" id="pPhone" autocomplete="tel" data-ph="payPhone">
       <label class="pcons"><input type="checkbox" id="pCons"> <span data-i="payCons"></span></label>
-      <p class="note" id="pMsg" style="margin:0;color:var(--cor2)"></p>
     </div>
-    <p class="note" data-i="priceNote">Цены — пример для прототипа. Настоящей оплаты нет.</p>
-    <div class="mrow"><button class="btn ghost" type="button" id="payClose" data-i="close">Закрыть</button><button class="btn" type="button" id="payBtn" data-i="payDemo">Оплатить (демо)</button></div>
+    <p class="note" data-i="priceNote">Оплата через Kaspi.</p>
+    <p class="note" id="pMsg" style="margin:0;color:var(--cor2)"></p>
+    <div class="mrow"><button class="btn ghost" type="button" id="payClose" data-i="close">Закрыть</button><button class="btn" type="button" id="payBtn" data-i="payGo">Перейти к оплате</button></div>
+  </div>
+  <div class="mbox" id="payKaspi" hidden>
+    <h3 data-i="payStepT">Оплатите в Kaspi</h3>
+    <p class="psum" id="kSum"></p>
+    <img id="kQR" class="kqr" alt="Kaspi QR" hidden>
+    <p id="kNum"></p>
+    <div class="kcode"><span data-i="payCode"></span><b id="kCode"></b></div>
+    <p class="note" id="kSet" data-i="paySetNote" hidden></p>
+    <p class="note" id="kMsg" style="margin:0;color:var(--cor2)"></p>
+    <div class="mrow"><button class="btn ghost" type="button" id="kBack" data-i="payBack">Назад</button><button class="btn" type="button" id="kSent" data-i="paySent">Я оплатила</button></div>
   </div>
 </div>
 
@@ -457,7 +469,7 @@ refuse:'Эта ситуация требует бережной помощи с�
 demoNote:'Тестовая версия: пока показывается пробная сказка по шаблону.',
 preview:'Предпросмотр: открыты первые страницы',full:'Вся сказка открыта',pagesN:'{n} страниц',
 lockedT:'Продолжение откроется после оплаты',lockedSub:'Финал, страница мечты и PDF для печати.',unlock:'Открыть всю сказку',locked:'Закрыто',
-priceOne:'1 сказка',priceSet:'Коллекция из 7 сказок',priceNote:'Цены — пример для прототипа. Настоящей оплаты нет.',close:'Закрыть',payDemo:'Оплатить (демо)',
+priceOne:'1 сказка',priceSet:'Коллекция из 7 сказок',priceNote:'Оплата через Kaspi. Сказка откроется, как только мы увидим оплату.',close:'Закрыть',payGo:'Перейти к оплате',payStepT:'Оплатите в Kaspi',paySum:'Сумма: {n} ₸',payQR:'Отсканируйте QR в приложении Kaspi',payNum:'Или переведите по номеру {p}',payCode:'Код заказа — напишите его в комментарии к переводу',paySetNote:'Эта сказка откроется целиком, и ещё 6 новых сказок вы сможете открыть без оплаты.',paySent:'Я оплатила',payBack:'Назад',payWaitT:'Оплата проверяется',payWaitP:'Мы сверим оплату в Kaspi и откроем сказку сами — обычно в течение часа, с 9:00 до 22:00. Сайт можно закрыть: сказка ждёт в «Мои сказки». Код заказа: {c}',payNoT:'Оплату не нашли',payNoP:'Проверьте, что перевод прошёл, и нажмите «Открыть всю сказку» ещё раз.',payCredit:'Открыть из коллекции · осталось {n}',payErr:'Не получилось. Проверьте интернет и попробуйте ещё раз.',payPhone:'Телефон, с которого будете платить в Kaspi',
 edit:'Изменить текст',save:'Сохранить',cancel:'Отмена',regen:'Переписать',left:'осталось {n}',regenBusy:'Переписываю…',noRegen:'Бесплатные перезаписи закончились',
 sheetsT:'Листы для печати',foldT:'Как сложить книжку',pdf:'Скачать PDF для печати',pdfBusy:'Готовлю PDF…',pdfNo:'Скачивание недоступно в этом окне. Сохраните листы выше как картинки.',pdfOk:'PDF сохранён.',pdfFail:'Не удалось сохранить файл.',
 zine:['Распечатайте лист A4 в альбомной ориентации, с одной стороны.','Сложите пополам по длинной стороне, потом ещё дважды — получится 8 прямоугольников.','Разверните, сложите пополам по короткой стороне и надрежьте по пунктиру в центре.','Сложите по длинной стороне и сдвиньте края к центру — получится книжка с обложкой снаружи.'],
@@ -465,7 +477,7 @@ booklet:['Печатайте на A4 с двух сторон, переворо�
 newStory:'Новая сказка',page:'стр. {n}',cover:'обложка',foot:'Прототип. Сказки не заменяют помощь детского психолога.',srcT:'Методика создана на основе работ',srcMore:'Список работ',srcSub:'Сюжеты строятся по правилам сказкотерапии, нарративной терапии, детской психологии и классической структуры сказки.',srcNote:'Авторы перечисленных работ не связаны с сервисом и не одобряли его.',
 copyT:'Печать в копицентре',copySub:'Отправьте PDF в любой копицентр с этим текстом:',copyBtn:'Скопировать для копицентра',copied:'Скопировано',copyZ:'Здравствуйте! Распечатайте, пожалуйста, файл на одном листе A4 в альбомной ориентации, с одной стороны, в цвете, без масштабирования.',copyB:'Здравствуйте! Распечатайте, пожалуйста, файл на A4 в цвете, с двух сторон, переворот по короткому краю. Сложите листы пополам и сделайте брошюровку на скобу.',
 diyT:'Своими руками, с любовью',diy:['Распечатайте вместе с ребёнком: пусть он сам нажмёт «Печать» и достанет листы.','Сложите листы и разгладьте сгиб ложкой или линейкой — книжка будет ровной.','Вместо скобы прошейте сгиб яркой ниткой или лентой и завяжите бантик. Дырочки прокалывает взрослый.','Украсьте обложку вместе: фломастеры, наклейки, блёстки. В стиле «Раскраска» всю книжку раскрашивает ребёнок.','На странице мечты ребёнок рисует себя, а вы ставите дату.','На обороте обложки напишите от руки пару слов: «Для моей смелой {name}. С любовью, мама».','Читайте перед сном в одно и то же время — это станет вашим семейным ритуалом.'],
-waitT:'Печатная книга в твёрдой обложке — скоро',waitSub:'Хотите получить готовую книгу? Нажмите кнопку — так мы поймём, сколько семей её ждут.',waitBtn:'Хочу печатную книгу',waitOk:'Спасибо! Вы в листе ожидания.',waitN:'Уже ждут: {n}',waitFail:'В этом окне заявку записать не удалось.',waitEmail:'Email',waitPhone:'Телефон, например +7 701 123 45 67',waitConsent:'Согласна, чтобы мне написали о запуске печатной книги. Контакты не передаются другим.',waitNeed:'Укажите email и телефон и отметьте согласие.',payName:'Ваше имя',payCons:'Принимаю оферту и даю согласие на обработку данных: имя, email и телефон нужны, чтобы отправить сказку и помочь, если что-то пойдёт не так.',payNeed:'Заполните имя, email, телефон и отметьте согласие.',payNoSave:'Демо-оплата прошла, но заказ не записался — проверьте интернет.'},
+waitT:'Печатная книга в твёрдой обложке — скоро',waitSub:'Хотите получить готовую книгу? Нажмите кнопку — так мы поймём, сколько семей её ждут.',waitBtn:'Хочу печатную книгу',waitOk:'Спасибо! Вы в листе ожидания.',waitN:'Уже ждут: {n}',waitFail:'В этом окне заявку записать не удалось.',waitEmail:'Email',waitPhone:'Телефон, например +7 701 123 45 67',waitConsent:'Согласна, чтобы мне написали о запуске печатной книги. Контакты не передаются другим.',waitNeed:'Укажите email и телефон и отметьте согласие.',payName:'Ваше имя',payCons:'Принимаю оферту и даю согласие на обработку данных: имя и телефон нужны, чтобы найти вашу оплату и помочь, если что-то пойдёт не так.',payNeed:'Укажите имя, телефон и отметьте согласие.',payNoSave:'Демо-оплата прошла, но заказ не записался — проверьте интернет.'},
 kk:{brand:'Анашым, мен ертегідемін!',micStart:'Дауыспен айту',micStop:'Тоқтату',micHint:'Телефон пернетақтасындағы микрофон арқылы айтып, кейін мәтінді түзетуге болады.',secT:'Ертегі балаға қалай әсер етеді',sec1T:'Өзіне сенімін өсіреді',sec1P:'Балалар әңгімелерге сенеді, әсіресе кейіпкері өздері болса. Бала өзінің қалай жеңгенін, батыл әрі мейірімді болғанын қайта-қайта естігенде, өзі туралы да солай ойлай бастайды: «мен істей аламын», «қателесу қорқынышты емес», «мені жақсы көреді». Бұл ойларды ол ересек өміріне ала кетеді.',sec2T:'Қиындықты өткеруге көмектеседі',sec2P:'Қараңғылықтан қорқу, доспен ренжісу, көшу, жаңа балабақша — балаға не сезінетінін айту қиын. Ертегіде оның қорқынышы дос болуға болатын кейіпкерге айналады, ал батыр шешім табады. Бала қиын сәтті қауіпсіз әңгімеде бастан кешіп, өмірде оңай жеңеді. Бұл тәсіл ертегі-терапия деп аталады, оны балалар психологтары бұрыннан қолданады.',sec3T:'Әрдайым қасында',sec3P:'Егер ертегіні басып шығарсаңыз, өз кітапшасын бала өзі қайта оқиды, балабақшаға, әжесіне ала барады, достарына көрсетеді. Ол оның кішкентай тұмарына айналады: қиын сәтте бала оны ашып, бұрын батыл болып, жеңгенін еске алады. Бірге де, өзі де оқи береді — қалай ұнаса.',secNote:'Ертегі қолдау көрсетеді, бірақ балаға өте қиын болса, маманның көмегін алмастырмайды.',ageMom:'Аналар мен ересектерге',nameMom:'Сіздің есіміңіз',nickMom:'Жақындарыңыз сізді еркелетіп қалай атайды?',sitMom:'Қазір не болып жатыр? (қаласаңыз)',s5Mom:'Сіз туралы',worldQMom:'Өзіңіз туралы айтып беріңіз',worldHintMom:'Сізді не қуантады және қолдайды, жаныңызда кім бар, балаларыңыз, сүйікті орындарыңыз, өзіңіз үшін неге армандайсыз. Бұл егжей-тегжейлер ертегіні сіздікі етеді.',worldPhMom:'Мысалы: екі қызым бар, тауларды және таңертеңгі тыныш шайды жақсы көремін, қайтадан сурет салғым келеді',refuseMom:'Қазір сізге өте қиын сияқты. Ертегі маманның қолдауын алмастырмайды: психологқа не дәрігерге жүгініңіз, ал өзіңізге зиян келтіру ойлары болса — 112-ге қоңырау шалыңыз. Сіз жалғыз емессіз.',pnoteMom:'Бұл ертегі не туралы',bubble:'Анаа, мен туралы ертегі оқып берші!',howT:'Бұл қалай жұмыс істейді',b1T:'Бала өзі оқиды — нағыз кітап сияқты',b1P:'Телефон не планшетті беріңіз: беттер парақталады, айналада жұлдыздар жанады. Қаласаңыз, A5 кітапшасын басып шығарып, бірге жинаңыз.',b2T:'Әр ертегі арманмен аяқталады',b2P:'Соңғы бетте бала арманы орындалғандағы өзін салады. Бір аптадан кейін оның өзі батыр болатын тұтас ертегілер сөресі болады.',b3T:'Ең бастысын түсіндіретін жарқын соңы',b3P:'Соңында кейіпкер не үйренгенін жылы әрі қарапайым сөздермен өзі түсінеді. Ал сіз оқудың алдында қысқа кеңес көресіз: бұл ертегі неге үйретеді және баламен не туралы сөйлесуге болады. Әдістеме ертегі-терапия мен балалар психологиясына негізделген.',pnoteT:'Ата-анаға: бұл ертегі неге үйретеді',b4T:'Асыға күтетін кешкі дәстүр',b4P:'Ұйқы алдында экранның орнына — бала өзі басты кейіпкер болатын ертегі. Бірге оқыңыз немесе өзі оқысын. Тегін алдын ала қараудан бастаңыз.',artNote:'Бұл беттегі суреттер ертегілердің көңіл-күйін көрсетеді, бұлар сервистің суреттері емес.',heroTitle:'Басты кейіпкері — сіздің балаңыз болатын ұйқы алдындағы ертегі',heroSub:'Бірнеше сұраққа жауап беріңіз — бала телефон не планшетте парақтайтын ертегі аласыз, оны A5 кітапша етіп басып шығаруға да болады.',start:'Ертегі жасау',free:'Алғашқы ертегіні тегін көруге болады',sampleNote:'Мұқаба үлгісі',how1:'Бала туралы сұрақтарға жауап беріңіз',how2:'ЖИ ертегіні ертегі-терапия әдісімен жазады',how3:'Онлайн оқыңыз не кітапша етіп басыңыз',read:'Онлайн оқу',rLock:'Жалғасы төлемнен кейін ашылады',rClose:'Кітапты жабу',
 feats:['Жасқа сай кейіпкер жолы','3 тіл','7 стиль','Мұсылман отбасына арналған нұсқа','Аналарға арналған қолдау ертегілері','Тұжырымы бар жарқын соңы'],
 back:'Артқа',next:'Әрі қарай',create:'Ертегі жасау',stepOf:'{n}-қадам, барлығы 4',w1:'Ертегі кімге',w2:'Кейіпкер',w3:'Ертегі не туралы',w3Mom:'Ертегі не туралы',w4:'Суреттер',worldOpt:'міндетті емес',thT:'Бала өміріндегі заттар',thHint:'Бала жақсы көретін заттың 4 суретіне дейін қосыңыз: ойыншық, үй жануары, киім, бөлме. Олар ертегі мен суреттердің бір бөлігі болады.',thAdd:'+ Сурет қосу',thCap:'Аты кім немесе бұл не? Мысалы: Барсик мысық',thOK:'Заттарды ертегі мен суреттерге қосу үшін осы суреттерді ЖИ-ге (OpenAI) жіберу',thOKD:'Суреттер сақталмайды. Суретте адамдар, мекенжай және құжаттар болмауы керек. Белгі қоймасаңыз, ЖИ тек жазуларды біледі.',thDel:'Алып тастау',
@@ -482,7 +494,7 @@ refuse:'Бұл жағдайға маманның мұқият көмегі ке�
 demoNote:'Тест нұсқасы: әзірге үлгі бойынша сынақ ертегі көрсетіледі.',
 preview:'Алдын ала қарау: алғашқы беттер ашық',full:'Ертегі толық ашық',pagesN:'{n} бет',
 lockedT:'Жалғасы төлемнен кейін ашылады',lockedSub:'Соңы, арман беті және басып шығаруға PDF.',unlock:'Бүкіл ертегіні ашу',locked:'Жабық',
-priceOne:'1 ертегі',priceSet:'7 ертегілік топтама',priceNote:'Бағалар — прототипке арналған мысал. Нақты төлем жоқ.',close:'Жабу',payDemo:'Төлеу (демо)',
+priceOne:'1 ертегі',priceSet:'7 ертегілік топтама',priceNote:'Kaspi арқылы төлем. Төлемді көрген бойда ертегі ашылады.',close:'Жабу',payGo:'Төлемге өту',payStepT:'Kaspi-де төлеңіз',paySum:'Сомасы: {n} ₸',payQR:'Kaspi қосымшасында QR-ды сканерлеңіз',payNum:'Немесе {p} нөміріне аударыңыз',payCode:'Тапсырыс коды — аударымға пікірде жазыңыз',paySetNote:'Бұл ертегі толық ашылады, тағы 6 жаңа ертегіні төлемсіз аша аласыз.',paySent:'Төледім',payBack:'Артқа',payWaitT:'Төлем тексерілуде',payWaitP:'Kaspi-дегі төлемді тексеріп, ертегіні өзіміз ашамыз — әдетте бір сағат ішінде, 9:00-ден 22:00-ге дейін. Сайтты жаба беріңіз: ертегі «Менің ертегілерім» бөлімінде. Тапсырыс коды: {c}',payNoT:'Төлем табылмады',payNoP:'Аударым өткенін тексеріп, «Ертегіні толық ашу» түймесін қайта басыңыз.',payCredit:'Топтамадан ашу · қалды {n}',payErr:'Болмады. Интернетті тексеріп, қайталап көріңіз.',payPhone:'Kaspi-де төлейтін телефон нөміріңіз',
 edit:'Мәтінді өзгерту',save:'Сақтау',cancel:'Болдырмау',regen:'Қайта жазу',left:'{n} қалды',regenBusy:'Қайта жазылуда…',noRegen:'Тегін қайта жазу таусылды',
 sheetsT:'Басып шығаратын парақтар',foldT:'Кітапшаны қалай бүктеу керек',pdf:'Басып шығаруға PDF жүктеу',pdfBusy:'PDF дайындалуда…',pdfNo:'Бұл терезеде жүктеу мүмкін емес. Жоғарыдағы парақтарды сурет ретінде сақтаңыз.',pdfOk:'PDF сақталды.',pdfFail:'Файлды сақтау мүмкін болмады.',
 zine:['A4 парағын көлденең күйде, бір жағына басып шығарыңыз.','Ұзын жағымен екіге бүктеп, тағы екі рет бүктеңіз — 8 тіктөртбұрыш шығады.','Жазып, қысқа жағымен екіге бүктеңіз де, ортасындағы үзік сызықпен кесіңіз.','Ұзын жағымен бүктеп, шеттерін ортаға қарай жылжытыңыз — мұқабасы сыртта болатын кітапша шығады.'],
@@ -490,7 +502,7 @@ booklet:['A4 парағына екі жағына басып шығарыңыз,
 newStory:'Жаңа ертегі',page:'{n}-бет',cover:'мұқаба',foot:'Прототип. Ертегілер балалар психологының көмегін алмастырмайды.',srcT:'Әдістеме мына еңбектерге негізделген',srcMore:'Еңбектер тізімі',srcSub:'Сюжеттер ертегі-терапия, нарративтік терапия, балалар психологиясы және классикалық ертегі құрылымы ережелерімен құрылады.',srcNote:'Аталған еңбектердің авторлары сервиспен байланысты емес және оны мақұлдаған жоқ.',
 copyT:'Көшірме орталығында басып шығару',copySub:'PDF файлды кез келген көшірме орталығына осы мәтінмен жіберіңіз:',copyBtn:'Көшірме орталығы үшін көшіру',copied:'Көшірілді',copyZ:'Сәлеметсіз бе! Файлды бір A4 парағына көлденең күйде, бір жағына, түсті, масштабсыз басып беріңізші.',copyB:'Сәлеметсіз бе! Файлды A4 парағына түсті, екі жағына, қысқа жиегімен аударып басып беріңізші. Парақтарды екіге бүктеп, скобамен бекітіңізші.',
 diyT:'Өз қолыңызбен, сүйіспеншілікпен',diy:['Баламен бірге басып шығарыңыз: «Басып шығару» түймесін өзі бассын.','Парақтарды бүктеп, бүктемені қасықпен не сызғышпен тегістеңіз.','Скобаның орнына бүктемені ашық жіппен не лентамен тігіп, бантик байлаңыз. Тесікті ересек теседі.','Мұқабаны бірге әшелеңіз: фломастер, жапсырма, жылтырақ. «Бояу кітап» стилінде бүкіл кітапты бала бояйды.','Арман бетінде бала өзін салады, ал сіз күнін жазасыз.','Мұқабаның ішіне қолмен бірнеше сөз жазыңыз: «Батыл {name}-ға. Анаңнан сүйіспен».','Ұйықтар алдында әрдайым бір уақытта оқыңыз — бұл сіздің отбасылық дәстүріңізге айналады.'],
-waitT:'Қатты мұқабалы баспа кітап — жақында',waitSub:'Дайын кітап алғыңыз келе ме? Түймені басыңыз — оны қанша отбасы күтетінін білеміз.',waitBtn:'Баспа кітап керек',waitOk:'Рахмет! Сіз күту тізіміндесіз.',waitN:'Күтіп жүргендер: {n}',waitFail:'Бұл терезеде өтінімді жазу мүмкін болмады.',waitEmail:'Email',waitPhone:'Телефон, мысалы +7 701 123 45 67',waitConsent:'Баспа кітап шыққанда маған жазуға келісемін. Байланыс деректері басқаларға берілмейді.',waitNeed:'Email мен телефонды жазып, келісімді белгілеңіз.',payName:'Сіздің атыңыз',payCons:'Офертаны қабылдаймын және деректерді өңдеуге келісемін: аты, email және телефон ертегіні жіберу және мәселе болса көмектесу үшін қажет.',payNeed:'Атыңызды, email мен телефонды жазып, келісімді белгілеңіз.',payNoSave:'Демо-төлем өтті, бірақ бұл терезеде тапсырыс базаға жазылмады.'},
+waitT:'Қатты мұқабалы баспа кітап — жақында',waitSub:'Дайын кітап алғыңыз келе ме? Түймені басыңыз — оны қанша отбасы күтетінін білеміз.',waitBtn:'Баспа кітап керек',waitOk:'Рахмет! Сіз күту тізіміндесіз.',waitN:'Күтіп жүргендер: {n}',waitFail:'Бұл терезеде өтінімді жазу мүмкін болмады.',waitEmail:'Email',waitPhone:'Телефон, мысалы +7 701 123 45 67',waitConsent:'Баспа кітап шыққанда маған жазуға келісемін. Байланыс деректері басқаларға берілмейді.',waitNeed:'Email мен телефонды жазып, келісімді белгілеңіз.',payName:'Сіздің атыңыз',payCons:'Офертаны қабылдаймын және деректерді өңдеуге келісемін: аты мен телефон төлеміңізді табу және мәселе болса көмектесу үшін қажет.',payNeed:'Атыңыз бен телефонды жазып, келісімді белгілеңіз.',payNoSave:'Демо-төлем өтті, бірақ бұл терезеде тапсырыс базаға жазылмады.'},
 en:{brand:'Mom, I’m in a fairy tale!',micStart:'Speak instead',micStop:'Stop',micHint:'You can also dictate with the microphone on your phone keyboard, then edit the text.',secT:'How a story shapes your child',sec1T:'It grows self-belief',sec1P:'Children believe stories, especially ones where they are the hero. When a child hears again and again how they coped and were brave and kind, they start to see themselves that way: "I can", "mistakes are OK", "I am loved". They carry these thoughts into adult life.',sec2T:'It helps through hard times',sec2P:"Fear of the dark, a fight with a friend, moving house, a new kindergarten: it's hard for a child to say what they feel. In the story their fear becomes a character they can befriend, and the hero finds a way through. The child lives through the hard moment in a safe story and copes more easily in real life. This approach is called fairy-tale therapy, and child psychologists have used it for a long time.",sec3T:'It stays with them',sec3P:"If you print the story, children reread their own book, take it to kindergarten and to grandma's, and show it to friends. It becomes a little talisman: in a hard moment they open it and remember they've already been brave and coped. Read it together or let them read alone, whatever they like.",secNote:"A story supports your child but doesn't replace a specialist's help if things are very hard.",ageMom:'For mums and adults',nameMom:'Your name',nickMom:'What do your loved ones call you?',sitMom:"What's going on right now? (optional)",s5Mom:'About you',worldQMom:'Tell us about yourself',worldHintMom:'What brings you joy and support, who is around you, your children, favourite places, what you dream of for yourself. These details make the story yours.',worldPhMom:'For example: two daughters, I love the mountains and quiet morning tea, I dream of painting again',refuseMom:"It sounds like things are very hard right now. A story can't replace support from a specialist: please reach out to a psychologist or doctor, and if you have thoughts of harming yourself, call 112. You are not alone.",pnoteMom:'What this story is about',bubble:'Muuum, read me a story about me!',howT:'How it works',b1T:'Your child reads it alone, like a real book',b1P:'Hand over a phone or tablet: pages turn and stars light up around them. Or print an A5 booklet and put it together.',b2T:'Every story ends with a dream',b2P:'On the last page your child draws themselves when the dream comes true. In a week they have a whole shelf of stories where they are the brave hero.',b3T:'A bright ending that explains what matters',b3P:'At the end the hero realises what they learned, in warm, simple words. And before reading you see a short note: what this story teaches and what to talk about with your child. The method is based on fairy-tale therapy and child psychology.',pnoteT:'For the parent: what this story teaches',b4T:'An evening ritual they look forward to',b4P:'Instead of a screen before bed: a story where your child is the hero. Read it together or let them read alone. Start with a free preview.',artNote:'The paintings on this page show the mood of the stories; they are not illustrations made by the service.',heroTitle:'A bedtime story where your child is the hero',heroSub:'Answer a few questions and get a story your child can page through on a phone or tablet — or print as an A5 booklet.',start:'Create a story',free:'Preview your first story for free',sampleNote:'Sample cover',how1:'Answer questions about your child',how2:'AI writes the story using fairy-tale therapy',how3:'Read online or print the booklet',read:'Read online',rLock:'The rest unlocks after payment',rClose:'Close the book',
 feats:["Hero's journey by age",'3 languages','7 styles','Version for Muslim families','Supportive stories for mums','A bright ending with a takeaway'],
 back:'Back',next:'Next',create:'Create the story',stepOf:'Step {n} of 4',w1:'Who is the story for',w2:'The hero',w3:'What is it about',w3Mom:'What is it about',w4:'Pictures',worldOpt:'optional',thT:"Things from your child's life",thHint:'Add up to 4 photos of what your child loves: a toy, a pet, clothes, their room. They will become part of the story and the pictures.',thAdd:'+ Add a photo',thCap:'Its name or what it is, e.g. Barsik the cat',thOK:'Send these photos to the AI (OpenAI) to weave the things into the story and pictures',thOKD:'Photos are not stored. No people, addresses or documents in the photos, please. Without the tick the AI only sees the captions.',thDel:'Remove',
@@ -507,7 +519,7 @@ refuse:"This situation needs careful help from a specialist: a story can't repla
 demoNote:'Test version: a template sample story is shown for now.',
 preview:'Preview: the first pages are open',full:'The whole story is open',pagesN:'{n} pages',
 lockedT:'The rest unlocks after payment',lockedSub:'The ending, the dream page and a printable PDF.',unlock:'Unlock the whole story',locked:'Locked',
-priceOne:'1 story',priceSet:'7-story collection',priceNote:'Example prices for the prototype. No real payment.',close:'Close',payDemo:'Pay (demo)',
+priceOne:'1 story',priceSet:'7-story collection',priceNote:'Payment via Kaspi. The story opens as soon as we see the payment.',close:'Close',payGo:'Go to payment',payStepT:'Pay in Kaspi',paySum:'Amount: {n} ₸',payQR:'Scan the QR code in the Kaspi app',payNum:'Or transfer to {p}',payCode:'Order code: write it in the transfer comment',paySetNote:'This story opens in full, and you can open 6 more new stories without paying.',paySent:"I've paid",payBack:'Back',payWaitT:'Checking your payment',payWaitP:'We will check the payment in Kaspi and open the story for you, usually within an hour, 9:00 to 22:00. You can close the site: the story waits in "My stories". Order code: {c}',payNoT:'Payment not found',payNoP:'Check that the transfer went through and tap "Unlock the whole story" again.',payCredit:'Open from your collection · {n} left',payErr:'Something went wrong. Check your connection and try again.',payPhone:'The phone you will pay from in Kaspi',
 edit:'Edit text',save:'Save',cancel:'Cancel',regen:'Rewrite',left:'{n} left',regenBusy:'Rewriting…',noRegen:'No free rewrites left',
 sheetsT:'Print sheets',foldT:'How to fold the booklet',pdf:'Download printable PDF',pdfBusy:'Preparing PDF…',pdfNo:"Downloads aren't available in this window. Save the sheets above as images.",pdfOk:'PDF saved.',pdfFail:"Couldn't save the file.",
 zine:['Print the A4 sheet in landscape, one side only.','Fold it in half along the long side, then twice more — you get 8 rectangles.','Unfold, fold in half along the short side and cut along the dashed line in the middle.','Fold along the long side and push the ends to the centre — you get a booklet with the cover outside.'],
@@ -515,7 +527,7 @@ booklet:['Print on A4, double-sided, flipping on the short edge.','No double-sid
 newStory:'New story',page:'p. {n}',cover:'cover',foot:'Prototype. Stories do not replace help from a child psychologist.',srcT:'The method is based on these works',srcMore:'List of works',srcSub:'Stories follow the principles of fairy-tale therapy, narrative therapy, child psychology and classic story structure.',srcNote:'The authors listed are not affiliated with this service and have not endorsed it.',
 copyT:'Printing at a copy shop',copySub:'Send the PDF to any copy shop with this message:',copyBtn:'Copy for the copy shop',copied:'Copied',copyZ:'Hello! Please print this file on one A4 sheet, landscape, one side only, in colour, at 100% scale.',copyB:'Hello! Please print this file on A4 in colour, double-sided, flipping on the short edge. Fold the sheets in half and saddle-stitch them with staples.',
 diyT:'Handmade, with love',diy:['Print it together with your child: let them press "Print" and pick up the sheets.','Fold the sheets and smooth the crease with a spoon or ruler so the book lies flat.','Instead of staples, sew the fold with bright thread or ribbon and tie a bow. An adult makes the holes.','Decorate the cover together: markers, stickers, glitter. In the Colouring book style your child colours the whole book.','On the dream page your child draws themselves, and you add the date.','Inside the cover, write a few words by hand: "For my brave {name}. With love, Mum."','Read it at the same time every night: it becomes your family ritual.'],
-waitT:'Hardcover printed book — coming soon',waitSub:'Want a ready-made printed book? Tap the button so we know how many families are waiting.',waitBtn:'I want a printed book',waitOk:"Thank you! You're on the waiting list.",waitN:'Already waiting: {n}',waitFail:"Couldn't save your request in this window.",waitEmail:'Email',waitPhone:'Phone, e.g. +7 701 123 45 67',waitConsent:"I agree to be contacted when the printed book launches. Contacts aren't shared with anyone.",waitNeed:'Enter your email and phone and tick the consent box.',payName:'Your name',payCons:'I accept the terms and consent to data processing: name, email and phone are used to send the story and to help if something goes wrong.',payNeed:'Enter your name, email and phone and tick the consent box.',payNoSave:'The demo payment went through, but the order was not saved to the database in this window.'}};
+waitT:'Hardcover printed book — coming soon',waitSub:'Want a ready-made printed book? Tap the button so we know how many families are waiting.',waitBtn:'I want a printed book',waitOk:"Thank you! You're on the waiting list.",waitN:'Already waiting: {n}',waitFail:"Couldn't save your request in this window.",waitEmail:'Email',waitPhone:'Phone, e.g. +7 701 123 45 67',waitConsent:"I agree to be contacted when the printed book launches. Contacts aren't shared with anyone.",waitNeed:'Enter your email and phone and tick the consent box.',payName:'Your name',payCons:'I accept the terms and consent to data processing: name and phone are used to find your payment and to help if something goes wrong.',payNeed:'Enter your name and phone and tick the consent box.',payNoSave:'The demo payment went through, but the order was not saved to the database in this window.'}};
 
 const LANGS=[['ru','Русский'],['kk','Қазақша'],['en','English']];
 const THEMES={cope:[['dark','Страх темноты','Қараңғылықтан қорқу','Fear of the dark'],['doctor','Страх врачей','Дәрігерден қорқу','Fear of doctors'],['newplace','Новый садик или школа','Жаңа балабақша не мектеп','New kindergarten or school'],['move','Переезд','Көшу','Moving house'],['sibling','Братик или сестрёнка','Іні не сіңлі','A new sibling'],['friends','Ссора с другом','Доспен ренжісу','Falling out with a friend'],['anger','Злость и истерики','Ашу мен ашушаңдық','Anger and tantrums'],['shy','Стеснительность','Ұялшақтық','Shyness'],['habits','Зубы, сон, еда, гаджеты','Тіс, ұйқы, тамақ, гаджет','Teeth, sleep, food, screens'],['pet','Ушёл питомец','Үй жануары кетті','Losing a pet'],['away','Мама или папа уехали','Анасы не әкесі сапарда','A parent is away']],
@@ -600,7 +612,7 @@ async function loadPhoto(path){
   const r=await sbAuth('/storage/v1/object/authenticated/skazka-photos/'+path),u=URL.createObjectURL(await r.blob());
   return new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok({im,u});im.onerror=no;im.src=u});
 }
-const storyRow=()=>({title:st.story.title,form:{...st.f},story:st.story,paid:!!st.paid,photo_path:st.photoPath||null});
+const storyRow=()=>({title:st.story.title,form:{...st.f},story:st.story,photo_path:st.photoPath||null});
 async function saveStory(){
   if(!ACC.sess||!st.story||st.demo)return;
   try{
@@ -1087,7 +1099,7 @@ function renderRes(){
   $('extra').hidden=!st.paid;
   $('copyText').textContent=t('copyB');
   $('diyList').innerHTML=t('diy').map(x=>`<li>${esc(x.replace('{name}',st.f.name||''))}</li>`).join('');
-  showWait();renderMore();persist();drawPics();renderHero();renderFonts();
+  showWait();renderMore();persist();drawPics();renderHero();renderFonts();refreshPay();
   const fr=fontReady();if(fr)fr.then(()=>{if(st.story===s&&!$('res').hidden)renderRes()});
 }
 function tools(pg,cv,idx){
@@ -1128,23 +1140,73 @@ Write in ${langName[st.f.lang]}. Return ONLY JSON: {"text":string${bi?',"text2":
   });
   return w;
 }
-$('unlockBtn').addEventListener('click',()=>{$('payModal').hidden=false;$('payBtn').focus()});
+/* ---------- оплата через Kaspi (полуавтомат): заявка → мама платит → Томирис подтверждает в /admin.html ---------- */
+// Номер для перевода и картинка QR (например img/kaspi-qr.jpg). Пусто — этот способ не показывается.
+const KASPI={phone:'',qr:''};
+const PAY={st:null,req:null,sid:null,timer:0};
+async function rpcA(name,args){const r=await sbAuth('/rest/v1/rpc/'+name,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(args)});return r.json()}
+function payShow(step){$('payModal').hidden=false;$('payForm').hidden=step!=='form';$('payKaspi').hidden=step!=='kaspi';$('pMsg').textContent='';$('kMsg').textContent='';(step==='form'?$('payBtn'):$('kSent')).focus()}
+function openPay(){payShow('form')}
+$('unlockBtn').addEventListener('click',openPay);
 $('payClose').addEventListener('click',()=>{$('payModal').hidden=true});
+$('kBack').addEventListener('click',()=>payShow('form'));
 $('payModal').addEventListener('click',e=>{if(e.target.id==='payModal')$('payModal').hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('payModal').hidden=true});
 document.querySelectorAll('.plan').forEach(b=>b.addEventListener('click',()=>document.querySelectorAll('.plan').forEach(x=>x.setAttribute('aria-pressed',x===b))));
 $('payBtn').addEventListener('click',async()=>{
-  const name=$('pName').value.trim(),email=$('pEmail').value.trim(),phone=$('pPhone').value.trim(),b=$('payBtn');
-  if(name.length<2||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||phone.replace(/\D/g,'').length<10||!$('pCons').checked){$('pMsg').textContent=t('payNeed');return}
+  const name=$('pName').value.trim(),phone=$('pPhone').value.trim(),b=$('payBtn');
+  if(name.length<2||phone.replace(/\D/g,'').length<10||!$('pCons').checked){$('pMsg').textContent=t('payNeed');return}
   $('pMsg').textContent='';b.disabled=true;track('pay');
   const plan=(document.querySelector('.plan[aria-pressed=true]')||{dataset:{plan:'one'}}).dataset.plan;
-  const f=st.f,order={plan,status:'demo-paid',title:st.story.title,child:f.name,age:f.age,theme:f.theme,lang:f.lang,version:f.version,style:f.style,ui:st.ui,at:Date.now()};
-  let saved=false;
-  try{await sbInsert('skazka_orders',{visitor:VID,name,email,phone,details:order});saved=true}catch(e){}
-  b.disabled=false;st.paid=true;$('payModal').hidden=true;renderRes();
-  if(!saved){$('demoNote').hidden=false;$('demoNote').textContent=t('payNoSave')}
-  $('printBox').scrollIntoView({behavior:'smooth'});
+  try{
+    if(!st.sid)await saveStory();
+    if(!st.sid)throw new Error('nosid');
+    const r=await rpcA('skazka_pay_request',{p_story:st.sid,p_plan:plan,p_name:name,p_phone:phone});
+    if(r.status==='ok'){$('payModal').hidden=true;await refreshPay(true);return}
+    if(!r.code)throw new Error(r.status);
+    PAY.req=r;
+    $('kSum').textContent=t('paySum',{n:r.amount.toLocaleString('ru-RU')});
+    $('kQR').hidden=!KASPI.qr;if(KASPI.qr)$('kQR').src=KASPI.qr;
+    $('kNum').hidden=!KASPI.phone;$('kNum').textContent=KASPI.phone?t('payNum',{p:KASPI.phone}):'';
+    $('kCode').textContent=r.code;$('kSet').hidden=r.plan!=='set';
+    payShow('kaspi');
+  }catch(e){$('pMsg').textContent=t('payErr')}
+  finally{b.disabled=false}
 });
+$('kSent').addEventListener('click',async()=>{
+  const b=$('kSent');b.disabled=true;
+  try{PAY.st=await rpcA('skazka_pay_sent',{p_id:PAY.req.id});PAY.sid=st.sid;$('payModal').hidden=true;renderPay();$('unlockBox').scrollIntoView({behavior:'smooth',block:'center'})}
+  catch(e){$('kMsg').textContent=t('payErr')}
+  finally{b.disabled=false}
+});
+$('creditBtn').addEventListener('click',async()=>{
+  const b=$('creditBtn');b.disabled=true;
+  try{PAY.st=await rpcA('skazka_use_credit',{p_story:st.sid});PAY.sid=st.sid;await applyPay()}catch(e){}
+  b.disabled=false;
+});
+// Спросить у базы, оплачена ли сказка и сколько открытий коллекции осталось.
+async function refreshPay(force){
+  if(!st.sid||!ACC.sess)return renderPay();
+  if(!force&&PAY.sid===st.sid&&PAY.st)return renderPay();
+  const sid=st.sid;
+  try{const r=await rpcA('skazka_pay_status',{p_story:sid});if(st.sid!==sid)return;PAY.st=r;PAY.sid=sid;await applyPay()}catch(e){}
+}
+async function applyPay(){
+  const r=PAY.st;if(!r)return;
+  if(r.paid&&!st.paid){st.paid=true;renderRes();refreshLeft();$('printBox').scrollIntoView({behavior:'smooth'});return}
+  renderPay();
+}
+function renderPay(){
+  const r=PAY.sid===st.sid?PAY.st:null,p=r&&r.pay,wait=!!(p&&p.status==='wait'&&!st.paid),no=!!(p&&p.status==='no'&&!st.paid);
+  $('payState').hidden=!(wait||no);
+  if(wait)$('payState').innerHTML=`<b>⏳ ${esc(t('payWaitT'))}</b>${esc(t('payWaitP',{c:p.code}))}`;
+  else if(no)$('payState').innerHTML=`<b>${esc(t('payNoT'))}</b>${esc(t('payNoP'))}`;
+  $('unlockBtn').hidden=wait;
+  const cr=r&&r.credits||0;$('creditBtn').hidden=!(cr>0&&!st.paid);$('creditBtn').textContent=t('payCredit',{n:cr});
+  clearTimeout(PAY.timer);
+  if(wait)PAY.timer=setTimeout(()=>{if(!$('res').hidden&&!document.hidden)refreshPay(true);else renderPay()},20000);
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('res').hidden&&st.sid&&!st.paid)refreshPay(true)});
 $('newBtn').addEventListener('click',startWiz);
 $('moreBtn').addEventListener('click',startWiz);
 
@@ -1230,7 +1292,7 @@ $('readBtn').addEventListener('click',openReader);
 $('rClose').addEventListener('click',closeReader);
 $('rNext').addEventListener('click',rNext);
 $('rPrev').addEventListener('click',rPrev);
-$('rUnlock').addEventListener('click',()=>{closeReader();$('payModal').hidden=false;$('payBtn').focus()});
+$('rUnlock').addEventListener('click',()=>{closeReader();openPay()});
 let px=null;
 $('rBook').addEventListener('pointerdown',e=>{px=e.clientX});
 $('rBook').addEventListener('pointerup',e=>{if(px===null)return;const dx=e.clientX-px;px=null;if(Math.abs(dx)>40){dx<0?rNext():rPrev();return}const b=$('rBook').getBoundingClientRect();if(e.clientX>b.left+b.width/2)rNext();else rPrev()});
