@@ -632,7 +632,7 @@ async function saveStory(){
   try{
     await uploadPhoto().catch(()=>{st.photoPath=''});
     const r=await sbAuth('/rest/v1/skazka_stories',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify(storyRow())});
-    st.sid=(await r.json())[0].id;st.savedJSON=JSON.stringify(storyRow());$('myBtn').hidden=false;renderMore();
+    st.sid=(await r.json())[0].id;st.savedJSON=JSON.stringify(storyRow());$('myBtn').hidden=false;renderMore();markLast();
   }catch(e){}
 }
 let persistT=0;
@@ -829,10 +829,11 @@ const FONTS={easy:['Andika','Как в букваре','Әліппедегіде
 const CALM_THEMES=['dark','doctor','newplace','move','away','pet','sibling'];
 function autoFont(){const f=st.f;if(f.age==='mom')return'calm';if(f.age==='young')return'kids';if(f.reader==='child')return'easy';if(CALM_THEMES.includes(f.theme))return'calm';return f.age==='old'?'tale':'kids'}
 function curFont(){const k=st.story&&st.story.font;return FONTS[k]?k:autoFont()}
-function FF(){return "'"+FONTS[curFont()][0]+"'"}
+const SERIF=['calm','tale'];
+function FF(){const k=curFont();return "'"+FONTS[k][0]+"',"+(SERIF.includes(k)?"Georgia,serif":"Nunito,'Trebuchet MS',sans-serif")} // запасной шрифт, пока грузится нужный (иначе Safari пишет Times)
 function FS(){return FONTS[curFont()][4]||1}
 const fontTried=new Set();
-function fontReady(){const fam=FF(),spec=`600 20px ${fam}`;if(fontTried.has(fam)||document.fonts.check(spec)&&document.fonts.check(`900 20px ${fam}`))return null;fontTried.add(fam);return Promise.all([spec,`900 20px ${fam}`,`italic 600 20px ${fam}`].map(x=>document.fonts.load(x))).catch(()=>{})}
+function fontReady(){const fam="'"+FONTS[curFont()][0]+"'",spec=`600 20px ${fam}`;if(fontTried.has(fam)||document.fonts.check(spec)&&document.fonts.check(`900 20px ${fam}`))return null;fontTried.add(fam);return Promise.all([spec,`900 20px ${fam}`,`italic 600 20px ${fam}`].map(x=>document.fonts.load(x))).catch(()=>{})}
 function renderFonts(){
   const box=$('fontChips');if(!box||!st.story)return;
   const cur=curFont(),k=st.ui==='kk'?2:st.ui==='en'?3:1;
@@ -978,7 +979,10 @@ function drawDemo(){
   st.story=keep.story;st.f=keep.f;st.img=keep.img;
 }
 document.querySelectorAll('[data-ui]').forEach(b=>b.addEventListener('click',()=>{st.ui=b.dataset.ui;try{localStorage.setItem('skz-ui',st.ui)}catch(e){}applyUI()}));
-function show(id){for(const s of ['home','wiz','gen','res','my'])$(s).hidden=s!==id;const src=document.querySelector('.src');if(src)src.hidden=id!=='home';window.scrollTo(0,0)}
+// Открытую сказку помним: если iPad/телефон перезагрузит вкладку (так бывает, пока рисуются картинки), вернём маму к ней.
+function markLast(){try{if(st.sid&&!$('res').hidden)localStorage.setItem('skz-last',JSON.stringify({sid:st.sid,t:Date.now()}))}catch(e){}}
+function show(id){for(const s of ['home','wiz','my'])if(s===id)try{localStorage.removeItem('skz-last')}catch(e){}
+  for(const s of ['home','wiz','gen','res','my'])$(s).hidden=s!==id;if(id==='res')setTimeout(markLast);const src=document.querySelector('.src');if(src)src.hidden=id!=='home';window.scrollTo(0,0)}
 function startWiz(){st.step=0;if(!st.f.langSet)st.f.lang=st.ui;show('wiz');renderStep();if(!ACC.sess)session(true).then(x=>{if(x&&!$('wiz').hidden)renderStep()})}
 $('startBtn').addEventListener('click',startWiz);
 $('startBtn2').addEventListener('click',startWiz);
@@ -1160,6 +1164,7 @@ async function generate(){
     if(r.refuse){showErr(t(f.age==='mom'?'refuseMom':'refuse'));return}
     if(!r.pages||!r.pages.length)throw new Error('bad');
     const need=AGE_STEPS[f.age].length;r.pages=r.pages.slice(0,need);while(r.pages.length<need)r.pages.push({text:'…',scene:'sky'});
+    if(st.photoAI&&st.img)r.photoAI=true; // запомнить: обложку рисовать по фото (нужно, если вкладку перезагрузят)
     st.story=r;st.pics={};picsRun++;st.paid=false;st.regen=3;st.editing=-1;st.sid=null;st.savedJSON='';
     await document.fonts.load('900 40px Nunito');await document.fonts.load('600 20px Nunito');
     show('res');renderRes();track('generated');saveStory();
@@ -1495,7 +1500,9 @@ function renderMy(){
 async function openRow(r){
     st.f={...st.f,...r.form};st.story=r.story;st.pics={};picsRun++;st.photoAI=false;st.picsLoad=null;st.paid=!!r.paid;st.sid=r.id;st.demo=false;st.regen=3;st.editing=-1;st.photoPath=r.photo_path||'';st.photoSave=!!r.photo_path;st.img=null;st.photoURL='';
     st.savedJSON=JSON.stringify(storyRow());st.picsLoad=loadPics(r.story).then(()=>{if(st.story===r.story)Object.keys(st.pics).forEach(refreshPage)});
-    if(r.photo_path)loadPhoto(r.photo_path).then(p=>{if(st.story!==r.story)return;st.img=p.im;st.photoURL=p.u;if(!$('res').hidden)renderRes()}).catch(()=>{});
+    const ph=r.photo_path?loadPhoto(r.photo_path):null,needPhoto=ph&&r.story.photoAI&&!(r.story.pics||{}).cover;
+    if(needPhoto){try{const p=await Promise.race([ph,new Promise((_,no)=>setTimeout(no,10000))]);if(st.story===r.story){st.img=p.im;st.photoURL=p.u;st.photoAI=true}}catch(e){}} // обложка ещё не нарисована — рисуем по фото, как мама разрешила
+    else if(ph)ph.then(p=>{if(st.story!==r.story)return;st.img=p.im;st.photoURL=p.u;if(!$('res').hidden)renderRes()}).catch(()=>{});
     await document.fonts.load('900 40px Nunito');show('res');renderRes();
 }
 $('myList').addEventListener('click',async ev=>{
@@ -1522,8 +1529,11 @@ $('delAllBtn').addEventListener('click',async()=>{if(!confirm(t('delAllQ')))retu
 $('myBtn').addEventListener('click',openMy);
 if(ACC.sess){$('myBtn').hidden=false;refreshLeft()}
 // Возврат из Kaspi после перезагрузки страницы: открыть ту же сказку и окно с загрузкой чека (метка живёт 1 сутки).
-(async()=>{let m=null;try{m=JSON.parse(localStorage.getItem('skz-resume')||'null')}catch(e){}
-  if(!m||!m.sid||!ACC.sess||Date.now()-m.t>864e5){try{localStorage.removeItem('skz-resume')}catch(e){}return}
+(async()=>{let m=null,last=null;try{m=JSON.parse(localStorage.getItem('skz-resume')||'null');last=JSON.parse(localStorage.getItem('skz-last')||'null')}catch(e){}
+  if(!m||!m.sid||!ACC.sess||Date.now()-m.t>864e5){try{localStorage.removeItem('skz-resume')}catch(e){}
+    // Вкладку перезагрузили, пока была открыта сказка (за последние 3 часа) — открываем её снова, картинки дорисуются.
+    if(last&&last.sid&&ACC.sess&&Date.now()-last.t<108e5&&!location.search.includes('me='))try{const rows=await (await sbAuth('/rest/v1/skazka_stories?select=id,created_at,title,form,story,photo_path,paid&id=eq.'+encodeURIComponent(last.sid))).json();if(rows&&rows[0]&&$('home').hidden===false)await openRow(rows[0])}catch(e){}
+    return}
   try{const rows=await (await sbAuth('/rest/v1/skazka_stories?select=id,created_at,title,form,story,photo_path,paid&id=eq.'+encodeURIComponent(m.sid))).json();
     const r=rows&&rows[0];if(!r||r.paid){localStorage.removeItem('skz-resume');return}
     await openRow(r);openPay()}catch(e){}})();
