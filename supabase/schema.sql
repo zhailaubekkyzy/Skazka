@@ -6,7 +6,7 @@
 create table if not exists skazka_events(
   id bigserial primary key, created_at timestamptz not null default now(),
   visitor text check (char_length(visitor) <= 64),
-  event text not null check (event in ('visit','start','generated','read','unlock','pay','wait')),
+  event text not null check (event in ('visit','start','generated','read','unlock','pay','wait','picerr')), -- picerr: причина сбоя картинки в theme
   lang text check (char_length(lang) <= 8), age text check (char_length(age) <= 12), theme text check (char_length(theme) <= 32));
 create table if not exists skazka_orders(
   id bigserial primary key, created_at timestamptz not null default now(),
