@@ -201,3 +201,20 @@ grant execute on function skazka_admin_setup(text), skazka_admin_has(), skazka_a
 --   skazka_admin_decide: заявка 'hard' не меняет сказку и сборник; skazka_pay_request не берёт заявки 'hard'
 
 -- 16.12.2026: skazka_pay_request больше не прибавляет переплёт к сборнику (p_hard игнорируется): переплёт — только отдельный заказ skazka_hard_request.
+
+-- ===== Переделка, возврат, адрес переплёта, ссылки Kaspi (16.12.2026, миграции skazka_redo_refund_address_links, skazka_admin_refund_fix, skazka_events_redo) =====
+--   skazka_gens.story_id; kind 'redo'; skazka_redo_start(story, visitor, ip) — только оплаченная сказка, 3 на сказку; skazka_redo_left(story)
+--   skazka_gen_start: лимит картинок + 20 за каждую переделку аккаунта
+--   skazka_pay: refund int, refund_at, address jsonb; skazka_has_set не считает сборник с возвратом
+--   skazka_admin_refund(key, id) — сборник: (min(6, открытия) − 2) × 1990 ₸, открытия обнуляются
+--   skazka_hard_address(id, addr) — мама: who, phone, city, street, note
+--   skazka_pay_status: + redo, hard.address; skazka_admin_list: + refund, refund_at, address, credits (для сборника)
+--   skazka_settings: link_one, link_set, wa_care, links_at; skazka_shop отдаёт их; skazka_admin_links_save(key, link_one, link_set, wa_care)
+
+-- ===== Уникальные коды заказов (16.12.2026, миграция skazka_pay_unique_codes) =====
+--   skazka_pay_code(plan) → СК-/СБ-/ПР- + 6 цифр, цифры не повторяются никогда; unique index skazka_pay_code_uniq(code)
+--   skazka_pay_request: тот же тариф и открытый заказ — тот же код, другой тариф — новый код; возвращает name, at
+--   skazka_hard_request: код ПР-…; возвращает name, at
+--   skazka_pay_status: pay/hard + name, at
+--   skazka_admin_list: + prev {n, last} — сколько раз этот аккаунт или то же имя уже оплачивали раньше
+--   миграция skazka_pay_code_order_number: последняя цифра кода = номер покупки человека (skazka_buyer_n(uid, name, except)), skazka_pay_code(plan, n)
