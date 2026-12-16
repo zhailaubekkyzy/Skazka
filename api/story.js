@@ -62,11 +62,19 @@ module.exports = async function handler(req, res) {
   const ip = crypto.createHash('sha256').update(ipRaw + 'skazka').digest('hex').slice(0, 16); // сам IP не храним
   const auth = /^Bearer [\w.-]+$/.test(req.headers.authorization || '') ? req.headers.authorization : '';
 
+  // Полная переделка оплаченной сказки (redo = id сказки): 3 раза на сказку, бесплатные сказки не тратит.
+  const redo = kind === 'story' && /^[0-9a-f-]{36}$/i.test(String(body.redo || '')) ? String(body.redo) : '';
+  if (body.redo && !redo) return res.status(400).json({ error: 'bad' });
+  if (redo && !auth) return res.status(401).json({ error: 'auth' });
+
   let gate;
   try {
-    gate = await rpc('skazka_gen_start', { p_visitor: vid, p_ip: ip, p_kind: kind }, auth);
+    gate = redo
+      ? await rpc('skazka_redo_start', { p_story: redo, p_visitor: vid, p_ip: ip }, auth)
+      : await rpc('skazka_gen_start', { p_visitor: vid, p_ip: ip, p_kind: kind }, auth);
   } catch (e) {
     console.error(e);
+    if (redo) return res.status(502).json({ error: 'gen' }); // переделку без проверки базы не даём
     gate = { status: 'ok', left: null }; // база недоступна: не блокируем маму из-за нашей ошибки
   }
   if (gate.status === 'auth') return res.status(401).json({ error: 'auth' });
@@ -95,7 +103,8 @@ module.exports = async function handler(req, res) {
     if (kind === 'page') return res.status(200).json(story);
     const refund = story.refuse || !Array.isArray(story.pages) || !story.pages.length; // отказ или брак не считаем
     if (refund) await cancel(gate.token, auth);
-    story._left = gate.left == null ? null : gate.left + (refund ? 1 : 0);
+    if (redo) story._redo = gate.left == null ? null : gate.left + (refund ? 1 : 0);
+    else story._left = gate.left == null ? null : gate.left + (refund ? 1 : 0);
     return res.status(200).json(story);
   } catch (e) {
     console.error(e);

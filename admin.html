@@ -43,6 +43,8 @@ input{width:100%;font:600 18px Nunito,system-ui,sans-serif;padding:12px 14px;bor
 .pr label{display:block;margin:10px 0 0;font-size:14px;color:#6b5b78}.pr input{width:100%;box-sizing:border-box}
 .pr .two{display:flex;gap:8px}.pr .two>*{flex:1}
 .pc{border-top:1px solid #eee;padding:10px 0}.pc.off{opacity:.5}.pc .code{font-size:18px}
+.lk summary{font-weight:900;font-size:18px;cursor:pointer}.lk small{font-weight:700;color:#6b5b78;font-size:13px}.lk textarea{width:100%;box-sizing:border-box;font:600 15px Nunito,system-ui,sans-serif;padding:10px 12px;border-radius:14px;border:2px solid #d9d2ea;margin:6px 0;resize:vertical;min-height:58px;word-break:break-all}
+.addr{margin:8px 0 0;background:#eef8f1;border-radius:12px;padding:8px 12px;font-size:15px}.refund{margin:8px 0 0;background:#fff6e0;border-radius:12px;padding:8px 12px;font-size:14px}
 .hint{background:rgba(255,255,255,.08);color:#dfe5fb;border-radius:16px;padding:12px 14px;font-size:14px}
 </style>
 </head>
@@ -50,6 +52,7 @@ input{width:100%;font:600 18px Nunito,system-ui,sans-serif;padding:12px 14px;bor
 <div class="wrap">
   <div class="top"><h1>Оплаты</h1><button class="small" id="outBtn" hidden>Выйти</button></div>
   <p class="sub">Мама, я в сказке! · видите только вы</p>
+  <div id="links" hidden></div>
   <div id="app"></div>
   <div id="promo" hidden></div>
   <div id="shop" hidden></div>
@@ -85,7 +88,7 @@ async function load(first){
   let r;try{r=await rpc('skazka_admin_list',{p_key:KEY})}catch(e){if(!first)app.insertAdjacentHTML('afterbegin','<p class="hint">Нет связи с базой. Обновим через минуту.</p>');schedule();return false}
   if(r.status!=='ok'){KEY='';try{localStorage.removeItem('skz-admin')}catch(e){}if(!first)start();return false}
   try{localStorage.setItem('skz-admin',KEY)}catch(e){}
-  items=r.items||[];render();schedule();if($('promo').hidden){promoInit();shopInit()}return true;
+  items=r.items||[];render();schedule();if($('promo').hidden){promoInit();shopInit();linksInit()}return true;
 }
 function schedule(){clearTimeout(timer);timer=setTimeout(()=>{if(KEY)load()},30000)}
 function card(x){
@@ -97,10 +100,21 @@ function card(x){
     <div class="row"><span class="sum">${money(x.amount)}</span><span class="code" title="Код в комментарии к переводу">${esc(x.code)}</span></div>
     <div class="who">${esc(x.name||'—')}${tel?` · <a href="tel:${esc(tel)}">${esc(x.phone)}</a>`:''}</div>
     <div class="meta">${esc(plan(x.plan))}${x.promo?' · промокод <b>'+esc(x.promo)+'</b>':''} · ${x.paid_at?'оплата '+when(x.paid_at):'заявка '+when(x.created_at)} ${st}</div>${rc}
-    <p class="tale">${x.plan==='hard'?'Заказ из сказки':'Сказка'}: <b>${esc(x.title||'')}</b>${x.child?' · герой: '+esc(x.child):''}</p>
+    <p class="tale">${x.plan==='hard'?'Заказ из сказки':'Сказка'}: <b>${esc(x.title||'')}</b>${x.child?' · герой: '+esc(x.child):''}</p>${extra(x)}
     <div class="btns">${auto?`<button class="ok" data-id="${x.id}" data-ok="1">✅ Всё верно, деньги пришли</button><button class="no" data-id="${x.id}" data-ok="0">Нет оплаты — закрыть</button>`:done
       ?`<button class="no small" data-id="${x.id}" data-ok="${x.status==='ok'?0:1}">${x.status==='ok'?'Отменить — закрыть обратно':'Всё же пришла — открыть'}</button>`
       :`<button class="ok" data-id="${x.id}" data-ok="1">✅ Деньги пришли${x.plan==='hard'?'':' — открыть'}</button><button class="no" data-id="${x.id}" data-ok="0">Нет оплаты</button>`}</div></div>`;
+}
+// Сборник: сколько сказок не использовано и сколько вернуть (по 1 990 ₸, 2 подарочные сгорают). Переплёт: адрес доставки.
+const refundSum=n=>Math.max(0,Math.min(6,n||0)-2)*1990;
+function extra(x){
+  let h='';
+  if(x.plan==='hard'&&(x.status==='ok'||x.status==='auto'||x.status==='wait')){const a=x.address;
+    h+=a&&a.street?`<div class="addr">📦 <b>${esc(a.who)}</b> · <a href="tel:${esc(String(a.phone).replace(/[^\d+]/g,''))}">${esc(a.phone)}</a><br>${esc(a.city)}, ${esc(a.street)}${a.note?'<br>'+esc(a.note):''}</div>`:'<div class="addr">📦 Адрес доставки мама ещё не вписала.</div>'}
+  if(x.plan==='set'&&(x.status==='ok'||x.status==='auto')){
+    if(x.refund_at)h+=`<div class="refund">↩️ Возврат оформлен ${when(x.refund_at)}: <b>${money(x.refund||0)}</b>. Переведите маме в Kaspi, если ещё не перевели.</div>`;
+    else{const n=Math.min(6,x.credits||0);h+=`<div class="refund">Использовано ${7-n} из 7 сказок, осталось ${n}. Если попросит возврат: <b>${money(refundSum(n))}</b>${n>0?' (2 подарочные сгорают)':''}.<div class="btns" style="margin-top:6px"><button class="no small" data-refund="${x.id}">↩️ Оформить возврат</button></div></div>`}}
+  return h;
 }
 function render(){
   const wait=items.filter(x=>x.status==='wait'),auto=items.filter(x=>x.status==='auto'),fresh=items.filter(x=>x.status==='new'),done=items.filter(x=>x.status==='ok'||x.status==='no');
@@ -113,15 +127,20 @@ function render(){
   <h2>Готово за 30 дней · ${done.length}</h2>${done.map(card).join('')||'<p class="empty">Пока пусто.</p>'}`;
 }
 app.addEventListener('click',async e=>{
+  const rb=e.target.closest('button[data-refund]');
+  if(rb){const x=items.find(i=>String(i.id)===rb.dataset.refund);if(!x)return;const n=Math.min(6,x.credits||0),sum=refundSum(n);
+    if(!confirm(`Оформить возврат за сборник для ${x.name}?\n\nНе использовано сказок: ${n}. Вернуть: ${money(sum)} (по 1 990 ₸, 2 подарочные сгорают).\nОставшиеся сказки сборника у мамы закроются, твёрдый переплёт станет недоступен.\n\nДеньги переводите сами в Kaspi.`))return;
+    rb.disabled=true;try{const r=await rpc('skazka_admin_refund',{p_key:KEY,p_id:x.id});if(r.status!=='ok'&&r.status!=='done')throw 0;alert(`Готово. Переведите маме ${money(r.refund||0)} в Kaspi.`)}catch(e){alert('Не получилось. Проверьте интернет и попробуйте ещё раз.');rb.disabled=false;return}
+    load();return}
   const b=e.target.closest('button[data-id]');if(!b)return;
   const x=items.find(i=>String(i.id)===b.dataset.id),ok=b.dataset.ok==='1';if(!x)return;
-  const q=x.plan==='hard'?(ok?`Отметить, что оплата за твёрдый переплёт от ${x.name} (${money(x.amount)}, код ${x.code}) пришла?\nПотом напишите ей в WhatsApp про печать и доставку.`:`Отметить, что оплату за переплёт от ${x.name} не нашли?`):x.status==='auto'?(ok?`Отметить, что деньги от ${x.name} (${money(x.amount)}) пришли?`:`Закрыть сказку «${x.title}» для ${x.name}? Денег в Kaspi нет.`):ok?`Открыть сказку «${x.title}» для ${x.name}?\n${money(x.amount)}, код ${x.code}${x.plan==='set'?'\nСборник: ещё 6 сказок она откроет сама.':''}`:x.status==='ok'?`Закрыть обратно сказку «${x.title}» для ${x.name}?`:`Отметить, что оплату от ${x.name} (${money(x.amount)}, код ${x.code}) не нашли?`;
+  const q=x.plan==='hard'?(ok?`Отметить, что оплата за твёрдый переплёт от ${x.name} (${money(x.amount)}, код ${x.code}) пришла?\nАдрес доставки мама впишет на сайте — он появится в этой карточке.`:`Отметить, что оплату за переплёт от ${x.name} не нашли?`):x.status==='auto'?(ok?`Отметить, что деньги от ${x.name} (${money(x.amount)}) пришли?`:`Закрыть сказку «${x.title}» для ${x.name}? Денег в Kaspi нет.`):ok?`Открыть сказку «${x.title}» для ${x.name}?\n${money(x.amount)}, код ${x.code}${x.plan==='set'?'\nСборник: ещё 6 сказок она откроет сама.':''}`:x.status==='ok'?`Закрыть обратно сказку «${x.title}» для ${x.name}?`:`Отметить, что оплату от ${x.name} (${money(x.amount)}, код ${x.code}) не нашли?`;
   if(!confirm(q))return;
   b.disabled=true;
   try{const r=await rpc('skazka_admin_decide',{p_key:KEY,p_id:x.id,p_ok:ok});if(r.status!=='ok')throw 0}catch(e){alert('Не получилось. Проверьте интернет и попробуйте ещё раз.');b.disabled=false;return}
   load();
 });
-$('outBtn').onclick=()=>{KEY='';$('promo').hidden=true;$('shop').hidden=true;try{localStorage.removeItem('skz-admin')}catch(e){}clearTimeout(timer);$('outBtn').hidden=true;start()};
+$('outBtn').onclick=()=>{KEY='';$('promo').hidden=true;$('shop').hidden=true;$('links').hidden=true;try{localStorage.removeItem('skz-admin')}catch(e){}clearTimeout(timer);$('outBtn').hidden=true;start()};
 // Промокоды: только для 1 сказки (сборник без скидок). Цена считается от 1 990 ₸ и округляется до 10 ₸.
 const pPrice=p=>Math.round(1990*(100-p)/1000)*10;
 function promoInit(){
@@ -191,6 +210,24 @@ async function shopInit(){
       else if(x.status!=='ok')throw 0;else{m.style.color='#2e9d5b';m.textContent='Сохранено ✓'}}
     catch(e){m.textContent='Не получилось. Проверьте интернет.'}finally{btn.disabled=false}};
   el.querySelectorAll('[data-save]').forEach(x=>x.onclick=save);
+}
+// Ссылки Kaspi Pay для кнопки «Оплатить в Kaspi»: отдельно для 1 сказки (1 990 ₸) и для сборника. Меняйте сколько угодно часто.
+async function linksInit(){
+  const el=$('links');let r;try{r=await rpc('skazka_admin_settings',{p_key:KEY})}catch(e){return}if(r.status!=='ok')return;
+  el.hidden=false;
+  el.innerHTML=`<details class="pr lk"><summary>🔗 Ссылки Kaspi и феечка заботы <small>${r.links_at?'· обновлено '+esc(r.links_at):''}</small></summary>
+    <p class="meta" style="color:#24182f">Мама нажимает на сайте «Оплатить в Kaspi» — открывается ссылка отсюда. Вставьте новую ссылку и нажмите «Сохранить»: у мам она поменяется сразу.</p>
+    <label>Ссылка для кнопки «1 сказка — 1 990 ₸»<textarea id="lkOne" placeholder="https://pay.kaspi.kz/pay/…">${esc(r.link_one||'')}</textarea></label>
+    <label>Ссылка для кнопки «Сборник из 7 сказок — 9 990 ₸» (и твёрдого переплёта)<textarea id="lkSet" placeholder="https://pay.kaspi.kz/pay/…">${esc(r.link_set||'')}</textarea></label>
+    <p class="meta">Если поле пустое — открывается общая ссылка https://pay.kaspi.kz/pay/osta01jq.</p>
+    <label>💬 WhatsApp «Написать феечке заботы» (зелёная кнопка внизу сайта)<input id="waCare" type="tel" placeholder="если пусто — номер для 1 сказки" value="${esc(waShow(r.wa_care))}"></label>
+    <button class="ok" id="lkSave" type="button" style="width:100%;margin-top:6px">Сохранить</button><p class="msg" id="lkMsg"></p></details>`;
+  $('lkSave').onclick=async()=>{const m=$('lkMsg'),b=$('lkSave');m.style.color='';b.disabled=true;
+    try{const x=await rpc('skazka_admin_links_save',{p_key:KEY,p_link_one:$('lkOne').value.trim(),p_link_set:$('lkSet').value.trim(),p_wa_care:$('waCare').value});
+      if(x.status==='badlink')m.textContent='Ссылка должна начинаться с https:// и быть без пробелов.';
+      else if(x.status==='badphone')m.textContent='Проверьте номер: нужен полный номер с кодом страны, например +7 701 123 45 67.';
+      else if(x.status!=='ok')throw 0;else{m.style.color='#2e9d5b';m.textContent='Сохранено ✓ Мамы уже видят новые ссылки.';linksInit().then(()=>{const d=el.querySelector('details');if(d)d.open=true;const mm=$('lkMsg');if(mm){mm.style.color='#2e9d5b';mm.textContent='Сохранено ✓ Мамы уже видят новые ссылки.'}})}}
+    catch(e){m.textContent='Не получилось. Проверьте интернет.'}finally{b.disabled=false}};
 }
 start();
 </script>
