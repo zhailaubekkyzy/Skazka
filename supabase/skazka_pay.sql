@@ -173,3 +173,31 @@ grant execute on function skazka_admin_setup(text), skazka_admin_has(), skazka_a
 --   unique index skazka_pay_receipt_uniq (receipt_no) where status in ('auto','ok')
 --   skazka_server(hash), skazka_server_ok(secret), skazka_pay_info(id) — для мамы, skazka_pay_auto(secret, …) — для сервера
 --   skazka_admin_decide/list и skazka_pay_status обновлены под 'auto'.
+
+-- ===== Промокоды (16.12.2026, миграция skazka_promo) =====
+-- Только для тарифа «1 сказка» (1 990 ₸); сборник без скидок. Полный текст — в миграции skazka_promo.
+--   table skazka_promo(code pk, label, percent 1..100, max_uses, expires_at, active, created_at), RLS без доступа снаружи
+--   alter table skazka_pay add column promo text
+--   skazka_promo_eval(code, uid) — внутренняя: status ok|empty|bad|expired|full|used, цена round(1990*(100-%)/100) до 10 ₸
+--     использования = заявки со статусом auto|ok; один аккаунт — один раз
+--   skazka_promo_check(code) — для мамы (authenticated)
+--   skazka_pay_request(story, plan, name, phone, p_promo default null) — для 'one' с промокодом ставит цену и promo;
+--     ошибка промокода → {status:'promo', promo:<причина>}; цена 0 (100%) → сразу status ok и paid=true
+--   skazka_admin_promo_list/save/toggle(p_key, …) — админка; skazka_admin_list отдаёт promo
+
+-- ===== WhatsApp вместо чека + твёрдый переплёт (16.12.2026, миграции skazka_wa_hard, skazka_settings_8to7, skazka_pay_status_hard) =====
+--   table skazka_settings(key, value): wa_one, wa_set (номера WhatsApp, только цифры), hard_early on|off; RLS без доступа снаружи
+--   alter table skazka_pay add column hard boolean default false
+--   skazka_hard_price() = 9990 (ранняя цена; до миграции skazka_hard_price_9990 было 9999) или 19990
+--   skazka_shop() — для сайта (anon): wa_one, wa_set, hard, hard_full, hard_early
+--   skazka_admin_settings(p_key), skazka_admin_settings_save(p_key, wa_one, wa_set, hard_early) — «8 7xx…» превращается в «7 7xx…»
+--   skazka_pay_request(story, plan, name, phone default '', promo default null, hard default false): переплёт только к 'set', +цена переплёта
+--   skazka_pay_status и skazka_admin_list отдают hard
+
+-- ===== Переплёт отдельным заказом (16.12.2026, миграция skazka_hard_order) =====
+--   plan допускает 'hard'; skazka_has_set(uid) — купил ли сборник (ok/auto)
+--   skazka_hard_request(story, name) — заявка на переплёт (только с купленным сборником), цена skazka_hard_price()
+--   skazka_pay_status: + set, + hard (последняя заявка на переплёт); pay — без 'hard'
+--   skazka_admin_decide: заявка 'hard' не меняет сказку и сборник; skazka_pay_request не берёт заявки 'hard'
+
+-- 16.12.2026: skazka_pay_request больше не прибавляет переплёт к сборнику (p_hard игнорируется): переплёт — только отдельный заказ skazka_hard_request.
