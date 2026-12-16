@@ -51,8 +51,8 @@ create policy skazka_stories_own_insert on skazka_stories for insert to authenti
 create policy skazka_stories_own_update on skazka_stories for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
 create policy skazka_stories_own_delete on skazka_stories for delete to authenticated using (user_id = auth.uid());
 
--- ===== Лимит 6 сказок =====
--- kind: story (6 всего) | page (30 в сутки) | img (60 всего на аккаунт, 80/сутки на IP, 250/сутки на сайт)
+-- ===== Лимит 3 сказки =====
+-- kind: story (3 всего) | page (30 в сутки) | img (60 всего на аккаунт, 80/сутки на IP, 250/сутки на сайт)
 create or replace function skazka_gen_start(p_visitor text, p_ip text, p_kind text default 'story') returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare
@@ -80,16 +80,16 @@ begin
   end if;
   select count(*) into used from skazka_gens g where g.kind = 'story'
     and case when uid is not null then g.user_id = uid else g.user_id is null and g.visitor = p_visitor end;
-  if used >= 6 then return jsonb_build_object('status','limit','left',0); end if;
-  if require_register and anon and used >= 1 then return jsonb_build_object('status','register','left',6-used); end if;
+  if used >= 3 then return jsonb_build_object('status','limit','left',0); end if;
+  if require_register and anon and used >= 1 then return jsonb_build_object('status','register','left',3-used); end if;
   if (select count(*) from skazka_gens g where g.kind = 'story' and g.created_at > since) >= 300 then return jsonb_build_object('status','busy'); end if;
   if (select count(*) from skazka_gens g where g.kind = 'story' and g.created_at > since and g.ip = p_ip) >= 15 then return jsonb_build_object('status','busy'); end if;
   insert into skazka_gens(visitor, ip, user_id) values (left(p_visitor,64), left(p_ip,32), uid) returning token into tok;
-  return jsonb_build_object('status','ok','token',tok,'left',6-used-1);
+  return jsonb_build_object('status','ok','token',tok,'left',3-used-1);
 end $$;
 create or replace function skazka_gen_left(p_visitor text) returns int
 language sql security definer set search_path = public stable as $$
-  select greatest(0, 6 - (select count(*) from skazka_gens g where g.kind = 'story' and
+  select greatest(0, 3 - (select count(*) from skazka_gens g where g.kind = 'story' and
     case when auth.uid() is not null then g.user_id = auth.uid() else g.user_id is null and g.visitor = p_visitor end))::int
 $$;
 -- Вернуть попытку, если ИИ не смог написать сказку. Токен знает только сервер.

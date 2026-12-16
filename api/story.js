@@ -6,7 +6,7 @@ const SB_URL = 'https://uiyfgfltxnbquhhnltzg.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVpeWZnZmx0eG5icXVoaG5sdHpnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0MTYzOTksImV4cCI6MjExMjk5MjM5OX0.SzMRdNPGbpYBbyHDhuVhZtokQd9o8DomHOgId9XFv90';
 const MODEL = process.env.OPENAI_MODEL || 'gpt-5.5';
 const HEAD = 'You write one personalized bedtime fairy tale';
-const HEAD_PAGE = 'Rewrite page '; // перегенерация одной страницы (после оплаты): не тратит 6 попыток
+const HEAD_PAGE = 'Rewrite page '; // перегенерация одной страницы (после оплаты): не тратит 3 попытки
 // Категории модерации, при которых сказку не пишем, а показываем телефоны помощи.
 const STOP = ['self-harm', 'self-harm/intent', 'self-harm/instructions', 'sexual', 'sexual/minors', 'violence/graphic', 'harassment/threatening', 'hate/threatening'];
 
@@ -22,7 +22,7 @@ async function openai(path, body) {
   return r.json();
 }
 
-// Лимит попыток считает Supabase: 6 сказок на аккаунт (или браузер), плюс лимит на IP и на сайт за сутки.
+// Лимит попыток считает Supabase: 3 сказки на аккаунт (или браузер), плюс лимит на IP и на сайт за сутки.
 // Зовём с токеном пользователя (если он вошёл), чтобы база знала, чей это аккаунт.
 async function rpc(name, args, auth) {
   const r = await fetch(SB_URL + '/rest/v1/rpc/' + name, {
