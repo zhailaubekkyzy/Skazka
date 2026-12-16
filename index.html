@@ -13,7 +13,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="Прототип сервиса персональных сказок на ночь: родитель отвечает на вопросы анкеты, а ИИ пишет сказку, где главный герой — его ребёнок. Есть предпросмотр с закрытым финалом, демо-оплата, правка текста, онлайн-читалка с перелистыванием страниц и звёздочками и PDF-книжка для печати на листах A4, сложенных пополам. Интерфейс на русском, казахском и английском, яркие иллюстрации-заглушки в разных стилях.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,400;0,600;0,800;0,900;1,600&family=Comfortaa:wght@500;700&family=Andika:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,500;0,600;0,700;1,500&family=Kurale&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,400;0,600;0,800;0,900;1,600&family=Balsamiq+Sans:ital,wght@0,400;0,700;1,400&family=Caveat:wght@500;700&family=Andika:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,500;0,600;0,700;1,500&family=Kurale&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f8f9fe,#0b1024);--ink:light-dark(#1b2140,#eef1ff);--mut:light-dark(#5b6385,#a9b1d0);--plum:#14204a;--lil:light-dark(#eceffb,#161d3a);--card:light-dark(#ffffff,#141b38);--line:light-dark(#dde2f4,#2a3358);--cor:#d94a7e;--cor2:#c23a6c;--gold:#f2c14e}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -718,19 +718,21 @@ $('heroYes').addEventListener('click',()=>{if(!st.story)return;st.story.heroOk=t
 $('heroNo').addEventListener('click',()=>fixPanel('cover',$('heroFix')));
 /* ---------- шрифты под сегмент ---------- */
 // Автоматически по возрасту, кто читает и теме; внизу сказки мама может выбрать другой. Все шрифты с казахскими буквами.
-const FONTS={soft:['Nunito','Мягкий','Жұмсақ','Soft'],round:['Comfortaa','Крупный круглый','Ірі, дөңгелек','Big and round'],easy:['Andika','Лёгкий для чтения','Оқуға жеңіл','Easy to read'],calm:['Lora','Спокойный книжный','Тыныш, кітаптағыдай','Calm, bookish'],tale:['Kurale','Сказочный узорный','Ертегідей өрнекті','Fairy-tale ornate']};
+// 5 непохожих шрифтов (все с казахскими буквами). 5-е поле — во сколько раз крупнее писать (у рукописного мелкие буквы).
+const FONTS={easy:['Andika','Как в букваре','Әліппедегідей','Like a first reader',1],kids:['Balsamiq Sans','Детский, как фломастером','Балалық, фломастермен жазғандай','Playful, like a felt-tip pen',1],calm:['Lora','Книжный, спокойный','Кітаптағыдай, сабырлы','Classic book',1],tale:['Kurale','Старинная сказка','Ертедегі ертегі','Old fairy tale',1],hand:['Caveat','Рукописный','Қолжазба','Handwritten',1.4]};
 const CALM_THEMES=['dark','doctor','newplace','move','away','pet','sibling'];
-function autoFont(){const f=st.f;if(f.age==='mom')return'calm';if(f.age==='young')return'round';if(f.reader==='child')return'easy';if(CALM_THEMES.includes(f.theme))return'calm';return f.age==='old'?'tale':'soft'}
+function autoFont(){const f=st.f;if(f.age==='mom')return'calm';if(f.age==='young')return'kids';if(f.reader==='child')return'easy';if(CALM_THEMES.includes(f.theme))return'calm';return f.age==='old'?'tale':'kids'}
 function curFont(){const k=st.story&&st.story.font;return FONTS[k]?k:autoFont()}
-function FF(){return FONTS[curFont()][0]}
+function FF(){return "'"+FONTS[curFont()][0]+"'"}
+function FS(){return FONTS[curFont()][4]||1}
 const fontTried=new Set();
 function fontReady(){const fam=FF(),spec=`600 20px ${fam}`;if(fontTried.has(fam)||document.fonts.check(spec)&&document.fonts.check(`900 20px ${fam}`))return null;fontTried.add(fam);return Promise.all([spec,`900 20px ${fam}`,`italic 600 20px ${fam}`].map(x=>document.fonts.load(x))).catch(()=>{})}
 function renderFonts(){
   const box=$('fontChips');if(!box||!st.story)return;
   const cur=curFont(),k=st.ui==='kk'?2:st.ui==='en'?3:1;
-  $('fontNote').innerHTML=`<span class="fontline"><span style="font-family:${FONTS[cur][0]}">${esc(FONTS[cur][k])}</span><button type="button" id="fontMore">${esc(t('fontChange'))}</button></span>`;
+  $('fontNote').innerHTML=`<span class="fontline"><span style="font-family:'${FONTS[cur][0]}';font-size:${FONTS[cur][4]}em">${esc(FONTS[cur][k])}</span><button type="button" id="fontMore">${esc(t('fontChange'))}</button></span>`;
   $('fontMore').addEventListener('click',()=>{box.hidden=!box.hidden});box.hidden=true;
-  box.innerHTML=Object.entries(FONTS).map(([id,v])=>`<button type="button" data-font="${id}" aria-pressed="${id===cur}" style="font-family:${v[0]}">Аа · ${esc(v[k])}</button>`).join('');
+  box.innerHTML=Object.entries(FONTS).map(([id,v])=>`<button type="button" data-font="${id}" aria-pressed="${id===cur}" style="font-family:'${v[0]}';font-size:${v[4]}em">Аа · ${esc(v[k])}</button>`).join('');
   box.querySelectorAll('[data-font]').forEach(b=>b.addEventListener('click',async()=>{st.story.font=b.dataset.font;persist();const fr=fontReady();if(fr)await fr;renderRes()}));
 }
 function addFixBtn(d,k){if(d.querySelector('.fixb'))return;const b=document.createElement('button');b.type='button';b.className='fixb';b.textContent='🖌';b.title=t('fixBtn');b.setAttribute('aria-label',t('fixBtn'));b.addEventListener('click',e=>{e.stopPropagation();fixPanel(k,d)});d.appendChild(b)}
@@ -798,7 +800,7 @@ function hero(c,x,y,r,P,col){
 }
 function lines(c,text,w){const out=[];for(const para of String(text).split('\n')){let cur='';for(const word of para.split(/\s+/)){if(!word)continue;const tr=cur?cur+' '+word:word;if(c.measureText(tr).width>w&&cur){out.push(cur);cur=word}else cur=tr}out.push(cur)}return out}
 function fit(c,paras,x,y,w,h,max,align,weight){
-  let size=max,L;
+  let size=Math.round(max*FS()),L;
   for(;size>=11;size--){L=[];for(const p of paras){c.font=`${p.it?'italic ':''}${weight||600} ${size}px ${FF()}`;for(const l of lines(c,p.t,w))L.push([l,p]);L.push(['',null])}L.pop();if(L.length*size*1.32<=h)break}
   let yy=y+(h-L.length*size*1.32)/2+size;c.textAlign=align||'left';c.textBaseline='alphabetic';
   for(const [l,p] of L){if(p){c.font=`${p.it?'italic ':''}${weight||600} ${size}px ${FF()}`;c.fillStyle=p.cl||'#24182f';c.fillText(l,align==='center'?x+w/2:x,yy)}yy+=size*1.32}
