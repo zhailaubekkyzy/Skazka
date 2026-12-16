@@ -215,12 +215,12 @@ async function shopInit(){
 async function linksInit(){
   const el=$('links');let r;try{r=await rpc('skazka_admin_settings',{p_key:KEY})}catch(e){return}if(r.status!=='ok')return;
   el.hidden=false;
-  el.innerHTML=`<details class="pr lk"><summary>🔗 Ссылки Kaspi и феечка заботы <small>${r.links_at?'· обновлено '+esc(r.links_at):''}</small></summary>
+  el.innerHTML=`<details class="pr lk"><summary>🔗 Ссылки Kaspi и служба заботы <small>${r.links_at?'· обновлено '+esc(r.links_at):''}</small></summary>
     <p class="meta" style="color:#24182f">Мама нажимает на сайте «Оплатить в Kaspi» — открывается ссылка отсюда. Вставьте новую ссылку и нажмите «Сохранить»: у мам она поменяется сразу.</p>
     <label>Ссылка для кнопки «1 сказка — 1 990 ₸»<textarea id="lkOne" placeholder="https://pay.kaspi.kz/pay/…">${esc(r.link_one||'')}</textarea></label>
     <label>Ссылка для кнопки «Сборник из 7 сказок — 9 990 ₸» (и твёрдого переплёта)<textarea id="lkSet" placeholder="https://pay.kaspi.kz/pay/…">${esc(r.link_set||'')}</textarea></label>
     <p class="meta">Если поле пустое — открывается общая ссылка https://pay.kaspi.kz/pay/osta01jq.</p>
-    <label>🧚 WhatsApp «Феечки заботы» (зелёная кнопка внизу сайта — мамы пишут сюда, если что-то не получается)<input id="waCare" type="tel" placeholder="если пусто — номер для 1 сказки" value="${esc(waShow(r.wa_care))}"></label>
+    <label>🧚 WhatsApp службы заботы (зелёная кнопка вверху сайта — мамы пишут сюда, если что-то не получается)<input id="waCare" type="tel" placeholder="если пусто — номер для 1 сказки" value="${esc(waShow(r.wa_care))}"></label>
     <button class="ok" id="lkSave" type="button" style="width:100%;margin-top:6px">Сохранить</button><p class="msg" id="lkMsg"></p></details>`;
   $('lkSave').onclick=async()=>{const m=$('lkMsg'),b=$('lkSave');m.style.color='';b.disabled=true;
     try{const x=await rpc('skazka_admin_links_save',{p_key:KEY,p_link_one:$('lkOne').value.trim(),p_link_set:$('lkSet').value.trim(),p_wa_care:$('waCare').value});
