@@ -45,6 +45,7 @@ input{width:100%;font:600 18px Nunito,system-ui,sans-serif;padding:12px 14px;bor
 .pc{border-top:1px solid #eee;padding:10px 0}.pc.off{opacity:.5}.pc .code{font-size:18px}
 .lk summary{font-weight:900;font-size:18px;cursor:pointer}.lk small{font-weight:700;color:#6b5b78;font-size:13px}.lk textarea{width:100%;box-sizing:border-box;font:600 15px Nunito,system-ui,sans-serif;padding:10px 12px;border-radius:14px;border:2px solid #d9d2ea;margin:6px 0;resize:vertical;min-height:58px;word-break:break-all}
 .addr{margin:8px 0 0;background:#eef8f1;border-radius:12px;padding:8px 12px;font-size:15px}.refund{margin:8px 0 0;background:#fff6e0;border-radius:12px;padding:8px 12px;font-size:14px}
+.find input{background:#fff;margin:0 0 4px}.find .meta{color:#cfd6f6;margin:0 0 10px}.warn{margin:8px 0 0;background:#fde7ee;color:#8a1035;border-radius:12px;padding:8px 12px;font-size:14px}.since{margin:8px 0 0;font-size:14px;color:#1f5f3a}
 .hint{background:rgba(255,255,255,.08);color:#dfe5fb;border-radius:16px;padding:12px 14px;font-size:14px}
 </style>
 </head>
@@ -53,6 +54,7 @@ input{width:100%;font:600 18px Nunito,system-ui,sans-serif;padding:12px 14px;bor
   <div class="top"><h1>Оплаты</h1><button class="small" id="outBtn" hidden>Выйти</button></div>
   <p class="sub">Мама, я в сказке! · видите только вы</p>
   <div id="links" hidden></div>
+  <div class="find" id="find" hidden><input id="q" type="search" inputmode="search" placeholder="🔎 Найти заказ по коду из WhatsApp" autocomplete="off"><p class="meta" id="qInfo"></p></div>
   <div id="app"></div>
   <div id="promo" hidden></div>
   <div id="shop" hidden></div>
@@ -109,6 +111,8 @@ function card(x){
 const refundSum=n=>Math.max(0,Math.min(6,n||0)-2)*1990;
 function extra(x){
   let h='';
+  if(x.status==='wait'||x.status==='new'||x.status==='auto')h+=`<div class="since">🔎 В Kaspi ищите платёж <b>${money(x.amount)}</b> от <b>${esc(x.name||'—')}</b> не раньше <b>${when(x.created_at)}</b> (время заказа).</div>`;
+  if(x.prev&&x.prev.n>0&&x.status!=='ok'&&x.status!=='no')h+=`<div class="warn">⚠️ Этот человек уже оплачивал раньше: ${x.prev.n} ${x.prev.n===1?'заказ':'заказа'}${x.prev.last?', последний '+when(x.prev.last):''}. Убедитесь, что в Kaspi есть <b>новый</b> платёж, а не старый.</div>`;
   if(x.plan==='hard'&&(x.status==='ok'||x.status==='auto'||x.status==='wait')){const a=x.address;
     h+=a&&a.street?`<div class="addr">📦 <b>${esc(a.who)}</b> · <a href="tel:${esc(String(a.phone).replace(/[^\d+]/g,''))}">${esc(a.phone)}</a><br>${esc(a.city)}, ${esc(a.street)}${a.note?'<br>'+esc(a.note):''}</div>`:'<div class="addr">📦 Адрес доставки мама ещё не вписала.</div>'}
   if(x.plan==='set'&&(x.status==='ok'||x.status==='auto')){
@@ -116,11 +120,18 @@ function extra(x){
     else{const n=Math.min(6,x.credits||0);h+=`<div class="refund">Использовано ${7-n} из 7 сказок, осталось ${n}. Если попросит возврат: <b>${money(refundSum(n))}</b>${n>0?' (2 подарочные сгорают)':''}.<div class="btns" style="margin-top:6px"><button class="no small" data-refund="${x.id}">↩️ Оформить возврат</button></div></div>`}}
   return h;
 }
+const digits=v=>String(v||'').replace(/\D/g,'');
 function render(){
+  $('find').hidden=false;
+  const q=digits($('q').value);
+  if(q.length>=3){const f=items.filter(x=>digits(x.code).includes(q));
+    $('qInfo').textContent=f.length?'':'Заказа с таким кодом нет за последние 30 дней. Проверьте цифры — коды не повторяются.';
+    app.innerHTML=f.map(x=>{const used=x.status==='ok'||x.status==='auto';return(used?`<p class="warn" style="margin:0 0 8px">Этот код уже использован: заказ ${x.status==='auto'?'открыт по чеку':'открыт'} ${when(x.decided_at||x.paid_at)}. Повторное сообщение с тем же кодом — не новая оплата.</p>`:'')+card(x)}).join('');return}
+  $('qInfo').textContent='';
   const wait=items.filter(x=>x.status==='wait'),auto=items.filter(x=>x.status==='auto'),fresh=items.filter(x=>x.status==='new'),done=items.filter(x=>x.status==='ok'||x.status==='no');
   document.title=(wait.length+auto.length?`(${wait.length+auto.length}) `:'')+'Оплаты · Мама, я в сказке!';
   $('outBtn').hidden=false;
-  app.innerHTML=`<p class="hint">Мама оплачивает в Kaspi и присылает вам в WhatsApp код заказа. Найдите карточку с этим кодом, сверьте с Kaspi Pay имя и сумму и нажмите «Деньги пришли — открыть». Одна карточка — одна сказка одной мамы: кнопка относится именно к ней. Страница обновляется сама каждые 30 секунд.</p>
+  app.innerHTML=`<p class="hint">Мама оплачивает в Kaspi и присылает вам в WhatsApp код заказа (СК- — 1 сказка, СБ- — сборник, ПР- — переплёт; у каждого заказа свой код, он никогда не повторяется). Найдите карточку через поиск выше, сверьте с Kaspi Pay имя и сумму и нажмите «Деньги пришли — открыть». Одна карточка — одна сказка одной мамы: кнопка относится именно к ней. Страница обновляется сама каждые 30 секунд.</p>
   <h2>Ждут вас · ${wait.length}</h2><p class="sub" style="margin:-4px 0 8px">Мама нажала «Я оплатила» и отправила код в WhatsApp — сказка закрыта, мама ждёт.</p>${wait.map(card).join('')||'<p class="empty">Пока никого.</p>'}
   ${auto.length?`<h2>Открыто по чеку — сверьте с Kaspi · ${auto.length}</h2><p class="sub" style="margin:-4px 0 8px">Сказка уже открыта. Если денег нет — закройте.</p>${auto.map(card).join('')}`:''}
   ${fresh.length?`<h2>Перешли к оплате, но не нажали «Я оплатила» · ${fresh.length}</h2><p class="sub" style="margin:-4px 0 8px">Если мама всё же написала в WhatsApp — карточка с её кодом здесь.</p>${fresh.map(card).join('')}`:''}
@@ -140,7 +151,8 @@ app.addEventListener('click',async e=>{
   try{const r=await rpc('skazka_admin_decide',{p_key:KEY,p_id:x.id,p_ok:ok});if(r.status!=='ok')throw 0}catch(e){alert('Не получилось. Проверьте интернет и попробуйте ещё раз.');b.disabled=false;return}
   load();
 });
-$('outBtn').onclick=()=>{KEY='';$('promo').hidden=true;$('shop').hidden=true;$('links').hidden=true;try{localStorage.removeItem('skz-admin')}catch(e){}clearTimeout(timer);$('outBtn').hidden=true;start()};
+$('q').oninput=()=>render();
+$('outBtn').onclick=()=>{KEY='';$('find').hidden=true;$('q').value='';$('promo').hidden=true;$('shop').hidden=true;$('links').hidden=true;try{localStorage.removeItem('skz-admin')}catch(e){}clearTimeout(timer);$('outBtn').hidden=true;start()};
 // Промокоды: только для 1 сказки (сборник без скидок). Цена считается от 1 990 ₸ и округляется до 10 ₸.
 const pPrice=p=>Math.round(1990*(100-p)/1000)*10;
 function promoInit(){
