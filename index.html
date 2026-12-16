@@ -78,7 +78,7 @@ mask-image:linear-gradient(to right,transparent 0,#000 42%),linear-gradient(to t
 .cover-wrap span{position:absolute;bottom:0;font-size:13px;color:var(--mut)}
 .band{position:relative;color:#fff;overflow:hidden;padding:28px 0}
 .band-in{position:relative;z-index:1}
-.unlock,.wait{position:relative;overflow:hidden}.unlock>*,.wait>*{position:relative;z-index:1}
+.unlock{position:relative;overflow:hidden}.unlock>*{position:relative;z-index:1}
 .tw{position:absolute;width:var(--s);height:var(--s);pointer-events:none;z-index:0;opacity:.7;animation:tw var(--d) ease-in-out var(--l) infinite}
 .tw::before{content:'';position:absolute;inset:-60%;background:radial-gradient(circle,rgba(255,221,130,.55),transparent 60%)}
 .tw::after{content:'';position:absolute;inset:0;background:var(--c);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
@@ -286,10 +286,6 @@ textarea.inp{min-height:80px;resize:vertical}
 .box h3{font-size:22px;margin-bottom:10px}
 .box ol{padding-left:22px;margin:0}.box li{margin-bottom:8px}
 .quote{background:var(--card);border-radius:12px;padding:12px 14px;margin:8px 0 12px;font-weight:600}
-.wait{margin-top:20px;background:var(--plum);color:#fff;border-radius:20px;padding:22px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
-.wait h3{font-size:22px;color:var(--gold)}.wait p{margin:6px 0 0;color:#dfe5fb}
-.wform{display:grid;gap:10px;width:min(100%,380px)}
-.wform .inp{background:#fff;color:#24182f;border-color:transparent}
 .wcons{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:#dfe5fb}
 .wcons input{width:20px;height:20px;flex:none;margin-top:2px}
 @media(max-width:760px){.extra{grid-template-columns:minmax(0,1fr)}}
@@ -347,15 +343,6 @@ textarea.inp{min-height:80px;resize:vertical}
         <p id="addrView" hidden></p><button class="linkb" type="button" id="addrEdit" data-i="addrEdit" hidden></button>
         <div class="aform" id="addrForm"><input class="inp" id="aWho" autocomplete="name" data-ph="addrWho"><input class="inp" id="aPhone" type="tel" autocomplete="tel" data-ph="addrPhone" placeholder="+7"><input class="inp" id="aCity" autocomplete="address-level2" data-ph="addrCity"><input class="inp" id="aStreet" autocomplete="street-address" data-ph="addrStreet"><input class="inp" id="aNote" data-ph="addrNote"><button class="btn" type="button" id="addrBtn" data-i="addrBtn"></button></div>
         <p class="note" id="addrMsg" style="color:var(--cor2)"></p></div></div>
-  </div>
-  <div class="wait">
-    <div><h3 data-i="waitT">Печатная книга — скоро</h3><p data-i="waitSub"></p><p id="waitMsg"></p></div>
-    <form id="waitForm" class="wform" novalidate>
-      <input class="inp" type="email" id="wEmail" autocomplete="email" data-ph="waitEmail" placeholder="Email">
-      <input class="inp" type="tel" id="wPhone" autocomplete="tel" data-ph="waitPhone" placeholder="+7">
-      <label class="wcons"><input type="checkbox" id="wCons"> <span data-i="waitConsent"></span></label>
-      <button class="btn" type="submit" id="waitBtn" data-i="waitBtn">Хочу печатную книгу</button>
-    </form>
   </div>
 </div></section>
 
@@ -1296,7 +1283,7 @@ function renderRes(){
   $('copyText').textContent=t('copyB');
   $('giftList').innerHTML=t('gift').map(x=>`<li>${esc(x)}</li>`).join('');$('giftText').textContent=t('giftB');$('giftCopy').textContent=t('copyBtn');
   $('diyList').innerHTML=t('diy').map(x=>`<li>${esc(x.replace('{name}',st.f.name||''))}</li>`).join('');
-  showWait();renderMore();persist();drawPics();renderHero();renderStage();renderFonts();refreshPay();
+  renderMore();persist();drawPics();renderHero();renderStage();renderFonts();refreshPay();
   const fr=fontReady();if(fr)fr.then(()=>{if(st.story===s&&!$('res').hidden)renderRes()});
 }
 function tools(pg,cv,idx){
@@ -1666,19 +1653,7 @@ $('pdfA5').addEventListener('click',async()=>{
   }catch(e){msg.textContent=t('pdfFail')}finally{b.disabled=false}
 });
 $('copyBtn').addEventListener('click',async()=>{const b=$('copyBtn');try{await navigator.clipboard.writeText($('copyText').textContent);b.textContent=t('copied')}catch(e){const r=document.createRange();r.selectNodeContents($('copyText'));const s=getSelection();s.removeAllRanges();s.addRange(r)}setTimeout(()=>{b.textContent=t('copyBtn')},2000)});
-let waitN=null,waitState='';
-function showWait(){const m=$('waitMsg');const parts=[];if(waitState)parts.push(t(waitState));if(waitN!==null&&waitN>0)parts.push(t('waitN',{n:waitN}));m.textContent=parts.join(' ');}
 const dbP=cap('db'),userP=cap('user');
-try{if(localStorage.getItem('skz-wait')){waitState='waitOk';$('waitForm').hidden=true}}catch(e){}
-$('waitForm').addEventListener('submit',async ev=>{
-  ev.preventDefault();
-  const email=$('wEmail').value.trim(),phone=$('wPhone').value.trim(),b=$('waitBtn');
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||phone.replace(/\D/g,'').length<10||!$('wCons').checked){waitState='waitNeed';showWait();return}
-  b.disabled=true;
-  try{await sbInsert('skazka_waitlist',{visitor:VID,email,phone,lang:st.ui});waitState='waitOk';$('waitForm').hidden=true;track('wait');try{localStorage.setItem('skz-wait','1')}catch(e){}}
-  catch(e){waitState='waitFail';b.disabled=false}
-  showWait();
-});
 /* ---------- funnel counter ---------- */
 function track(name){if(OWNER)return;sbInsert('skazka_events',{visitor:VID,event:name,lang:st.ui,age:st.f.age||null,theme:st.f.theme||null}).catch(()=>{})}
 const FUN=[['visit','Открыли сайт'],['start','Начали анкету'],['generated','Получили сказку'],['read','Открыли читалку'],['unlock','Нажали «Открыть всю сказку»'],['pay','Оставили контакты при оплате (демо)'],['wait','Заявка на печатную книгу']];
@@ -1742,7 +1717,7 @@ $('readBtn').addEventListener('click',()=>track('read'));
 /* ---------- twinkling stars ---------- */
 function twinkle(el,n){const r=rng(n*7+el.className.length);for(let i=0;i<n;i++){const t=document.createElement('i');t.className='tw';t.setAttribute('aria-hidden','true');const z=6+r()*14;t.style.cssText=`left:${(r()*98).toFixed(1)}%;top:${(r()*96).toFixed(1)}%;--s:${z.toFixed(0)}px;--d:${(2+r()*3).toFixed(2)}s;--l:${(-r()*5).toFixed(2)}s;--c:${r()<.55?'#fff6d6':'#ffd76a'}`;el.appendChild(t)}}
 twinkle($('home'),120);
-document.querySelectorAll('.unlock,.wait,header').forEach(e=>twinkle(e,8));
+document.querySelectorAll('.unlock,header').forEach(e=>twinkle(e,8));
 try{const u=localStorage.getItem('skz-ui');if(u&&I[u])st.ui=u}catch(e){}
 document.fonts.load('900 40px Nunito').then(()=>drawDemo()).catch(()=>{});
 applyUI();
