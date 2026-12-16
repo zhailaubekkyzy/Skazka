@@ -52,6 +52,7 @@ input{width:100%;font:600 18px Nunito,system-ui,sans-serif;padding:12px 14px;bor
   <p class="sub">Мама, я в сказке! · видите только вы</p>
   <div id="app"></div>
   <div id="promo" hidden></div>
+  <div id="shop" hidden></div>
 </div>
 <script>
 // Страница Томирис: кто оплатил и кнопка «открыть сказку». Пароль хранится только в этом браузере; в базе — его хэш.
@@ -64,6 +65,7 @@ async function rpc(name,args){const r=await fetch(SB.url+'/rest/v1/rpc/'+name,{m
 const money=n=>Number(n).toLocaleString('ru-RU')+' ₸';
 const when=d=>d?new Date(d).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
 const plan=p=>p==='set'?'Сборник из 7 сказок':'1 сказка';
+const waShow=n=>n?'+'+n:'';
 
 async function start(){
   if(KEY)return load();
@@ -83,18 +85,18 @@ async function load(first){
   let r;try{r=await rpc('skazka_admin_list',{p_key:KEY})}catch(e){if(!first)app.insertAdjacentHTML('afterbegin','<p class="hint">Нет связи с базой. Обновим через минуту.</p>');schedule();return false}
   if(r.status!=='ok'){KEY='';try{localStorage.removeItem('skz-admin')}catch(e){}if(!first)start();return false}
   try{localStorage.setItem('skz-admin',KEY)}catch(e){}
-  items=r.items||[];render();schedule();if($('promo').hidden)promoInit();return true;
+  items=r.items||[];render();schedule();if($('promo').hidden){promoInit();shopInit()}return true;
 }
 function schedule(){clearTimeout(timer);timer=setTimeout(()=>{if(KEY)load()},30000)}
 function card(x){
   const done=x.status==='ok'||x.status==='no',auto=x.status==='auto';
-  const st=x.status==='ok'?'<span class="badge b-ok">Открыто</span>':x.status==='no'?'<span class="badge b-no">Оплату не нашли</span>':x.status==='new'?'<span class="badge b-new">Ещё не загрузила чек</span>':auto?'<span class="badge b-ok">Открыто по чеку</span>':'';
+  const st=x.status==='ok'?'<span class="badge b-ok">Открыто</span>':x.status==='no'?'<span class="badge b-no">Оплату не нашли</span>':x.status==='new'?'<span class="badge b-new">Ещё не нажала «Я оплатила»</span>':auto?'<span class="badge b-ok">Открыто по чеку</span>':'';
   const tel=String(x.phone||'').replace(/[^\d+]/g,'');
   const rc=x.r_amount||x.receipt_no||x.r_note?`<div class="rc">Чек: <b>${x.r_amount?money(x.r_amount):'—'}</b>${x.r_when?' · '+esc(x.r_when):''}${x.receipt_no?' · № '+esc(x.receipt_no):''}${x.r_payer?'<br>Плательщик: '+esc(x.r_payer):''}${x.r_recipient?' · получатель: '+esc(x.r_recipient):''}${x.r_note?`<br><span class="${auto||x.status==='ok'?'':'why'}">${esc(x.r_note)}</span>`:''}</div>`:'';
   return `<div class="card ${x.status==='wait'?'wait':auto?'auto':''}">
     <div class="row"><span class="sum">${money(x.amount)}</span><span class="code" title="Код в комментарии к переводу">${esc(x.code)}</span></div>
-    <div class="who">${esc(x.name||'—')} · <a href="tel:${esc(tel)}">${esc(x.phone||'')}</a></div>
-    <div class="meta">${esc(plan(x.plan))}${x.promo?' · промокод <b>'+esc(x.promo)+'</b>':''} · ${x.paid_at?'оплата '+when(x.paid_at):'заявка '+when(x.created_at)} ${st}</div>${rc}
+    <div class="who">${esc(x.name||'—')}${tel?` · <a href="tel:${esc(tel)}">${esc(x.phone)}</a>`:''}</div>
+    <div class="meta">${esc(plan(x.plan))}${x.hard?' + <b>📕 твёрдый переплёт</b>':''}${x.promo?' · промокод <b>'+esc(x.promo)+'</b>':''} · ${x.paid_at?'оплата '+when(x.paid_at):'заявка '+when(x.created_at)} ${st}</div>${rc}
     <p class="tale">Сказка: <b>${esc(x.title||'')}</b>${x.child?' · герой: '+esc(x.child):''}</p>
     <div class="btns">${auto?`<button class="ok" data-id="${x.id}" data-ok="1">✅ Всё верно, деньги пришли</button><button class="no" data-id="${x.id}" data-ok="0">Нет оплаты — закрыть</button>`:done
       ?`<button class="no small" data-id="${x.id}" data-ok="${x.status==='ok'?0:1}">${x.status==='ok'?'Отменить — закрыть обратно':'Всё же пришла — открыть'}</button>`
@@ -104,10 +106,10 @@ function render(){
   const wait=items.filter(x=>x.status==='wait'),auto=items.filter(x=>x.status==='auto'),fresh=items.filter(x=>x.status==='new'),done=items.filter(x=>x.status==='ok'||x.status==='no');
   document.title=(wait.length+auto.length?`(${wait.length+auto.length}) `:'')+'Оплаты · Мама, я в сказке!';
   $('outBtn').hidden=false;
-  app.innerHTML=`<p class="hint">Сверяйте с историей Kaspi Pay: сумма, время, номер чека, имя плательщика. Одна карточка — одна сказка одной мамы: кнопка относится именно к ней. Страница обновляется сама каждые 30 секунд.</p>
-  <h2>Ждут вас · ${wait.length}</h2><p class="sub" style="margin:-4px 0 8px">Чек не подошёл или его нет — сказка закрыта, мама ждёт.</p>${wait.map(card).join('')||'<p class="empty">Пока никого.</p>'}
-  <h2>Открыто по чеку — сверьте с Kaspi · ${auto.length}</h2><p class="sub" style="margin:-4px 0 8px">Сказка уже открыта. Если денег нет — закройте.</p>${auto.map(card).join('')||'<p class="empty">Пока никого.</p>'}
-  ${fresh.length?`<h2>Перешли к оплате, но чек не загрузили · ${fresh.length}</h2>${fresh.map(card).join('')}`:''}
+  app.innerHTML=`<p class="hint">Мама оплачивает в Kaspi и присылает вам в WhatsApp код заказа. Найдите карточку с этим кодом, сверьте с Kaspi Pay имя и сумму и нажмите «Деньги пришли — открыть». Одна карточка — одна сказка одной мамы: кнопка относится именно к ней. Страница обновляется сама каждые 30 секунд.</p>
+  <h2>Ждут вас · ${wait.length}</h2><p class="sub" style="margin:-4px 0 8px">Мама нажала «Я оплатила» и отправила код в WhatsApp — сказка закрыта, мама ждёт.</p>${wait.map(card).join('')||'<p class="empty">Пока никого.</p>'}
+  ${auto.length?`<h2>Открыто по чеку — сверьте с Kaspi · ${auto.length}</h2><p class="sub" style="margin:-4px 0 8px">Сказка уже открыта. Если денег нет — закройте.</p>${auto.map(card).join('')}`:''}
+  ${fresh.length?`<h2>Перешли к оплате, но не нажали «Я оплатила» · ${fresh.length}</h2><p class="sub" style="margin:-4px 0 8px">Если мама всё же написала в WhatsApp — карточка с её кодом здесь.</p>${fresh.map(card).join('')}`:''}
   <h2>Готово за 30 дней · ${done.length}</h2>${done.map(card).join('')||'<p class="empty">Пока пусто.</p>'}`;
 }
 app.addEventListener('click',async e=>{
@@ -119,7 +121,7 @@ app.addEventListener('click',async e=>{
   try{const r=await rpc('skazka_admin_decide',{p_key:KEY,p_id:x.id,p_ok:ok});if(r.status!=='ok')throw 0}catch(e){alert('Не получилось. Проверьте интернет и попробуйте ещё раз.');b.disabled=false;return}
   load();
 });
-$('outBtn').onclick=()=>{KEY='';$('promo').hidden=true;try{localStorage.removeItem('skz-admin')}catch(e){}clearTimeout(timer);$('outBtn').hidden=true;start()};
+$('outBtn').onclick=()=>{KEY='';$('promo').hidden=true;$('shop').hidden=true;try{localStorage.removeItem('skz-admin')}catch(e){}clearTimeout(timer);$('outBtn').hidden=true;start()};
 // Промокоды: только для 1 сказки (сборник без скидок). Цена считается от 1 990 ₸ и округляется до 10 ₸.
 const pPrice=p=>Math.round(1990*(100-p)/1000)*10;
 function promoInit(){
@@ -166,6 +168,22 @@ async function promoLoad(){
     return `<div class="pc ${live?'':'off'}"><div class="row"><span class="code">${esc(x.code)}</span><b>−${x.percent}% · ${x.amount?money(x.amount):'бесплатно'}</b></div>
     <div class="meta">${x.label?esc(x.label)+' · ':''}использовали ${x.used}${x.max_uses?' из '+x.max_uses:''}${x.waiting?` · ещё ${x.waiting} в процессе оплаты`:''} · ${x.expires_at?(exp?'срок закончился ':'до ')+day(x.expires_at):'без срока'}${!x.active?' · <b>выключен</b>':full?' · <b>закончился</b>':''}</div>
     <div class="btns"><button class="no small" data-pc="${esc(x.code)}" data-act="copy">Скопировать</button>${x.active?`<button class="no small" data-pc="${esc(x.code)}" data-act="off">Выключить</button>`:`<button class="no small" data-pc="${esc(x.code)}" data-act="on">Включить снова</button>`}</div></div>`}).join(''):'<p class="meta">Промокодов пока нет.</p>';
+}
+// Настройки: куда мамы пишут в WhatsApp после оплаты и ранняя цена твёрдого переплёта.
+async function shopInit(){
+  const el=$('shop');let r;try{r=await rpc('skazka_admin_settings',{p_key:KEY})}catch(e){return}if(r.status!=='ok')return;
+  el.hidden=false;
+  el.innerHTML=`<h2>💬 WhatsApp и переплёт</h2><p class="sub" style="margin:-4px 0 8px">Сюда мамы отправляют код заказа после оплаты. Номер можно поменять в любой момент — на сайте он сменится сразу.</p>
+  <div class="pr"><label>WhatsApp для «1 сказка»<input id="waOne" type="tel" placeholder="+7 7__ ___ __ __" value="${esc(waShow(r.wa_one))}"></label>
+    <label>WhatsApp для «Сборник из 7 сказок»<input id="waSet" type="tel" placeholder="+7 7__ ___ __ __" value="${esc(waShow(r.wa_set))}"></label>
+    <label style="display:flex;gap:10px;align-items:center;color:#24182f"><input id="hardEarly" type="checkbox" style="width:22px;height:22px;flex:none" ${r.hard_early?'checked':''}> Твёрдый переплёт по ранней цене 9 999 ₸ (выключите — станет 19 990 ₸)</label>
+    <p class="meta">Если номер для сборника пустой, используется номер для 1 сказки. Если оба пустые, на сайте будет простая кнопка «Я оплатила» без WhatsApp.</p>
+    <button class="ok" id="shopSave" type="button" style="width:100%;margin-top:6px">Сохранить</button><p class="msg" id="shopMsg"></p></div>`;
+  $('shopSave').onclick=async()=>{const m=$('shopMsg');m.style.color='';$('shopSave').disabled=true;
+    try{const x=await rpc('skazka_admin_settings_save',{p_key:KEY,p_wa_one:$('waOne').value,p_wa_set:$('waSet').value,p_hard_early:$('hardEarly').checked});
+      if(x.status==='badphone')m.textContent='Проверьте номер: нужен полный номер с кодом страны, например +7 701 123 45 67.';
+      else if(x.status!=='ok')throw 0;else{m.style.color='#2e9d5b';m.textContent='Сохранено ✓'}}
+    catch(e){m.textContent='Не получилось. Проверьте интернет.'}finally{$('shopSave').disabled=false}};
 }
 start();
 </script>

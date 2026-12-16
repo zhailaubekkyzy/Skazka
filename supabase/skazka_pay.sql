@@ -184,3 +184,12 @@ grant execute on function skazka_admin_setup(text), skazka_admin_has(), skazka_a
 --   skazka_pay_request(story, plan, name, phone, p_promo default null) — для 'one' с промокодом ставит цену и promo;
 --     ошибка промокода → {status:'promo', promo:<причина>}; цена 0 (100%) → сразу status ok и paid=true
 --   skazka_admin_promo_list/save/toggle(p_key, …) — админка; skazka_admin_list отдаёт promo
+
+-- ===== WhatsApp вместо чека + твёрдый переплёт (16.12.2026, миграции skazka_wa_hard, skazka_settings_8to7, skazka_pay_status_hard) =====
+--   table skazka_settings(key, value): wa_one, wa_set (номера WhatsApp, только цифры), hard_early on|off; RLS без доступа снаружи
+--   alter table skazka_pay add column hard boolean default false
+--   skazka_hard_price() = 9999 (ранняя цена) или 19990
+--   skazka_shop() — для сайта (anon): wa_one, wa_set, hard, hard_full, hard_early
+--   skazka_admin_settings(p_key), skazka_admin_settings_save(p_key, wa_one, wa_set, hard_early) — «8 7xx…» превращается в «7 7xx…»
+--   skazka_pay_request(story, plan, name, phone default '', promo default null, hard default false): переплёт только к 'set', +цена переплёта
+--   skazka_pay_status и skazka_admin_list отдают hard
