@@ -58,7 +58,7 @@ let timer=0,items=[];
 async function rpc(name,args){const r=await fetch(SB.url+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:SB.key,Authorization:'Bearer '+SB.key,'Content-Type':'application/json'},body:JSON.stringify(args||{})});if(!r.ok)throw new Error('sb '+r.status);return r.json()}
 const money=n=>Number(n).toLocaleString('ru-RU')+' ₸';
 const when=d=>d?new Date(d).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
-const plan=p=>p==='set'?'Коллекция из 7 сказок':'1 сказка';
+const plan=p=>p==='set'?'Сборник из 7 сказок':'1 сказка';
 
 async function start(){
   if(KEY)return load();
@@ -108,7 +108,7 @@ function render(){
 app.addEventListener('click',async e=>{
   const b=e.target.closest('button[data-id]');if(!b)return;
   const x=items.find(i=>String(i.id)===b.dataset.id),ok=b.dataset.ok==='1';if(!x)return;
-  const q=x.status==='auto'?(ok?`Отметить, что деньги от ${x.name} (${money(x.amount)}) пришли?`:`Закрыть сказку «${x.title}» для ${x.name}? Денег в Kaspi нет.`):ok?`Открыть сказку «${x.title}» для ${x.name}?\n${money(x.amount)}, код ${x.code}${x.plan==='set'?'\nКоллекция: ещё 6 сказок она откроет сама.':''}`:x.status==='ok'?`Закрыть обратно сказку «${x.title}» для ${x.name}?`:`Отметить, что оплату от ${x.name} (${money(x.amount)}, код ${x.code}) не нашли?`;
+  const q=x.status==='auto'?(ok?`Отметить, что деньги от ${x.name} (${money(x.amount)}) пришли?`:`Закрыть сказку «${x.title}» для ${x.name}? Денег в Kaspi нет.`):ok?`Открыть сказку «${x.title}» для ${x.name}?\n${money(x.amount)}, код ${x.code}${x.plan==='set'?'\nСборник: ещё 6 сказок она откроет сама.':''}`:x.status==='ok'?`Закрыть обратно сказку «${x.title}» для ${x.name}?`:`Отметить, что оплату от ${x.name} (${money(x.amount)}, код ${x.code}) не нашли?`;
   if(!confirm(q))return;
   b.disabled=true;
   try{const r=await rpc('skazka_admin_decide',{p_key:KEY,p_id:x.id,p_ok:ok});if(r.status!=='ok')throw 0}catch(e){alert('Не получилось. Проверьте интернет и попробуйте ещё раз.');b.disabled=false;return}
