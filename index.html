@@ -1066,6 +1066,22 @@ function banner(c,title){
   c.restore();
 }
 function textHeight(c,paras,w,size,weight){let n=0;for(const p of paras){c.font=`${p.it?'italic ':''}${weight||600} ${size}px ${FF()}`;n+=lines(c,p.t,w).length+1}return(n-1)*size*1.32}
+// Буквица: первая буква страницы крупно, цветом стиля, на две строки; остальной текст обтекает её.
+function wrapCap(c,text,w,capW,capN){const out=[];let cur='',li=0;const W=()=>li<capN?w-capW:w;
+  for(const para of String(text).split('\n')){for(const word of para.split(/\s+/)){if(!word)continue;const tr=cur?cur+' '+word:word;if(c.measureText(tr).width>W()&&cur){out.push(cur);li++;cur=word}else cur=tr}out.push(cur);li++;cur=''}return out}
+function fitCap(c,paras,x,y,w,h,max,weight){
+  const p0=paras[0],txt=String(p0.t||'').trim(),ch=txt[0]||'';
+  if(!/\p{L}/u.test(ch)||txt.length<12)return fit(c,paras,x,y,w,h,max,'left',weight);
+  const S=paperOf(),col=S.dec==='line',rest=txt.slice(1),LH=1.32;let size=Math.round(max*FS()),L,capS,capW;
+  for(;size>=11;size--){capS=Math.round(size*2.9);c.font=`900 ${capS}px ${FF()}`;capW=c.measureText(ch).width+12;
+    c.font=`${weight} ${size}px ${FF()}`;L=wrapCap(c,rest,w,capW,2).map((l,i)=>[l,p0,i<2]);
+    for(const p of paras.slice(1)){L.push(['',null]);c.font=`${p.it?'italic ':''}${weight} ${size}px ${FF()}`;for(const l of lines(c,p.t,w))L.push([l,p])}
+    if(Math.max(L.length,2)*size*LH<=h)break}
+  let yy=y+(h-Math.max(L.length,2)*size*LH)/2+size;c.textAlign='left';c.textBaseline='alphabetic';
+  c.save();c.font=`900 ${capS}px ${FF()}`;if(!col){c.shadowColor='rgba(242,193,78,.55)';c.shadowBlur=6}c.fillStyle=S.num;c.fillText(ch,x,yy+size*LH);
+  if(!col){c.shadowColor='transparent';c.lineWidth=1.2;c.strokeStyle='#f2c14e';c.strokeText(ch,x,yy+size*LH)}c.restore();
+  for(const [l,p,ind] of L){if(p){c.font=`${p.it?'italic ':''}${weight} ${size}px ${FF()}`;c.fillStyle=p.cl||'#24182f';c.fillText(l,x+(ind?capW:0),yy)}yy+=size*LH}
+}
 function render(cv,pg,n,opt={}){
   const W=cv.width,c=cv.getContext('2d'),P=PAL[st.f.style]||PAL.cartoon3d,col=st.f.style==='coloring',s=st.story,L=sl();
   c.setTransform(W/600,0,0,W/600,0,0);c.clearRect(0,0,600,848);c.fillStyle='#fff';c.fillRect(0,0,600,848);
@@ -1085,7 +1101,7 @@ function render(cv,pg,n,opt={}){
   }else if(pg.k==='story'){
     const p=s.pages[pg.i],sc=SCENES.includes(p.scene)?p.scene:'sky',pic=st.pics&&st.pics['p'+pg.i],S=paperOf();
     const paras=[{t:p.text,cl:'#24182f'}];if(p.text2)paras.push({t:p.text2,cl:'#7a5a8c',it:1});
-    const size=Math.round(mx*FS()),need=textHeight(c,paras,488,size),ph=Math.max(210,Math.min(400,Math.round(need+104))),py=848-14-ph;
+    const size=Math.round(mx*FS()),need=textHeight(c,paras,488,size),ph=Math.max(210,Math.min(400,Math.round(need+size*1.32+104))),py=848-14-ph;
     if(pic){const iw=pic.naturalWidth||pic.width,ih=pic.naturalHeight||pic.height;
       if(iw>ih*1.05){ // старая широкая картинка: целиком сверху, без обрезки по бокам, мягко переходит в бумагу
         c.fillStyle=`rgb(${S.bg})`;c.fillRect(0,0,600,848);const hh=Math.min(py+60,600*ih/iw);cover(c,pic,0,0,600,hh);
@@ -1094,7 +1110,7 @@ function render(cv,pg,n,opt={}){
     else{scene(c,sc,P,col,pg.i*3+5,848,sc==='night');if(st.f.style==='kazakh')orn(c,P,col,24);
     const left=pg.i%2===0;hero(c,left?140:460,py-90,70,P,col)}
     paper(c,26,py,548,ph);
-    if(!opt.textless)fit(c,paras,56,py+26,488,ph-84,mx,'left',600);
+    if(!opt.textless)fitCap(c,paras,56,py+26,488,ph-84,mx,600);
   }else if(pg.k==='question'){
     scene(c,'garden',P,col,21,360,false);hero(c,300,250,80,P,col);
     paper(c,26,380,548,410,1);
