@@ -37,12 +37,12 @@ button{cursor:pointer}
 <style>
 header{position:relative;overflow:hidden;background:#101b40;color:#fff}
 header .wrap{position:relative;z-index:1}
-header .wrap{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;min-height:64px;padding-top:12px;padding-bottom:12px}
+header .wrap{display:flex;align-items:flex-start;justify-content:space-between;gap:8px 10px;flex-wrap:wrap;min-height:64px;padding-top:12px;padding-bottom:12px}
 .logo{font-weight:900;font-size:20px;display:flex;align-items:center;gap:10px;background:none;border:0;color:#fff;padding:0}
 .logo svg{flex:none}
 .hleft{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
-.hsub{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cgrp{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.cgrp:not(:has(:not([hidden]))),.hsub:not(:has(:not([hidden]):not(.cgrp))):not(:has(.cgrp :not([hidden]))){display:none}
-.logo{text-align:left;line-height:1.15}@media(max-width:420px){.logo{font-size:17px;gap:8px}.logo svg{width:26px;height:26px}.carel{font-size:13.5px}}
+.hsub{display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex-basis:100%}.cgrp{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.cgrp:not(:has(:not([hidden]))),.hsub:not(:has(:not([hidden]):not(.cgrp))):not(:has(.cgrp :not([hidden]))){display:none}
+.logo{text-align:left;line-height:1.15}
 .fairy{font-size:26px;line-height:1;filter:drop-shadow(0 0 6px rgba(255,215,106,.9));animation:fly 3.2s ease-in-out infinite;margin-right:-2px}@keyframes fly{0%,100%{transform:translate(0,2px) rotate(-6deg)}25%{transform:translate(-3px,-5px) rotate(4deg)}50%{transform:translate(1px,-1px) rotate(-2deg)}75%{transform:translate(-2px,-6px) rotate(6deg)}}.fairy{margin-right:-4px}
 .langs{align-self:flex-start;margin-top:2px}
 .mybtn{background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:999px;padding:7px 13px;font-weight:800;font-size:14px;min-height:36px}
@@ -50,17 +50,19 @@ header .wrap{display:flex;align-items:flex-start;justify-content:space-between;g
 .langs{display:flex;gap:2px;background:rgba(255,255,255,.12);border-radius:999px;padding:3px;flex:none}
 .langs button{border:0;background:transparent;color:#fff;border-radius:999px;padding:4px 9px;min-height:30px;font-weight:800;font-size:12.5px}
 .langs button[aria-pressed=true]{background:#fff;color:var(--plum)}
+.hleft{flex:1 1 0}.hsub{flex-wrap:nowrap}.hsub .mybtn{flex:none;white-space:nowrap}.cgrp{flex:0 1 auto;min-width:0;white-space:normal}.fairy{flex:none}.carel{min-width:0}
+@media(max-width:420px){.logo{font-size:17px;gap:8px}.logo svg{width:26px;height:26px}.hsub{gap:5px}.cgrp{gap:2px}.carel{font-size:12.5px;padding:6px 10px 6px 6px;gap:5px}.carel .wai{width:20px;height:20px}.mybtn{font-size:12.5px;padding:7px 10px;min-height:34px}.fairy{font-size:21px}}
 </style>
 <header><div class="wrap">
   <div class="hleft">
   <button class="logo" id="logo" type="button"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M4 6c4-2 8-2 11 1v18c-3-3-7-3-11-1z" fill="#f08cb0"/><path d="M26 6c-4-2-8-2-11 1v18c3-3 7-3 11-1z" fill="#f2c14e"/></svg><span data-i="brand">Мама, я в сказке!</span></button>
-    <div class="hsub"><button class="mybtn" type="button" id="myBtn" hidden data-i="myT">Мои сказки</button><span class="cgrp"><span class="fairy" id="careFairy" aria-hidden="true" hidden>🧚</span><a class="carel" id="careBtn" target="_blank" rel="noopener" hidden></a></span></div>
   </div>
   <div class="langs" role="group" aria-label="Язык">
     <button type="button" data-ui="ru" aria-pressed="true">RU</button>
     <button type="button" data-ui="kk" aria-pressed="false">KZ</button>
     <button type="button" data-ui="en" aria-pressed="false">EN</button>
   </div>
+  <div class="hsub"><button class="mybtn" type="button" id="myBtn" hidden data-i="myT">Мои сказки</button><span class="cgrp"><span class="fairy" id="careFairy" aria-hidden="true" hidden>🧚</span><a class="carel" id="careBtn" target="_blank" rel="noopener" hidden></a></span></div>
 </div></header>
 
 <style>
