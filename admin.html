@@ -176,7 +176,7 @@ async function shopInit(){
   el.innerHTML=`<h2>💬 WhatsApp и переплёт</h2><p class="sub" style="margin:-4px 0 8px">Сюда мамы отправляют код заказа после оплаты. Номер можно поменять в любой момент — на сайте он сменится сразу.</p>
   <div class="pr"><label>WhatsApp для «1 сказка»<input id="waOne" type="tel" placeholder="+7 7__ ___ __ __" value="${esc(waShow(r.wa_one))}"></label>
     <label>WhatsApp для «Сборник из 7 сказок»<input id="waSet" type="tel" placeholder="+7 7__ ___ __ __" value="${esc(waShow(r.wa_set))}"></label>
-    <label style="display:flex;gap:10px;align-items:center;color:#24182f"><input id="hardEarly" type="checkbox" style="width:22px;height:22px;flex:none" ${r.hard_early?'checked':''}> Твёрдый переплёт по ранней цене 9 999 ₸ (выключите — станет 19 990 ₸)</label>
+    <label style="display:flex;gap:10px;align-items:center;color:#24182f"><input id="hardEarly" type="checkbox" style="width:22px;height:22px;flex:none" ${r.hard_early?'checked':''}> Твёрдый переплёт по ранней цене 9 999 ₸ — мама ждёт до 30 дней (выключите — станет 19 990 ₸)</label>
     <p class="meta">Если номер для сборника пустой, используется номер для 1 сказки. Если оба пустые, на сайте будет простая кнопка «Я оплатила» без WhatsApp.</p>
     <button class="ok" id="shopSave" type="button" style="width:100%;margin-top:6px">Сохранить</button><p class="msg" id="shopMsg"></p></div>`;
   $('shopSave').onclick=async()=>{const m=$('shopMsg');m.style.color='';$('shopSave').disabled=true;
