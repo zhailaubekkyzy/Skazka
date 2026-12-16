@@ -73,7 +73,10 @@ module.exports = async function handler(req, res) {
 
   try {
     if (userText.trim()) {
-      const m = await openai('moderations', { model: 'omni-moderation-latest', input: userText });
+      // Если проверка OpenAI сама сломалась (5xx, таймаут), сказку не ломаем: остаются наш фильтр BAD и отказ модели {"refuse":true}.
+      let m = {};
+      try { m = await openai('moderations', { model: 'omni-moderation-latest', input: userText }); }
+      catch (e) { console.error('moderation skipped', String(e).slice(0, 120)); }
       const c = (m.results && m.results[0] && m.results[0].categories) || {};
       if (STOP.some(k => c[k])) {
         await cancel(gate.token, auth);
