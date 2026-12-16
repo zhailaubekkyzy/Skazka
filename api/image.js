@@ -109,6 +109,8 @@ module.exports = async function handler(req, res) {
   const vid = cut(b.vid || 'anon', 64);
   const photo = okImg(b.photo) ? b.photo : null; // фото ребёнка: только если мама поставила галочку
   const ref = okImg(b.ref) ? b.ref : null; // обложка как образец героя
+  const prev = okImg(b.prev) ? b.prev : null; // перерисовка: прошлая версия этой картинки
+  const fix = prev ? cut(b.fix, 600) : ''; // что мама просит поменять (причины + её слова)
   const scene = cut(b.art, 400);
   if (!scene) return res.status(400).json({ error: 'bad' });
 
@@ -135,21 +137,23 @@ module.exports = async function handler(req, res) {
     ref ? `The attached cover illustration shows how the main character looks: keep the same character design, face, hair, clothing${style === 'coloring' ? '' : ' and colours'}, and the same art style. Do not copy its composition or background: draw the new scene.` : '',
     photo || ref ? LIKENESS[style] : '',
     (photo || ref) && style !== 'coloring' && style !== 'faceless' ? STYLISE : '',
+    fix ? `This is a redraw. The last attached image is the previous version of this picture: keep everything that is fine (same character, composition and style) and change only this: ${fix}` : '',
     STYLE_END[style] || '',
   ].filter(Boolean).join('\n');
   const parts = [{ text }];
   if (photo) parts.push({ inlineData: { mimeType: photo.mime, data: photo.data } });
   if (ref) parts.push({ inlineData: { mimeType: ref.mime, data: ref.data } });
+  if (fix) parts.push({ inlineData: { mimeType: prev.mime, data: prev.data } });
   const aspect = kind === 'cover' ? '3:4' : '5:4';
 
-  const images = [photo, ref].filter(Boolean);
+  const images = [photo, ref, fix ? prev : null].filter(Boolean);
   const noPhotoText = text.split('\n').filter(l => !l.startsWith('Use the attached photo')).join('\n');
   let img = null, by = '';
   // 1) ChatGPT: сначала основная модель, потом запасная; при отказе с фото — без фото.
   if (process.env.OPENAI_API_KEY) {
     for (const m of OAI_MODELS) {
       try { img = await openai(m, text, images, kind); } catch (e) { console.error(String(e)); }
-      if (!img && photo) { try { img = await openai(m, noPhotoText, ref ? [ref] : [], kind); } catch (e) { console.error(String(e)); } }
+      if (!img && photo) { try { img = await openai(m, noPhotoText, images.filter(x => x !== photo), kind); } catch (e) { console.error(String(e)); } }
       if (img) { by = m; break; }
     }
   }
@@ -161,6 +165,7 @@ module.exports = async function handler(req, res) {
       if (!img && photo) {
         const noPhoto = [{ text: noPhotoText }];
         if (ref) noPhoto.push({ inlineData: { mimeType: ref.mime, data: ref.data } });
+        if (fix) noPhoto.push({ inlineData: { mimeType: prev.mime, data: prev.data } });
         img = await gemini(noPhoto, aspect);
       }
       if (img) by = MODEL;
