@@ -199,3 +199,5 @@ grant execute on function skazka_admin_setup(text), skazka_admin_has(), skazka_a
 --   skazka_hard_request(story, name) — заявка на переплёт (только с купленным сборником), цена skazka_hard_price()
 --   skazka_pay_status: + set, + hard (последняя заявка на переплёт); pay — без 'hard'
 --   skazka_admin_decide: заявка 'hard' не меняет сказку и сборник; skazka_pay_request не берёт заявки 'hard'
+
+-- 16.12.2026: skazka_pay_request больше не прибавляет переплёт к сборнику (p_hard игнорируется): переплёт — только отдельный заказ skazka_hard_request.

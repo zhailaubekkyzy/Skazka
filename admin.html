@@ -96,7 +96,7 @@ function card(x){
   return `<div class="card ${x.status==='wait'?'wait':auto?'auto':''}">
     <div class="row"><span class="sum">${money(x.amount)}</span><span class="code" title="Код в комментарии к переводу">${esc(x.code)}</span></div>
     <div class="who">${esc(x.name||'—')}${tel?` · <a href="tel:${esc(tel)}">${esc(x.phone)}</a>`:''}</div>
-    <div class="meta">${esc(plan(x.plan))}${x.hard&&x.plan!=='hard'?' + <b>📕 твёрдый переплёт</b>':''}${x.promo?' · промокод <b>'+esc(x.promo)+'</b>':''} · ${x.paid_at?'оплата '+when(x.paid_at):'заявка '+when(x.created_at)} ${st}</div>${rc}
+    <div class="meta">${esc(plan(x.plan))}${x.promo?' · промокод <b>'+esc(x.promo)+'</b>':''} · ${x.paid_at?'оплата '+when(x.paid_at):'заявка '+when(x.created_at)} ${st}</div>${rc}
     <p class="tale">${x.plan==='hard'?'Заказ из сказки':'Сказка'}: <b>${esc(x.title||'')}</b>${x.child?' · герой: '+esc(x.child):''}</p>
     <div class="btns">${auto?`<button class="ok" data-id="${x.id}" data-ok="1">✅ Всё верно, деньги пришли</button><button class="no" data-id="${x.id}" data-ok="0">Нет оплаты — закрыть</button>`:done
       ?`<button class="no small" data-id="${x.id}" data-ok="${x.status==='ok'?0:1}">${x.status==='ok'?'Отменить — закрыть обратно':'Всё же пришла — открыть'}</button>`
