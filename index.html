@@ -337,7 +337,7 @@ textarea.inp{min-height:80px;resize:vertical}
     <div class="box"><h3 data-i="diyT">Своими руками, с любовью</h3><ol id="diyList"></ol></div>
     <div class="box gift"><h3 data-i="giftT">Сказочный подарок: книга в переплёте</h3><p data-i="giftSub"></p><ol id="giftList"></ol><div class="quote" id="giftText"></div><div class="rfoot"><button class="btn ghost" type="button" id="giftCopy" data-i="copyBtn">Скопировать</button><button class="btn" type="button" id="pdfA5" data-i="pdfA5">Скачать PDF по страницам</button></div><p class="note" id="pdfA5Msg"></p></div>
     <div class="box hardc" id="hardCard"><h3 data-i="hardT">📕 Твёрдый переплёт</h3>
-      <p class="hprice"><s id="hardFull">19 990 ₸</s><span id="hardPrice">9 999 ₸</span></p>
+      <p class="hprice"><s id="hardFull">19 990 ₸</s><span id="hardPrice">9 990 ₸</span></p>
       <p id="hardEarly" data-i="hardEarly"></p><p data-i="hardP"></p>
       <p class="note" id="hardLock" data-i="hardLock" hidden></p>
       <div class="hrow" id="hardGo" hidden><input class="inp" id="hName" autocomplete="name" data-ph="payName"><button class="btn" type="button" id="hardBtn" data-i="hardBtn">Заказать переплёт</button></div>
@@ -1317,7 +1317,7 @@ function showKaspi(r){
 $('kLink').addEventListener('click',()=>{try{if(!PAY.req||PAY.req.plan!=='hard')localStorage.setItem('skz-resume',JSON.stringify({sid:st.sid,t:Date.now()}))}catch(e){}if(PAY.req){PAY.req.went=true;savePayReq()}setTimeout(waView,600)});
 // После оплаты мама отправляет код заказа в WhatsApp Томирис (номера — в /admin.html, отдельно для 1 сказки и для сборника).
 // Кнопка появляется только после нажатия «Оплатить в Kaspi». Чек больше не загружаем: Томирис сверяет сама и открывает в админке.
-const SHOP={ok:false,wa_one:'',wa_set:'',hard:9999,hard_full:19990,hard_early:true};
+const SHOP={ok:false,wa_one:'',wa_set:'',hard:9990,hard_full:19990,hard_early:true};
 async function loadShop(){try{const r=await(await fetch(SB.url+'/rest/v1/rpc/skazka_shop',{method:'POST',headers:{apikey:SB.key,Authorization:'Bearer '+SB.key,'Content-Type':'application/json'},body:'{}'})).json();if(!r||r.hard==null)throw 0;Object.assign(SHOP,r,{ok:true});
   $('hardFull').textContent=fmtT(SHOP.hard_full);$('hardPrice').textContent=fmtT(SHOP.hard);$('hardFull').hidden=$('hardEarly').hidden=!SHOP.hard_early}catch(e){}promoView()}
 const WA_SVG='<svg class="wai" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 2.4a10.6 10.6 0 1 1-5.4 19.7l-.4-.2-3.9 1 1-3.8-.2-.4A10.6 10.6 0 0 1 16 5.4z"/><g transform="translate(16 16) scale(.72) translate(-17.6 -17.9)"><path fill="currentColor" d="M11.6 9.8c-.3 0-.8.1-1.2.6-.4.4-1.5 1.5-1.5 3.6s1.6 4.2 1.8 4.5c.2.3 3.1 5 7.7 6.8 3.8 1.5 4.6 1.2 5.4 1.1.8-.1 2.7-1.1 3-2.2.4-1.1.4-2 .3-2.2-.1-.2-.4-.3-.9-.6l-3-1.5c-.4-.1-.7-.2-1 .2-.3.4-1.1 1.4-1.4 1.7-.3.3-.5.3-.9.1-.4-.2-1.9-.7-3.6-2.2-1.3-1.2-2.2-2.6-2.5-3.1-.3-.4 0-.7.2-.9l.7-.8c.2-.3.3-.4.4-.7.2-.3.1-.6 0-.8l-1.3-3.3c-.3-.8-.7-.8-1-.8h-.9z"/></g></svg>';
