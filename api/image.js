@@ -17,6 +17,11 @@ const STYLE = {
   coloring: 'black-and-white colouring page for children: clean bold black outlines only, pure white everywhere else, no colour at all, no grey, no shading, no gradients, no hatching, no border or frame; large simple closed shapes that are easy to colour in. Ignore any colours mentioned below',
   faceless: 'gentle minimalist picture-book illustration in the modest faceless tradition: every person and animal has a completely smooth blank face with no eyes, no eyebrows, no nose and no mouth; feelings are shown only through posture, gestures and colour; soft muted earthy colours, simple rounded shapes, light paper texture',
 };
+// Последняя строка промпта: модель сильнее слушается того, что в конце.
+const STYLE_END = {
+  coloring: 'Final check: only black outlines on pure white. Every colour mentioned above (clothes, hair, sky) is drawn as an empty white area to be coloured in. No colour, no grey, no frame.',
+  faceless: 'Final check: EVERY face in the picture, including grandparents, parents, other children and animals, is completely blank and smooth, with no eyes, no nose and no mouth. No frame or border.',
+};
 const SAFE = 'A warm, calm, safe bedtime picture-book illustration for young children. The picture fills the whole image edge to edge, with no frame, border or margins. No text, letters, words, numbers, logos, watermarks, signatures or speech bubbles. No famous or copyrighted characters. Nothing scary, violent or sad.';
 
 const cut = (s, n) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, n);
@@ -91,7 +96,8 @@ module.exports = async function handler(req, res) {
       ? `This is the book cover: the main character in the centre, large and close (about half of the picture height), inviting magical night-time atmosphere, leave calm empty space at the top for a title (but do not write any title). Story: ${cut(b.title, 120)}. Scene: ${scene}`
       : `Scene: ${scene} The main character is clearly visible and recognisable.`,
     photo ? 'Use the attached photo only as a likeness reference for the main character (face, hair, skin tone), redrawn fully in the illustration style. Do not copy the photo background or clothing if the scene needs different ones.' : '',
-    ref ? 'The attached cover illustration shows how the main character looks: keep the same character design, face, hair, clothing and colours, and the same art style. Do not copy its composition or background: draw the new scene.' : '',
+    ref ? `The attached cover illustration shows how the main character looks: keep the same character design, face, hair, clothing${style === 'coloring' ? '' : ' and colours'}, and the same art style. Do not copy its composition or background: draw the new scene.` : '',
+    STYLE_END[style] || '',
   ].filter(Boolean).join('\n');
   const parts = [{ text }];
   if (photo) parts.push({ inlineData: { mimeType: photo.mime, data: photo.data } });
