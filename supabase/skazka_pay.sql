@@ -217,3 +217,4 @@ grant execute on function skazka_admin_setup(text), skazka_admin_has(), skazka_a
 --   skazka_hard_request: код ПР-…; возвращает name, at
 --   skazka_pay_status: pay/hard + name, at
 --   skazka_admin_list: + prev {n, last} — сколько раз этот аккаунт или то же имя уже оплачивали раньше
+--   миграция skazka_pay_code_order_number: последняя цифра кода = номер покупки человека (skazka_buyer_n(uid, name, except)), skazka_pay_code(plan, n)

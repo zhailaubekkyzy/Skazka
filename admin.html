@@ -111,6 +111,7 @@ function card(x){
 const refundSum=n=>Math.max(0,Math.min(6,n||0)-2)*1990;
 function extra(x){
   let h='';
+  if(/-\d{6}$/.test(x.code||'')){const n=+x.code.slice(-1);h+=`<div class="since">🔢 ${n===9?'9-я или больше':n+'-я'} покупка этого человека (последняя цифра кода).</div>`}
   if(x.status==='wait'||x.status==='new'||x.status==='auto')h+=`<div class="since">🔎 В Kaspi ищите платёж <b>${money(x.amount)}</b> от <b>${esc(x.name||'—')}</b> не раньше <b>${when(x.created_at)}</b> (время заказа).</div>`;
   if(x.prev&&x.prev.n>0&&x.status!=='ok'&&x.status!=='no')h+=`<div class="warn">⚠️ Этот человек уже оплачивал раньше: ${x.prev.n} ${x.prev.n===1?'заказ':'заказа'}${x.prev.last?', последний '+when(x.prev.last):''}. Убедитесь, что в Kaspi есть <b>новый</b> платёж, а не старый.</div>`;
   if(x.plan==='hard'&&(x.status==='ok'||x.status==='auto'||x.status==='wait')){const a=x.address;
@@ -131,7 +132,7 @@ function render(){
   const wait=items.filter(x=>x.status==='wait'),auto=items.filter(x=>x.status==='auto'),fresh=items.filter(x=>x.status==='new'),done=items.filter(x=>x.status==='ok'||x.status==='no');
   document.title=(wait.length+auto.length?`(${wait.length+auto.length}) `:'')+'Оплаты · Мама, я в сказке!';
   $('outBtn').hidden=false;
-  app.innerHTML=`<p class="hint">Мама оплачивает в Kaspi и присылает вам в WhatsApp код заказа (СК- — 1 сказка, СБ- — сборник, ПР- — переплёт; у каждого заказа свой код, он никогда не повторяется). Найдите карточку через поиск выше, сверьте с Kaspi Pay имя и сумму и нажмите «Деньги пришли — открыть». Одна карточка — одна сказка одной мамы: кнопка относится именно к ней. Страница обновляется сама каждые 30 секунд.</p>
+  app.innerHTML=`<p class="hint">Мама оплачивает в Kaspi и присылает вам в WhatsApp код заказа (СК- — 1 сказка, СБ- — сборник, ПР- — переплёт; у каждого заказа свой код, он никогда не повторяется; <b>последняя цифра</b> — какая это покупка у человека: 1 — первая, 2 — вторая… Знаете только вы). Найдите карточку через поиск выше, сверьте с Kaspi Pay имя и сумму и нажмите «Деньги пришли — открыть». Одна карточка — одна сказка одной мамы: кнопка относится именно к ней. Страница обновляется сама каждые 30 секунд.</p>
   <h2>Ждут вас · ${wait.length}</h2><p class="sub" style="margin:-4px 0 8px">Мама нажала «Я оплатила» и отправила код в WhatsApp — сказка закрыта, мама ждёт.</p>${wait.map(card).join('')||'<p class="empty">Пока никого.</p>'}
   ${auto.length?`<h2>Открыто по чеку — сверьте с Kaspi · ${auto.length}</h2><p class="sub" style="margin:-4px 0 8px">Сказка уже открыта. Если денег нет — закройте.</p>${auto.map(card).join('')}`:''}
   ${fresh.length?`<h2>Перешли к оплате, но не нажали «Я оплатила» · ${fresh.length}</h2><p class="sub" style="margin:-4px 0 8px">Если мама всё же написала в WhatsApp — карточка с её кодом здесь.</p>${fresh.map(card).join('')}`:''}
