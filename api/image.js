@@ -19,6 +19,9 @@ const OAI_QUALITY_PAID = process.env.OPENAI_IMAGE_QUALITY_PAID || 'medium';
 // Стили словами, без брендов и студий (жёсткое правило проекта).
 const STYLE = {
   kazakh: 'Kazakh folk fairy-tale book illustration: warm golden, terracotta, turquoise and deep blue palette; steppe, yurts, felt and Kazakh ornament motifs (koshkar-muiz) on clothes, carpets and yurts; flat decorative shapes with soft gradients and a gentle paper texture',
+  kz_felt: 'Kazakh felt appliqué (syrmak, tekemet): the whole scene made of cut pieces of thick colourful wool felt sewn together, visible hand stitches and blanket-stitch edges, Kazakh ram-horn (koshkar-muiz) ornament appliqué on yurts and clothes, soft fuzzy wool texture, rich red, ochre, turquoise and cream felt',
+  kz_mini: 'steppe miniature in the classical Eastern miniature tradition: fine detailed gouache with thin precise outlines, flat decorative perspective, lapis blue, turquoise, vermilion and shining gold leaf, tiny flowers, stylised swirling clouds, an ornate gold border with Kazakh ornament',
+  kz_oyu: 'golden oyu ornament art: deep midnight-indigo background, figures and scenery drawn with elegant shining gold lines and gold ornamental fills in Kazakh ram-horn curls, accents of turquoise and coral, like precious gold embroidery on dark velvet, flat decorative and luxurious',
   cartoon3d: '3D animated feature-film render: soft rounded characters with big expressive eyes, smooth skin with gentle subsurface glow, volumetric warm light, soft depth of field, rich saturated colours, cinematic but cosy',
   anime: 'Japanese anime film illustration: clean confident line art, soft cel shading, luminous hand-painted backgrounds with detailed skies and clouds, expressive eyes, gentle pastel and twilight colours',
   watercolor: 'delicate watercolour picture-book illustration: loose soft washes, white paper showing through, visible paper texture, light pencil lines, soft edges, airy pastel colours',
@@ -29,6 +32,9 @@ const STYLE = {
 // Техника рисования — повторяем в конце промпта коротко и жёстко: без этого художник рисует все стили одинаковой «книжной живописью».
 const TECH = {
   kazakh: 'flat decorative folk-art illustration with Kazakh ornament borders and patterns, flat colour shapes, not realistic, not a painting',
+  kz_felt: 'a real handmade felt appliqué tapestry photographed flat: wool felt pieces, visible stitches, NOT a painting',
+  kz_mini: 'a fine Eastern miniature painting with gold leaf and an ornamental gold border, flat perspective, NOT a realistic painting',
+  kz_oyu: 'gold line and ornament art on deep indigo, like gold embroidery or jewellery, flat decorative, NOT a realistic painting',
   cartoon3d: 'a 3D computer-animated film render: smooth 3D-modelled characters and objects with soft studio lighting, NOT a drawing or painting',
   anime: 'Japanese anime cel animation frame: clean thin outlines, flat cel shading with hard-edged shadows, NOT a painting',
   watercolor: 'loose transparent watercolour on white paper with visible blooms and wet edges, lots of white paper, NOT oil or digital painting',
@@ -44,6 +50,9 @@ const STYLE_END = {
 // Стандарт похожести для каждого стиля: что стиль может упростить, а что обязан сохранить (docs/image-prompts.md).
 const LIKENESS = {
   kazakh: 'Simplify into flat decorative shapes, but keep the hairstyle silhouette and colour, eye shape, ears, skin tone and distinctive marks.',
+  kz_felt: 'Simplify into felt shapes, but keep the hairstyle silhouette and colour, eye shape, ears, skin tone and distinctive marks.',
+  kz_mini: 'Miniature-style faces are fine, but keep the hairstyle, eye shape, face shape, skin tone and distinctive marks.',
+  kz_oyu: 'Simplify into gold line shapes, but keep the hairstyle silhouette, eye shape, face shape and distinctive marks.',
   cartoon3d: 'Eyes may be at most slightly larger than in reality; keep eye and eyebrow shape, nose, ears, hairline, hair texture, exact skin tone, dimples and teeth gaps.',
   anime: 'Anime eyes are fine, but keep the exact haircut silhouette, hair and eye colour, face shape, ears and distinctive marks.',
   watercolor: 'Keep a gentle portrait-level likeness: facial proportions, features, ears, hairstyle and skin tone.',

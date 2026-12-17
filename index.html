@@ -194,6 +194,20 @@ mask-image:linear-gradient(to right,transparent 0,#000 42%),linear-gradient(to t
 .nh-stick{position:sticky;top:0;height:100svh;display:flex;flex-direction:column;justify-content:center;overflow:clip;padding:20px 0}
 .nh-bookS::before{content:'';position:absolute;inset:0;background:radial-gradient(60% 40% at 50% 55%,rgba(255,190,90,.16),transparent 70%)}
 .nh-bookS .nh-h{margin:8px auto;max-width:15em;font-size:clamp(26px,5.4vw,44px)}
+/* живые картинки: звёзды, свет, светлячки, облака, ветер — без видео, только CSS */
+.lvw{position:relative;overflow:hidden;border-radius:inherit}
+.lvw>img{display:block}
+.lv{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:inherit}
+.lv i{position:absolute;display:block}
+.lv .s{width:var(--z);height:var(--z);background:#fff8dc;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);filter:drop-shadow(0 0 3px #ffe39a);animation:lvTw var(--d) ease-in-out var(--l) infinite}
+.lv .g{border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,var(--c) 0,transparent 68%);mix-blend-mode:screen;animation:lvGl var(--d) ease-in-out var(--l) infinite}
+.lv .m{width:5px;height:5px;border-radius:50%;background:var(--c);box-shadow:0 0 8px 2px var(--c);animation:lvMo var(--d) linear var(--l) infinite}
+.lv .w{left:0;width:65%;height:var(--h);border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.55),transparent);filter:blur(6px);mix-blend-mode:screen;animation:lvWi var(--d) linear var(--l) infinite}
+.lv .v{inset:0;background-image:var(--u);background-size:cover;background-position:var(--p,center);filter:url(#nhWv);-webkit-mask-image:linear-gradient(180deg,transparent var(--a),#000 calc(var(--a) + 6%),#000 var(--b),transparent calc(var(--b) + 4%));mask-image:linear-gradient(180deg,transparent var(--a),#000 calc(var(--a) + 6%),#000 var(--b),transparent calc(var(--b) + 4%))}
+@keyframes lvTw{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
+@keyframes lvGl{0%,100%{opacity:.35;transform:translate(-50%,-50%) scale(.85)}50%{opacity:.9;transform:translate(-50%,-50%) scale(1.12)}}
+@keyframes lvMo{0%{opacity:0;transform:translate(0,0)}15%{opacity:1}85%{opacity:.9}100%{opacity:0;transform:translate(var(--x),var(--y))}}
+@keyframes lvWi{from{transform:translateX(-110%)}to{transform:translateX(170%)}}
 /* стили */
 .nh-sty{padding:50px 0 30px;text-align:center}
 .nh-sty .nh-h{margin:10px auto 10px;max-width:15em}
@@ -211,6 +225,7 @@ mask-image:linear-gradient(to right,transparent 0,#000 42%),linear-gradient(to t
 .nh-back{transform:rotateY(180deg);border-radius:16px 6px 6px 16px;background:#22184a radial-gradient(circle at 20% 30%,rgba(255,215,122,.9) 0 1.5px,transparent 2.5px) 0 0/46px 46px,radial-gradient(circle at 70% 70%,rgba(255,255,255,.7) 0 1px,transparent 2px) 0 0/34px 34px}
 .nh-page{background:#f8eed8;color:#4a2f2a;display:flex;flex-direction:column}
 .nh-page img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.nh-page .lvw{border-radius:0}
 .nh-page .tx{flex:1;padding:12px 16px 10px;font:500 16px/1.5 Lora,serif;text-align:left;position:relative}
 .nh-page .tx::first-letter{float:left;font-size:44px;line-height:.9;margin:4px 8px 0 0;color:#b8326f;font-weight:700;text-shadow:1px 1px 0 #e8c46a}
 .nh-page .pn{position:absolute;right:12px;bottom:8px;font-size:12px;color:#a07a5a}
@@ -233,7 +248,7 @@ mask-image:linear-gradient(to right,transparent 0,#000 42%),linear-gradient(to t
 .nh-rail{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:26px 22px 10px;scrollbar-width:none}
 .nh-rail::-webkit-scrollbar{display:none}
 .nh-card{flex:none;width:min(270px,72vw);scroll-snap-align:center;margin:0}
-.nh-card img{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:22px;box-shadow:0 16px 40px rgba(0,0,0,.5)}
+.nh-card img{display:block;width:100%;aspect-ratio:2/3;object-fit:cover}
 .nh-card figcaption{padding:14px 4px 0}
 .nh-card q{display:block;font:italic 500 20px/1.3 Lora,serif;color:#ffe6a8;quotes:'«' '»'}
 .nh-card span{display:block;margin-top:6px;font-size:15px;color:#c9d0f2}
@@ -271,7 +286,7 @@ mask-image:linear-gradient(to right,transparent 0,#000 42%),linear-gradient(to t
 /* мама */
 .nh-mom{padding:50px 0}
 .nh-momc{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;align-items:center;max-width:980px;margin:0 auto}
-.nh-momc img{width:100%;max-width:420px;margin:0 auto;display:block;aspect-ratio:2/3;object-fit:cover;border-radius:28px;-webkit-mask-image:radial-gradient(90% 80% at 50% 45%,#000 60%,transparent);mask-image:radial-gradient(90% 80% at 50% 45%,#000 60%,transparent)}
+.nh-momc img{width:100%;display:block;aspect-ratio:2/3;object-fit:cover}
 .nh-momc .nh-h{font-size:clamp(28px,5vw,40px);margin:10px 0 12px}
 .nh-ghost{display:inline-flex;align-items:center;min-height:52px;padding:0 26px;margin-top:20px;border-radius:999px;border:1.5px solid #ffd77a;background:transparent;color:#ffd77a;font-weight:800;font-size:17px;cursor:pointer}
 /* финал */
@@ -295,6 +310,7 @@ mask-image:linear-gradient(to right,transparent 0,#000 42%),linear-gradient(to t
 @media(prefers-reduced-motion:reduce){.nh-leaf{transition:none}}
 </style>
 <section id="home">
+ <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="nhWv"><feTurbulence type="fractalNoise" baseFrequency="0.010 0.028" numOctaves="2" seed="4"><animate id="nhWvA" attributeName="baseFrequency" dur="8s" values="0.010 0.028;0.014 0.034;0.010 0.028" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" scale="9"/></filter></svg>
  <div class="nh nh-hero">
   <div class="nh-hero-art" role="img" data-i-al="nhHeroAlt"></div>
   <div class="nh-in">
@@ -701,7 +717,7 @@ footer{border-top:1px solid var(--line);padding:20px 0;color:var(--mut);font-siz
 {
 const I = {
 ru:{brand:'Мама, я в сказке!',micStart:'Наговорить голосом',micStop:'Остановить',micHint:'Можно наговорить через микрофон на клавиатуре телефона, а потом поправить текст.',secT:'Как сказка влияет на ребёнка',sec1T:'Растит веру в себя',sec1P:'Дети верят историям, особенно тем, где герой — они сами. Когда ребёнок снова и снова слышит, как он справился, был смелым и добрым, он начинает думать о себе так же: «я могу», «ошибаться не страшно», «меня любят». Эти мысли он уносит с собой во взрослую жизнь.',sec2T:'Помогает пережить трудное',sec2P:'Страх темноты, ссора с другом, переезд, новый садик — ребёнку трудно сказать, что он чувствует. В сказке его страх становится персонажем, с которым можно подружиться, а герой находит выход. Ребёнок проживает трудный момент в безопасной истории и легче справляется в жизни. Этот подход называется сказкотерапией, им давно пользуются детские психологи.',sec3T:'Остаётся рядом',sec3P:'Если вы решите распечатать сказку, свою книжку ребёнок перечитывает сам, носит с собой в садик и к бабушке, показывает друзьям. Она становится его маленьким талисманом: в трудную минуту он открывает её и вспоминает, что уже был смелым и справился. Читать можно вместе или самому — как ему нравится.',secNote:'Сказка поддерживает, но не заменяет помощь специалиста, если ребёнку очень тяжело.',ageMom:'Для мам и взрослых',nameMom:'Ваше имя',nickMom:'Как вас ласково называют близкие?',sitMom:'Что сейчас происходит? (по желанию)',s5Mom:'О вас',worldQMom:'Расскажите о себе',worldHintMom:'Что вас радует и поддерживает, кто рядом, ваши дети, любимые места, о чём мечтаете для себя. Эти детали сделают сказку вашей.',worldPhMom:'Например: две дочки, люблю горы и утренний чай в тишине, мечтаю снова рисовать',refuseMom:'Похоже, сейчас вам очень непросто. Сказка не заменит поддержку специалиста: обратитесь к психологу или врачу, а если есть мысли причинить себе вред — звоните 112. Вы не одна.',pnoteMom:'О чём эта сказка',bubble:'Мааам, прочитай мне сказку про меня!',howT:'Как это работает',b1T:'Ребёнок читает сам — как настоящую книгу',b1P:'Дайте телефон или планшет: страницы переворачиваются, а вокруг загораются звёзды. Захочется — распечатайте книжку A5 и соберите её вместе.',b2T:'Каждая сказка заканчивается мечтой',b2P:'На последней странице ребёнок рисует себя, когда мечта сбудется. Через неделю у него целая полка историй, где он — смелый герой.',b3T:'Светлый финал, который объясняет главное',b3P:'В конце герой сам понимает, чему научился, — тёплыми и простыми словами. А вы перед чтением видите короткую подсказку: чему учит эта сказка и о чём поговорить с ребёнком. Методика основана на сказкотерапии и детской психологии.',pnoteT:'Для родителя: чему учит эта сказка',b4T:'Вечерний ритуал, которого ждут',b4P:'Вместо экрана перед сном — сказка, где ребёнок сам главный герой. Читайте вместе или пусть читает сам. Начните с бесплатного предпросмотра.',artNote:'Картины на этой странице показывают настроение сказок, это не иллюстрации из сервиса.',heroTitle:'Сказка на ночь, где главный герой — ваш ребёнок',heroSub:'Ответьте на несколько вопросов — и получите сказку, которую ребёнок листает на телефоне или планшете, а вы можете распечатать книжкой A5.',start:'Создать сказку',free:'Первая сказка — бесплатный предпросмотр',sampleNote:'Пример обложки',how1:'Ответьте на вопросы о ребёнке',how2:'ИИ пишет сказку по методике сказкотерапии',how3:'Читайте онлайн или распечатайте книжку',read:'Читать онлайн',rLock:'Продолжение откроется после оплаты',rClose:'Закрыть книгу',
-feats:['Путь героя по возрасту','3 языка','7 стилей','Версия для мусульманских семей','Сказки-опора для мам','Светлый финал с выводом'],
+feats:['Путь героя по возрасту','3 языка','10 стилей','Версия для мусульманских семей','Сказки-опора для мам','Светлый финал с выводом'],
 back:'Назад',next:'Далее',create:'Создать сказку',stepOf:'Шаг {n} из 4',w1:'Для кого сказка',w2:'Герой',w3:'О чём сказка',w3Mom:'О чём сказка',w4:'Картинки',worldOpt:'необязательно',thT:'Вещи из жизни ребёнка',thHint:'Добавьте до 4 фото того, что ребёнок любит: игрушка, питомец, одежда, комната. Они станут частью сказки и картинок.',thAdd:'+ Добавить фото',thCap:'Как зовут или что это? Например: кот Барсик',thOK:'Отправить эти фото ИИ (OpenAI), чтобы вплести вещи в сказку и картинки',thOKD:'Фото не сохраняются. На фото не должно быть людей, адресов и документов. Без галочки ИИ узнает только подписи.',thDel:'Убрать',
 s1:'Язык и версия',storyLang:'На каком языке сказка?',version:'Версия',std:'Классическая',muslim:'Для мусульманской семьи',
 s2:'Возраст ребёнка',age:'Сколько лет ребёнку?',young:'3–5 лет',mid:'6–8 лет',old:'9–11 лет',reader:'Кто будет читать?',rParent:'Родитель вслух',rChild:'Ребёнок сам',
@@ -726,7 +742,7 @@ copyT:'Печать в копицентре',copySub:'Отправьте PDF в 
 diyT:'Своими руками, с любовью',diy:['Распечатайте вместе с ребёнком: пусть он сам нажмёт «Печать» и достанет листы.','Сложите листы и разгладьте сгиб ложкой или линейкой — книжка будет ровной.','Вместо скобы прошейте сгиб яркой ниткой или лентой и завяжите бантик. Дырочки прокалывает взрослый.','Украсьте обложку вместе: фломастеры, наклейки, блёстки. В стиле «Раскраска» всю книжку раскрашивает ребёнок.','На странице мечты ребёнок рисует себя, а вы ставите дату.','На обороте обложки напишите от руки пару слов: «Для моей смелой {name}. С любовью, мама».','Читайте перед сном в одно и то же время — это станет вашим семейным ритуалом.'],
 waitT:'Печатная книга в твёрдой обложке — скоро',waitSub:'Хотите получить готовую книгу? Нажмите кнопку — так мы поймём, сколько семей её ждут.',waitBtn:'Хочу печатную книгу',waitOk:'Спасибо! Вы в листе ожидания.',waitN:'Уже ждут: {n}',waitFail:'В этом окне заявку записать не удалось.',waitEmail:'Email',waitPhone:'Телефон, например +7 701 123 45 67',waitConsent:'Согласна, чтобы мне написали о запуске печатной книги. Контакты не передаются другим.',waitNeed:'Укажите email и телефон и отметьте согласие.',payName:'Имя и фамилия',payCons:'Принимаю оферту и даю согласие на обработку данных: имя и фамилия нужны, чтобы найти вашу оплату в Kaspi.',payNeed:'Укажите имя и фамилию и отметьте согласие.',payNoSave:'Демо-оплата прошла, но заказ не записался — проверьте интернет.'},
 kk:{brand:'Анашым, мен ертегідемін!',micStart:'Дауыспен айту',micStop:'Тоқтату',micHint:'Телефон пернетақтасындағы микрофон арқылы айтып, кейін мәтінді түзетуге болады.',secT:'Ертегі балаға қалай әсер етеді',sec1T:'Өзіне сенімін өсіреді',sec1P:'Балалар әңгімелерге сенеді, әсіресе кейіпкері өздері болса. Бала өзінің қалай жеңгенін, батыл әрі мейірімді болғанын қайта-қайта естігенде, өзі туралы да солай ойлай бастайды: «мен істей аламын», «қателесу қорқынышты емес», «мені жақсы көреді». Бұл ойларды ол ересек өміріне ала кетеді.',sec2T:'Қиындықты өткеруге көмектеседі',sec2P:'Қараңғылықтан қорқу, доспен ренжісу, көшу, жаңа балабақша — балаға не сезінетінін айту қиын. Ертегіде оның қорқынышы дос болуға болатын кейіпкерге айналады, ал батыр шешім табады. Бала қиын сәтті қауіпсіз әңгімеде бастан кешіп, өмірде оңай жеңеді. Бұл тәсіл ертегі-терапия деп аталады, оны балалар психологтары бұрыннан қолданады.',sec3T:'Әрдайым қасында',sec3P:'Егер ертегіні басып шығарсаңыз, өз кітапшасын бала өзі қайта оқиды, балабақшаға, әжесіне ала барады, достарына көрсетеді. Ол оның кішкентай тұмарына айналады: қиын сәтте бала оны ашып, бұрын батыл болып, жеңгенін еске алады. Бірге де, өзі де оқи береді — қалай ұнаса.',secNote:'Ертегі қолдау көрсетеді, бірақ балаға өте қиын болса, маманның көмегін алмастырмайды.',ageMom:'Аналар мен ересектерге',nameMom:'Сіздің есіміңіз',nickMom:'Жақындарыңыз сізді еркелетіп қалай атайды?',sitMom:'Қазір не болып жатыр? (қаласаңыз)',s5Mom:'Сіз туралы',worldQMom:'Өзіңіз туралы айтып беріңіз',worldHintMom:'Сізді не қуантады және қолдайды, жаныңызда кім бар, балаларыңыз, сүйікті орындарыңыз, өзіңіз үшін неге армандайсыз. Бұл егжей-тегжейлер ертегіні сіздікі етеді.',worldPhMom:'Мысалы: екі қызым бар, тауларды және таңертеңгі тыныш шайды жақсы көремін, қайтадан сурет салғым келеді',refuseMom:'Қазір сізге өте қиын сияқты. Ертегі маманның қолдауын алмастырмайды: психологқа не дәрігерге жүгініңіз, ал өзіңізге зиян келтіру ойлары болса — 112-ге қоңырау шалыңыз. Сіз жалғыз емессіз.',pnoteMom:'Бұл ертегі не туралы',bubble:'Анаа, мен туралы ертегі оқып берші!',howT:'Бұл қалай жұмыс істейді',b1T:'Бала өзі оқиды — нағыз кітап сияқты',b1P:'Телефон не планшетті беріңіз: беттер парақталады, айналада жұлдыздар жанады. Қаласаңыз, A5 кітапшасын басып шығарып, бірге жинаңыз.',b2T:'Әр ертегі арманмен аяқталады',b2P:'Соңғы бетте бала арманы орындалғандағы өзін салады. Бір аптадан кейін оның өзі батыр болатын тұтас ертегілер сөресі болады.',b3T:'Ең бастысын түсіндіретін жарқын соңы',b3P:'Соңында кейіпкер не үйренгенін жылы әрі қарапайым сөздермен өзі түсінеді. Ал сіз оқудың алдында қысқа кеңес көресіз: бұл ертегі неге үйретеді және баламен не туралы сөйлесуге болады. Әдістеме ертегі-терапия мен балалар психологиясына негізделген.',pnoteT:'Ата-анаға: бұл ертегі неге үйретеді',b4T:'Асыға күтетін кешкі дәстүр',b4P:'Ұйқы алдында экранның орнына — бала өзі басты кейіпкер болатын ертегі. Бірге оқыңыз немесе өзі оқысын. Тегін алдын ала қараудан бастаңыз.',artNote:'Бұл беттегі суреттер ертегілердің көңіл-күйін көрсетеді, бұлар сервистің суреттері емес.',heroTitle:'Басты кейіпкері — сіздің балаңыз болатын ұйқы алдындағы ертегі',heroSub:'Бірнеше сұраққа жауап беріңіз — бала телефон не планшетте парақтайтын ертегі аласыз, оны A5 кітапша етіп басып шығаруға да болады.',start:'Ертегі жасау',free:'Алғашқы ертегіні тегін көруге болады',sampleNote:'Мұқаба үлгісі',how1:'Бала туралы сұрақтарға жауап беріңіз',how2:'ЖИ ертегіні ертегі-терапия әдісімен жазады',how3:'Онлайн оқыңыз не кітапша етіп басыңыз',read:'Онлайн оқу',rLock:'Жалғасы төлемнен кейін ашылады',rClose:'Кітапты жабу',
-feats:['Жасқа сай кейіпкер жолы','3 тіл','7 стиль','Мұсылман отбасына арналған нұсқа','Аналарға арналған қолдау ертегілері','Тұжырымы бар жарқын соңы'],
+feats:['Жасқа сай кейіпкер жолы','3 тіл','10 стиль','Мұсылман отбасына арналған нұсқа','Аналарға арналған қолдау ертегілері','Тұжырымы бар жарқын соңы'],
 back:'Артқа',next:'Әрі қарай',create:'Ертегі жасау',stepOf:'{n}-қадам, барлығы 4',w1:'Ертегі кімге',w2:'Кейіпкер',w3:'Ертегі не туралы',w3Mom:'Ертегі не туралы',w4:'Суреттер',worldOpt:'міндетті емес',thT:'Бала өміріндегі заттар',thHint:'Бала жақсы көретін заттың 4 суретіне дейін қосыңыз: ойыншық, үй жануары, киім, бөлме. Олар ертегі мен суреттердің бір бөлігі болады.',thAdd:'+ Сурет қосу',thCap:'Аты кім немесе бұл не? Мысалы: Барсик мысық',thOK:'Заттарды ертегі мен суреттерге қосу үшін осы суреттерді ЖИ-ге (OpenAI) жіберу',thOKD:'Суреттер сақталмайды. Суретте адамдар, мекенжай және құжаттар болмауы керек. Белгі қоймасаңыз, ЖИ тек жазуларды біледі.',thDel:'Алып тастау',
 s1:'Тіл және нұсқа',storyLang:'Ертегі қай тілде болады?',version:'Нұсқа',std:'Классикалық',muslim:'Мұсылман отбасына',
 s2:'Баланың жасы',age:'Бала неше жаста?',young:'3–5 жас',mid:'6–8 жас',old:'9–11 жас',reader:'Кім оқиды?',rParent:'Ата-ана дауыстап',rChild:'Баланың өзі',
@@ -751,7 +767,7 @@ copyT:'Көшірме орталығында басып шығару',copySub:'P
 diyT:'Өз қолыңызбен, сүйіспеншілікпен',diy:['Баламен бірге басып шығарыңыз: «Басып шығару» түймесін өзі бассын.','Парақтарды бүктеп, бүктемені қасықпен не сызғышпен тегістеңіз.','Скобаның орнына бүктемені ашық жіппен не лентамен тігіп, бантик байлаңыз. Тесікті ересек теседі.','Мұқабаны бірге әшелеңіз: фломастер, жапсырма, жылтырақ. «Бояу кітап» стилінде бүкіл кітапты бала бояйды.','Арман бетінде бала өзін салады, ал сіз күнін жазасыз.','Мұқабаның ішіне қолмен бірнеше сөз жазыңыз: «Батыл {name}-ға. Анаңнан сүйіспен».','Ұйықтар алдында әрдайым бір уақытта оқыңыз — бұл сіздің отбасылық дәстүріңізге айналады.'],
 waitT:'Қатты мұқабалы баспа кітап — жақында',waitSub:'Дайын кітап алғыңыз келе ме? Түймені басыңыз — оны қанша отбасы күтетінін білеміз.',waitBtn:'Баспа кітап керек',waitOk:'Рахмет! Сіз күту тізіміндесіз.',waitN:'Күтіп жүргендер: {n}',waitFail:'Бұл терезеде өтінімді жазу мүмкін болмады.',waitEmail:'Email',waitPhone:'Телефон, мысалы +7 701 123 45 67',waitConsent:'Баспа кітап шыққанда маған жазуға келісемін. Байланыс деректері басқаларға берілмейді.',waitNeed:'Email мен телефонды жазып, келісімді белгілеңіз.',payName:'Аты-жөніңіз',payCons:'Офертаны қабылдаймын және деректерді өңдеуге келісемін: аты-жөніңіз Kaspi-дегі төлеміңізді табу үшін қажет.',payNeed:'Аты-жөніңізді жазып, келісімді белгілеңіз.',payNoSave:'Демо-төлем өтті, бірақ бұл терезеде тапсырыс базаға жазылмады.'},
 en:{brand:'Mom, I’m in a fairy tale!',micStart:'Speak instead',micStop:'Stop',micHint:'You can also dictate with the microphone on your phone keyboard, then edit the text.',secT:'How a story shapes your child',sec1T:'It grows self-belief',sec1P:'Children believe stories, especially ones where they are the hero. When a child hears again and again how they coped and were brave and kind, they start to see themselves that way: "I can", "mistakes are OK", "I am loved". They carry these thoughts into adult life.',sec2T:'It helps through hard times',sec2P:"Fear of the dark, a fight with a friend, moving house, a new kindergarten: it's hard for a child to say what they feel. In the story their fear becomes a character they can befriend, and the hero finds a way through. The child lives through the hard moment in a safe story and copes more easily in real life. This approach is called fairy-tale therapy, and child psychologists have used it for a long time.",sec3T:'It stays with them',sec3P:"If you print the story, children reread their own book, take it to kindergarten and to grandma's, and show it to friends. It becomes a little talisman: in a hard moment they open it and remember they've already been brave and coped. Read it together or let them read alone, whatever they like.",secNote:"A story supports your child but doesn't replace a specialist's help if things are very hard.",ageMom:'For mums and adults',nameMom:'Your name',nickMom:'What do your loved ones call you?',sitMom:"What's going on right now? (optional)",s5Mom:'About you',worldQMom:'Tell us about yourself',worldHintMom:'What brings you joy and support, who is around you, your children, favourite places, what you dream of for yourself. These details make the story yours.',worldPhMom:'For example: two daughters, I love the mountains and quiet morning tea, I dream of painting again',refuseMom:"It sounds like things are very hard right now. A story can't replace support from a specialist: please reach out to a psychologist or doctor, and if you have thoughts of harming yourself, call 112. You are not alone.",pnoteMom:'What this story is about',bubble:'Muuum, read me a story about me!',howT:'How it works',b1T:'Your child reads it alone, like a real book',b1P:'Hand over a phone or tablet: pages turn and stars light up around them. Or print an A5 booklet and put it together.',b2T:'Every story ends with a dream',b2P:'On the last page your child draws themselves when the dream comes true. In a week they have a whole shelf of stories where they are the brave hero.',b3T:'A bright ending that explains what matters',b3P:'At the end the hero realises what they learned, in warm, simple words. And before reading you see a short note: what this story teaches and what to talk about with your child. The method is based on fairy-tale therapy and child psychology.',pnoteT:'For the parent: what this story teaches',b4T:'An evening ritual they look forward to',b4P:'Instead of a screen before bed: a story where your child is the hero. Read it together or let them read alone. Start with a free preview.',artNote:'The paintings on this page show the mood of the stories; they are not illustrations made by the service.',heroTitle:'A bedtime story where your child is the hero',heroSub:'Answer a few questions and get a story your child can page through on a phone or tablet — or print as an A5 booklet.',start:'Create a story',free:'Preview your first story for free',sampleNote:'Sample cover',how1:'Answer questions about your child',how2:'AI writes the story using fairy-tale therapy',how3:'Read online or print the booklet',read:'Read online',rLock:'The rest unlocks after payment',rClose:'Close the book',
-feats:["Hero's journey by age",'3 languages','7 styles','Version for Muslim families','Supportive stories for mums','A bright ending with a takeaway'],
+feats:["Hero's journey by age",'3 languages','10 styles','Version for Muslim families','Supportive stories for mums','A bright ending with a takeaway'],
 back:'Back',next:'Next',create:'Create the story',stepOf:'Step {n} of 4',w1:'Who is the story for',w2:'The hero',w3:'What is it about',w3Mom:'What is it about',w4:'Pictures',worldOpt:'optional',thT:"Things from your child's life",thHint:'Add up to 4 photos of what your child loves: a toy, a pet, clothes, their room. They will become part of the story and the pictures.',thAdd:'+ Add a photo',thCap:'Its name or what it is, e.g. Barsik the cat',thOK:'Send these photos to the AI (OpenAI) to weave the things into the story and pictures',thOKD:'Photos are not stored. No people, addresses or documents in the photos, please. Without the tick the AI only sees the captions.',thDel:'Remove',
 s1:'Language and version',storyLang:'Story language',version:'Version',std:'Classic',muslim:'For a Muslim family',
 s2:"Child's age",age:'How old is the child?',young:'3–5 years',mid:'6–8 years',old:'9–11 years',reader:'Who will read?',rParent:'A parent, aloud',rChild:'The child alone',
@@ -780,7 +796,7 @@ const LANGS=[['ru','Русский'],['kk','Қазақша'],['en','English']];
 const THEMES={cope:[['dark','Страх темноты','Қараңғылықтан қорқу','Fear of the dark'],['doctor','Страх врачей','Дәрігерден қорқу','Fear of doctors'],['newplace','Новый садик или школа','Жаңа балабақша не мектеп','New kindergarten or school'],['move','Переезд','Көшу','Moving house'],['sibling','Братик или сестрёнка','Іні не сіңлі','A new sibling'],['friends','Ссора с другом','Доспен ренжісу','Falling out with a friend'],['anger','Злость и истерики','Ашу мен ашушаңдық','Anger and tantrums'],['shy','Стеснительность','Ұялшақтық','Shyness'],['habits','Зубы, сон, еда, гаджеты','Тіс, ұйқы, тамақ, гаджет','Teeth, sleep, food, screens'],['pet','Ушёл питомец','Үй жануары кетті','Losing a pet'],['away','Мама или папа уехали','Анасы не әкесі сапарда','A parent is away']],
 grow:[['brave','Храбрость','Батылдық','Courage'],['mistakes','Право на ошибку','Қателесуге болады',"It's OK to make mistakes"],['curious','Любопытство','Білуге құмарлық','Curiosity'],['money','Деньги и труд','Ақша мен еңбек','Money and work'],['health','Здоровье','Денсаулық','Health'],['bounds','Личные границы','Жеке шекара','Personal boundaries'],['respect','Уважение к старшим','Үлкенді құрметтеу','Respect for elders'],['nature','Забота о животных и природе','Жануарлар мен табиғатқа қамқорлық','Caring for animals and nature'],['kind','Доброта и щедрость','Мейірім мен жомарттық','Kindness and generosity'],['grateful','Счастье и благодарность','Бақыт пен алғыс','Happiness and gratitude'],['confident','Уверенность в себе','Өзіне сену','Self-confidence']]};
 THEMES.mom=[['tired','Усталость и выгорание','Шаршау мен күйіп кету','Tiredness and burnout'],['guilt','Чувство вины «я плохая мама»','«Мен жаман анамын» деген кінә сезімі','Guilt: "I\'m a bad mum"'],['metime','Время и забота о себе','Өзіңе уақыт пен қамқорлық','Time and care for yourself'],['anxiety','Тревога и страхи за детей','Балалар үшін алаңдау мен қорқыныш','Worry and fears for the children'],['selfworth','Принятие себя и самоценность','Өзіңді қабылдау және өз құндылығың','Self-acceptance and self-worth'],['bounds_m','Границы с близкими и родственниками','Жақындармен және туыстармен шекара','Boundaries with family and relatives'],['work','Возвращение к работе и своему делу','Жұмысқа және өз ісіңе оралу','Going back to work and your own path'],['dream_m','Свои мечты и предназначение','Өз армандарың мен мақсатың','Your own dreams and purpose'],['lonely','Одиночество в материнстве','Аналықтағы жалғыздық','Loneliness in motherhood'],['calm','Спокойствие и внутренняя опора','Тыныштық пен ішкі тірек','Calm and inner support']];
-const STYLES=[['kazakh','Казахский сказочный','Қазақ ертегісі','Kazakh fairy tale'],['cartoon3d','3D-мультфильм','3D мультфильм','3D cartoon'],['anime','Аниме','Аниме','Anime'],['watercolor','Акварель','Акварель','Watercolour'],['clay','Пластилин и войлок','Ермексаз бен киіз','Clay and felt'],['coloring','Раскраска','Бояу кітап','Colouring book'],['faceless','Без лиц','Бетсіз','No faces']];
+const STYLES=[['kazakh','Казахский сказочный','Қазақ ертегісі','Kazakh fairy tale'],['kz_felt','Войлок-сырмақ','Киіз-сырмақ','Felt appliqué'],['kz_mini','Степная миниатюра','Дала миниатюрасы','Steppe miniature'],['kz_oyu','Алтын ою','Алтын ою','Golden oyu'],['cartoon3d','3D-мультфильм','3D мультфильм','3D cartoon'],['anime','Аниме','Аниме','Anime'],['watercolor','Акварель','Акварель','Watercolour'],['clay','Пластилин и войлок','Ермексаз бен киіз','Clay and felt'],['coloring','Раскраска','Бояу кітап','Colouring book'],['faceless','Без лиц','Бетсіз','No faces']];
 const SRC=[
 ['Бруно Беттельгейм','Бруно Беттельгейм','Bruno Bettelheim','«О пользе волшебства»','«О пользе волшебства» (The Uses of Enchantment)','The Uses of Enchantment'],
 ['Татьяна Зинкевич-Евстигнеева','Татьяна Зинкевич-Евстигнеева','Tatiana Zinkevich-Evstigneeva','«Основы сказкотерапии», «Практикум по сказкотерапии»','«Основы сказкотерапии», «Практикум по сказкотерапии»','Fundamentals of Fairy Tale Therapy; Fairy Tale Therapy Workshop'],
@@ -799,7 +815,7 @@ const SRC=[
 ['Джозеф Кэмпбелл','Джозеф Кэмпбелл','Joseph Campbell','«Тысячеликий герой»','«Мың бет-бейнелі кейіпкер» (The Hero with a Thousand Faces)','The Hero with a Thousand Faces'],
 ['Наталья Кучиркова','Наталья Кучиркова','Natalia Kucirkova','Исследования персонализированных детских книг','Жекелендірілген балалар кітаптары туралы зерттеулер','Research on personalised children\'s books'],
 ['Казахские народные сказки','Қазақ халық ертегілері','Kazakh folk tales','Культурный слой: образы, имена, ценности','Мәдени қабат: бейнелер, есімдер, құндылықтар','Cultural layer: images, names, values']];
-const PAL={kazakh:{sky:['#f7c95c','#ef8a4f'],gr:'#b8472f',gr2:'#8f3424',ac:'#2f6fa7',orn:'#7a1f12',tree:'#3f7d4a'},cartoon3d:{sky:['#7cc6ff','#d6efff'],gr:'#5cc06c',gr2:'#3f9c50',ac:'#ff8a3d',tree:'#2f8a4a'},anime:{sky:['#ffb3cf','#ffe6f1'],gr:'#8fd3a0',gr2:'#62b67c',ac:'#6a5cff',tree:'#3f9a6a'},watercolor:{sky:['#d9ecfa','#fdf2e4'],gr:'#b7d9ae',gr2:'#93c08a',ac:'#e79a9a',tree:'#79ab7a'},clay:{sky:['#f2cfa8','#fbe8d4'],gr:'#a8784f',gr2:'#86593a',ac:'#3f8a85',tree:'#5f8a45'},coloring:{sky:['#fff','#fff'],gr:'#fff',gr2:'#fff',ac:'#fff',tree:'#fff'},faceless:{sky:['#d4ecf2','#fbf3e3'],gr:'#c4ddb0',gr2:'#9cc489',ac:'#4f9a8f',tree:'#6fa572'}};
+const PAL={kazakh:{sky:['#f7c95c','#ef8a4f'],gr:'#b8472f',gr2:'#8f3424',ac:'#2f6fa7',orn:'#7a1f12',tree:'#3f7d4a'},kz_felt:{sky:['#f7c95c','#ef8a4f'],gr:'#b8472f',gr2:'#8f3424',ac:'#2f6fa7',orn:'#7a1f12',tree:'#3f7d4a'},kz_mini:{sky:['#f7c95c','#ef8a4f'],gr:'#b8472f',gr2:'#8f3424',ac:'#2f6fa7',orn:'#7a1f12',tree:'#3f7d4a'},kz_oyu:{sky:['#1b2a5e','#0e1638'],gr:'#1f3a5a',gr2:'#142844',ac:'#e3b54a',orn:'#e3b54a',tree:'#2f6f6a'},cartoon3d:{sky:['#7cc6ff','#d6efff'],gr:'#5cc06c',gr2:'#3f9c50',ac:'#ff8a3d',tree:'#2f8a4a'},anime:{sky:['#ffb3cf','#ffe6f1'],gr:'#8fd3a0',gr2:'#62b67c',ac:'#6a5cff',tree:'#3f9a6a'},watercolor:{sky:['#d9ecfa','#fdf2e4'],gr:'#b7d9ae',gr2:'#93c08a',ac:'#e79a9a',tree:'#79ab7a'},clay:{sky:['#f2cfa8','#fbe8d4'],gr:'#a8784f',gr2:'#86593a',ac:'#3f8a85',tree:'#5f8a45'},coloring:{sky:['#fff','#fff'],gr:'#fff',gr2:'#fff',ac:'#fff',tree:'#fff'},faceless:{sky:['#d4ecf2','#fbf3e3'],gr:'#c4ddb0',gr2:'#9cc489',ac:'#4f9a8f',tree:'#6fa572'}};
 const SL={ru:{belongs:'Эта книга про {name}',dream:'Моя мечта',dreamSub:'Нарисуй себя, когда мечта сбудется',dreamSubMom:'Запишите или нарисуйте свою мечту',answer:'Мой ответ:',brand:'Мама, я в сказке!',date:'Дата:'},kk:{belongs:'Бұл кітап — {name} туралы',dream:'Менің арманым',dreamSub:'Арманың орындалғанда өзіңді сал',dreamSubMom:'Арманыңызды жазыңыз не салыңыз',answer:'Менің жауабым:',brand:'Анашым, мен ертегідемін!',date:'Күні:'},en:{belongs:'This book is about {name}',dream:'My dream',dreamSub:'Draw yourself when your dream comes true',dreamSubMom:'Write or draw your dream',answer:'My answer:',brand:'Mom, I’m in a fairy tale!',date:'Date:'}};
 const STEP12=['Ordinary world: home, friends, favourite things; use 2-3 real details from the parent','Call to adventure: the problem or task appears as a fairy-tale image','Doubt: the hero feels scared or unwilling and names the feeling in words','Mentor: a wise friend (pet, toy, star) gives a hint but does not solve it','Threshold: the hero decides and steps into the magical world','Trials and friends: first attempt, new friends, a first mistake','Approach: preparing for the main challenge, gathering strength','Main ordeal: the hardest moment, a mistake or fall','Reward: a discovery, new skill or understanding','Road back: the hero tests the new skill on the way home','The hero manages on their own: second attempt, effort, victory by their own strength','Return with the gift: a calm, warm ending at home; the hero says in their own words what they learned'];
 const AGE_STEPS={mom:[0,1,2,3,5,7,10,11],young:[0,1,5,10,11],mid:[0,1,2,3,5,7,10,11],old:[0,1,2,3,4,5,6,7,8,9,10,11]};
@@ -1017,7 +1033,7 @@ async function redrawPic(k,fix){
 // После сборки текст можно править только вручную, картинки не меняются (кисти нет).
 const REGEN_MAX=3,CAST_MAX=4,SHEETS={sheetHero:'hero',sheetThings:'things'};
 const CAST_EN=['The main character does not look right: match the cover and the photo more closely (face, eyes, hair, ears, skin tone, build).','Fix the hair or clothing colours as the parent asks.','Make the objects and companions look exactly like the real things described (shape, colour, details).','Remove anything extra or foreign that was not asked for.'];
-const STYLE_EN={kazakh:'Kazakh folk-art picture book',cartoon3d:'3D animated film',anime:'anime film',watercolor:'watercolour picture book',clay:'plasticine stop-motion',coloring:'black-and-white colouring book',faceless:'minimalist faceless picture book'};
+const STYLE_EN={kazakh:'Kazakh folk-art picture book',kz_felt:'Kazakh felt appliqué',kz_mini:'steppe miniature painting',kz_oyu:'gold Kazakh ornament art',cartoon3d:'3D animated film',anime:'anime film',watercolor:'watercolour picture book',clay:'plasticine stop-motion',coloring:'black-and-white colouring book',faceless:'minimalist faceless picture book'};
 function allDrawn(){const P=(st.story&&st.story.pics)||{};return pageList().every(pg=>{const k=picKey(pg);return!k||st.pics[k]||P[k]})}
 function stage(){if(!st.story||!st.paid)return'free';return st.story.stage||(allDrawn()?'done':'text')}
 function regenLeft(){const s=st.story;return s?(s.regenLeft==null?REGEN_MAX:s.regenLeft):0}
@@ -1210,7 +1226,7 @@ function fit(c,paras,x,y,w,h,max,align,weight){
 function pageList(){const s=st.story,a=st.f.age;return[{k:'cover'},...(a!=='young'?[{k:'intro'}]:[]),...s.pages.map((p,i)=>({k:'story',i})),{k:'question'},{k:'dream'}]}
 function cover(c,im,x,y,w,h){const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,k=Math.max(w/iw,h/ih);c.save();c.beginPath();c.rect(x,y,w,h);c.clip();c.drawImage(im,x+(w-iw*k)/2,y+(h-ih*k)/2,iw*k,ih*k);c.restore()}
 // Оформление страниц (стандарт один, детали — под стиль картинок): бумага под текстом, лента с названием, номер в звёздочке.
-const PAPER={cartoon3d:{bg:'255,251,242',line:'#f2c14e',dec:'stars',rib:'#d94a7e',num:'#ff8a3d'},kazakh:{bg:'253,244,226',line:'#b8472f',dec:'oyu',rib:'#a8321f',num:'#b8472f'},anime:{bg:'255,247,251',line:'#e9a6c6',dec:'sparkle',rib:'#6a5cff',num:'#6a5cff'},watercolor:{bg:'253,250,244',line:'#e2b3a2',dec:'wash',rib:'#c97f86',num:'#c97f86'},clay:{bg:'251,239,224',line:'#a8784f',dec:'dots',rib:'#3f8a85',num:'#3f8a85'},coloring:{bg:'255,255,255',line:'#222',dec:'line',rib:'#fff',num:'#222'},faceless:{bg:'251,248,240',line:'#9cc4b8',dec:'leaf',rib:'#4f9a8f',num:'#4f9a8f'}};
+const PAPER={cartoon3d:{bg:'255,251,242',line:'#f2c14e',dec:'stars',rib:'#d94a7e',num:'#ff8a3d'},kazakh:{bg:'253,244,226',line:'#b8472f',dec:'oyu',rib:'#a8321f',num:'#b8472f'},kz_felt:{bg:'253,244,226',line:'#b8472f',dec:'oyu',rib:'#a8321f',num:'#b8472f'},kz_mini:{bg:'253,244,226',line:'#b8472f',dec:'oyu',rib:'#a8321f',num:'#b8472f'},kz_oyu:{bg:'253,244,226',line:'#b8472f',dec:'oyu',rib:'#a8321f',num:'#b8472f'},anime:{bg:'255,247,251',line:'#e9a6c6',dec:'sparkle',rib:'#6a5cff',num:'#6a5cff'},watercolor:{bg:'253,250,244',line:'#e2b3a2',dec:'wash',rib:'#c97f86',num:'#c97f86'},clay:{bg:'251,239,224',line:'#a8784f',dec:'dots',rib:'#3f8a85',num:'#3f8a85'},coloring:{bg:'255,255,255',line:'#222',dec:'line',rib:'#fff',num:'#222'},faceless:{bg:'251,248,240',line:'#9cc4b8',dec:'leaf',rib:'#4f9a8f',num:'#4f9a8f'}};
 const paperOf=()=>PAPER[st.f.style]||PAPER.cartoon3d;
 let grainPat=null;
 function grain(c){if(!grainPat){const g=document.createElement('canvas');g.width=g.height=140;const x=g.getContext('2d');for(let i=0;i<900;i++){x.fillStyle=`rgba(${Math.random()<.5?'120,90,60':'255,255,255'},${(Math.random()*.06).toFixed(3)})`;x.fillRect(Math.random()*140,Math.random()*140,1+Math.random()*1.5,1)}grainPat=c.createPattern(g,'repeat')}return grainPat}
@@ -1279,12 +1295,12 @@ function render(cv,pg,n,opt={}){
   const base=st.f.age==='young'?27:st.f.age==='mid'?23:20,mx=base+(st.f.reader==='child'?3:0);
   if(pg.k==='cover'){
     if(st.pics&&st.pics.cover){cover(c,st.pics.cover,0,0,600,848);const g=c.createLinearGradient(0,600,0,848);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.45)');c.fillStyle=g;c.fillRect(0,600,600,248)}
-    else{scene(c,'night',P,col,7,848,true);if(st.f.style==='kazakh')orn(c,P,col,826);
+    else{scene(c,'night',P,col,7,848,true);if(/^(kazakh|kz_)/.test(st.f.style))orn(c,P,col,826);
     hero(c,300,470,150,P,col)}
     banner(c,s.title);
     c.font='800 18px Nunito';c.fillStyle=col?'#222':'#fff';c.textAlign='center';c.fillText(L.brand,300,800);
   }else if(pg.k==='intro'){
-    scene(c,'sky',P,col,11,848,false);if(st.f.style==='kazakh')orn(c,P,col,30);
+    scene(c,'sky',P,col,11,848,false);if(/^(kazakh|kz_)/.test(st.f.style))orn(c,P,col,30);
     if(st.pics&&st.pics.cover){c.save();c.beginPath();c.arc(300,330,178,0,7);c.fillStyle='#fff';c.fill();c.beginPath();c.arc(300,330,170,0,7);c.clip();cover(c,st.pics.cover,130,160,340,340*848/600);c.restore()}
     else hero(c,300,330,170,P,col);
     paper(c,50,560,500,180,.95);
@@ -1298,7 +1314,7 @@ function render(cv,pg,n,opt={}){
         c.fillStyle=`rgb(${S.bg})`;c.fillRect(0,0,600,848);const hh=Math.min(py+60,600*ih/iw);cover(c,pic,0,0,600,hh);
         const g=c.createLinearGradient(0,hh-90,0,hh);g.addColorStop(0,`rgba(${S.bg},0)`);g.addColorStop(1,`rgba(${S.bg},1)`);c.fillStyle=g;c.fillRect(0,hh-90,600,90);
       }else cover(c,pic,0,0,600,848)}
-    else{scene(c,sc,P,col,pg.i*3+5,848,sc==='night');if(st.f.style==='kazakh')orn(c,P,col,24);
+    else{scene(c,sc,P,col,pg.i*3+5,848,sc==='night');if(/^(kazakh|kz_)/.test(st.f.style))orn(c,P,col,24);
     const left=pg.i%2===0;hero(c,left?140:460,py-90,70,P,col)}
     paper(c,26,py,548,ph);
     if(!opt.textless)fitCap(c,paras,56,py+26,488,ph-84,mx,600);
@@ -1308,7 +1324,7 @@ function render(cv,pg,n,opt={}){
     if(!opt.textless){const paras=[{t:s.question,cl:'#24182f'}];if(s.question2)paras.push({t:s.question2,cl:'#7a5a8c',it:1});fit(c,paras,56,396,488,200,mx+6,'center',800);
     c.font='700 20px '+FF();c.fillStyle='#7a6a88';c.textAlign='left';c.fillText(L.answer,56,640);c.strokeStyle='#cbbfd8';c.lineWidth=2;for(let y=690;y<800;y+=44){c.beginPath();c.moveTo(56,y);c.lineTo(544,y);c.stroke()}}
   }else{
-    c.fillStyle=col?'#fff':'#fffaf2';c.fillRect(0,0,600,848);if(st.f.style==='kazakh')orn(c,P,col,30);
+    c.fillStyle=col?'#fff':'#fffaf2';c.fillRect(0,0,600,848);if(/^(kazakh|kz_)/.test(st.f.style))orn(c,P,col,30);
     c.font='900 44px '+FF();c.fillStyle=col?'#222':P.ac==='#fff'?'#222':P.ac;c.textAlign='center';c.fillText(L.dream,300,100);
     c.font='600 21px '+FF();c.fillStyle='#6b5b78';c.fillText(st.f.age==='mom'?L.dreamSubMom:L.dreamSub,300,138);
     c.setLineDash([12,10]);c.lineWidth=4;c.strokeStyle=col?'#222':P.ac;rr(c,44,170,512,560,30);c.stroke();c.setLineDash([]);
@@ -1351,7 +1367,7 @@ function startWiz(){st.step=0;if(!st.f.langSet)st.f.lang=st.ui;show('wiz');rende
 ['startBtn','startBtn2'].forEach(id=>$(id).addEventListener('click',()=>{if(NH.name)st.f.name=NH.name;startWiz()}));
 /* ---------- новая главная: тексты (3 языка) ---------- */
 Object.assign(I.ru,{
-nhStyEy:'7 стилей',nhStyT:'Нарисуем так, как нравится вашему ребёнку',nhStyP:'Стиль выбираете в анкете. Это настоящие образцы — один и тот же ребёнок с лисёнком.',
+nhStyEy:'10 стилей',nhStyT:'Нарисуем так, как нравится вашему ребёнку',nhStyP:'Стиль выбираете в анкете. Это настоящие образцы — один и тот же ребёнок с лисёнком.',
 nhEy:'Персональная сказка на ночь',nhH1:'Сегодня ночью к звёздам летит <em>{name}</em>',nhH1n:'Сегодня ночью к звёздам летит <em>ваш ребёнок</em>',
 nhSub:'Ответьте на 4 вопроса — и получите сказку с его именем, его страхами и его мечтой. С картинками, где он сам главный герой.',
 nhFree:'Первые страницы — бесплатно, без регистрации',
@@ -1377,7 +1393,7 @@ nhFinEy:'Детство быстро проходит',nhFinT:'<em>{name}</em> �
 nhPrice:'Первые страницы — <b>бесплатно</b>. Понравится — вся сказка <b>1 990 ₸</b>'
 });
 Object.assign(I.kk,{
-nhStyEy:'7 стиль',nhStyT:'Балаңызға ұнайтындай етіп саламыз',nhStyP:'Стильді сауалнамада таңдайсыз. Бұл нағыз үлгілер — түлкі баласымен бір бала.',
+nhStyEy:'10 стиль',nhStyT:'Балаңызға ұнайтындай етіп саламыз',nhStyP:'Стильді сауалнамада таңдайсыз. Бұл нағыз үлгілер — түлкі баласымен бір бала.',
 nhEy:'Жеке ұйқы алдындағы ертегі',nhH1:'Бүгін түнде жұлдыздарға <em>{name}</em> ұшады',nhH1n:'Бүгін түнде жұлдыздарға <em>сіздің балаңыз</em> ұшады',
 nhSub:'4 сұраққа жауап беріңіз — оның есімі, қорқынышы мен арманы бар ертегі аласыз. Суреттерде басты кейіпкер — баланың өзі.',
 nhFree:'Алғашқы беттер — тегін, тіркелусіз',
@@ -1403,7 +1419,7 @@ nhFinEy:'Балалық шақ тез өтеді',nhFinT:'<em>{name}</em> өз �
 nhPrice:'Алғашқы беттер — <b>тегін</b>. Ұнаса — толық ертегі <b>1 990 ₸</b>'
 });
 Object.assign(I.en,{
-nhStyEy:'7 styles',nhStyT:'We draw it the way your child loves',nhStyP:'You choose the style in the questionnaire. These are real samples — the same child with a little fox.',
+nhStyEy:'10 styles',nhStyT:'We draw it the way your child loves',nhStyP:'You choose the style in the questionnaire. These are real samples — the same child with a little fox.',
 nhEy:'A personal bedtime story',nhH1:'Tonight <em>{name}</em> flies to the stars',nhH1n:'Tonight <em>your child</em> flies to the stars',
 nhSub:'Answer 4 questions and get a story with their name, their fears and their dream — with pictures where they are the hero.',
 nhFree:'The first pages are free, no sign-up',
@@ -1428,6 +1444,31 @@ nhMomEy:'And you, mum?',nhMomT:'A story where you are the heroine',nhMomP:'About
 nhFinEy:'Childhood goes by fast',nhFinT:'<em>{name}</em> is waiting for their story',nhFinTn:'Give your child their <em>"that\'s me!"</em> moment',
 nhPrice:'The first pages are <b>free</b>. If you like it, the whole story is <b>1 990 ₸</b>'
 });
+/* живые картинки: где что мерцает (координаты в % от картинки) */
+const LIVE={
+ astronaut:{s:[0,0,100,42,14],g:[[30,82,40,'rgba(255,200,90,.75)'],[58,30,55,'rgba(255,220,140,.35)']],m:[18,62,48,84,10,'#ffd36a']},
+ bunny:{s:[0,0,100,72,18],g:[[55,26,70,'rgba(255,230,150,.28)']],m:[0,84,100,98,6,'#fff0a0'],v:[80,100,'center']},
+ cloud:{s:[48,48,98,82,5],g:[[62,64,55,'rgba(255,230,160,.45)'],[88,10,30,'rgba(255,210,120,.6)']],m:[0,10,100,60,4,'#ffe7a0']},
+ friend:{s:[52,18,92,50,5],g:[[70,32,45,'rgba(255,240,180,.45)'],[15,25,45,'rgba(255,245,200,.5)']],m:[0,0,60,60,5,'#fff6c8']},
+ granny:{s:[35,50,85,88,5],g:[[58,70,50,'rgba(255,225,150,.45)'],[88,6,30,'rgba(255,200,110,.7)']],m:[0,20,100,60,4,'#ffe7a0']},
+ mama:{s:[40,45,90,80,5],g:[[62,62,50,'rgba(255,230,160,.45)'],[92,12,40,'rgba(255,230,170,.55)']],m:[0,0,100,50,5,'#fff1c0']},
+ together:{s:[45,62,95,92,5],g:[[68,76,50,'rgba(255,225,150,.45)'],[86,12,30,'rgba(255,200,110,.7)']],m:[0,0,100,50,4,'#ffe7a0']},
+ 'p-astro':{s:[0,0,100,100,10],g:[[66,38,30,'rgba(255,230,140,.8)']]},
+ 'p-princess':{g:[[62,12,26,'rgba(255,250,220,.6)']],m:[0,45,100,100,10,'#fff3a0']},
+ 'p-bunny':{s:[5,62,95,100,8],g:[[10,14,16,'rgba(255,190,90,.8)'],[88,20,16,'rgba(255,190,90,.8)'],[48,8,12,'rgba(255,190,90,.7)']]},
+ 'p-cloud':{s:[0,0,100,40,6],g:[[88,48,40,'rgba(255,220,140,.7)']],w:[[30,22],[62,18]]},
+ princess:{s:[40,0,100,30,8],m:[40,0,100,40,8,'#ffcf7a']}
+};
+function lvHTML(k){
+  const c=LIVE[k];if(!c)return'';const r=rng(k.length*31+k.charCodeAt(0));let h='';
+  if(c.v)h+=`<i class="v" style="--u:url(img/home/${k}.jpg);--a:${c.v[0]}%;--b:${c.v[1]}%;--p:${c.v[2]}"></i>`;
+  (c.w||[]).forEach((w,i)=>h+=`<i class="w" style="top:${w[0]}%;--h:${w[1]}%;--d:${34+i*9}s;--l:${-i*14}s"></i>`);
+  (c.g||[]).forEach((g,i)=>h+=`<i class="g" style="left:${g[0]}%;top:${g[1]}%;width:${g[2]}%;aspect-ratio:1;--c:${g[3]};--d:${(3+r()*2.5).toFixed(1)}s;--l:${(-r()*3).toFixed(1)}s"></i>`);
+  if(c.s){const[x0,y0,x1,y1,n]=c.s;for(let i=0;i<n;i++)h+=`<i class="s" style="left:${(x0+r()*(x1-x0)).toFixed(1)}%;top:${(y0+r()*(y1-y0)).toFixed(1)}%;--z:${(6+r()*10).toFixed(0)}px;--d:${(2.2+r()*3).toFixed(1)}s;--l:${(-r()*5).toFixed(1)}s"></i>`}
+  if(c.m){const[x0,y0,x1,y1,n,col]=c.m;for(let i=0;i<n;i++)h+=`<i class="m" style="left:${(x0+r()*(x1-x0)).toFixed(1)}%;top:${(y0+r()*(y1-y0)).toFixed(1)}%;--c:${col};--x:${(r()*60-30).toFixed(0)}px;--y:${(-30-r()*70).toFixed(0)}px;--d:${(4+r()*4).toFixed(1)}s;--l:${(-r()*8).toFixed(1)}s"></i>`}
+  return`<div class="lv" aria-hidden="true">${h}</div>`;
+}
+const lvImg=(k,ext='')=>`<div class="lvw"${ext}><img src="img/home/${k}.jpg" alt="" loading="lazy">${lvHTML(k)}</div>`;
 /* ---------- новая главная: логика ---------- */
 const NH={name:'',page:0,auto:null,user:false,pics:['img/home/p-astro.jpg','img/home/p-princess.jpg','img/home/p-bunny.jpg']};
 function nhName(){return NH.name||{ru:'Айлин',kk:'Айлин',en:'Aylin'}[st.ui]}
@@ -1441,7 +1482,7 @@ function nhRender(){
   $('nhPrice').innerHTML=t('nhPrice');
   $('nhTrust').innerHTML=t('nhTrust').map(x=>`<span>${esc(x)}</span>`).join('');
   $('nhWho').innerHTML=t('nhWho').map(x=>`<span>✦ ${esc(x)}</span>`).join('');
-  $('nhRail').innerHTML=t('nhMe').map(x=>`<figure class="nh-card"><img src="img/home/${x[0]}.jpg" alt="" loading="lazy"><figcaption><q>${esc(x[1])}</q><span>${esc(x[2])}</span></figcaption></figure>`).join('');
+  $('nhRail').innerHTML=t('nhMe').map(x=>`<figure class="nh-card">${lvImg(x[0],' style="border-radius:22px;box-shadow:0 16px 40px rgba(0,0,0,.5)"')}<figcaption><q>${esc(x[1])}</q><span>${esc(x[2])}</span></figcaption></figure>`).join('');
   $('nhPain').innerHTML=t('nhPain').map((x,i)=>`<button type="button" class="nh-pc" data-i2="${i}"><b>${esc(x[3])}</b><i>${esc(x[4])}</i><span>${esc(x[5])}</span><u>${esc(t('nhPainGo'))}</u></button>`).join('');
   const h=t('nhVsH');$('nhVs').innerHTML=[h,...t('nhVs')].map(r=>`<div class="nh-tr">${r.map(c=>`<span>${esc(c)}</span>`).join('')}</div>`).join('');
   $('nhSty').innerHTML=STYLES.map(x=>`<figure class="nh-st"><img src="img/styles/${x[0]}.jpg" alt="" loading="lazy"><figcaption>${esc(lab(x))}</figcaption></figure>`).join('');
@@ -1456,8 +1497,8 @@ function nhSky(anim){
 }
 function nhBuild(){
   const b=$('nhBook');if(!b)return;const n=nhName(),pg=t('nhPages'),f=x=>esc(x).replace(/\{name\}/g,esc(n)),g=k=>esc(t(k,{name:n}));
-  const leaves=[`<div class="nh-face nh-cover"><img src="img/home/p-cloud.jpg" alt=""><b>${g('nhCover')}</b><small>${esc(t('nhCoverS'))}</small></div>`,
-    ...pg.map((p,i)=>`<div class="nh-face nh-page"><img src="${NH.pics[i]}" alt=""><div class="tx">${f(p)}<span class="pn">— ${i+1} —</span></div></div>`),
+  const leaves=[`<div class="nh-face nh-cover"><img src="img/home/p-cloud.jpg" alt="">${lvHTML('p-cloud')}<b>${g('nhCover')}</b><small>${esc(t('nhCoverS'))}</small></div>`,
+    ...pg.map((p,i)=>`<div class="nh-face nh-page">${lvImg(NH.pics[i].slice(9,-4))}<div class="tx">${f(p)}<span class="pn">— ${i+1} —</span></div></div>`),
     `<div class="nh-face nh-end"><b>✦ ✦ ✦</b><div>${g('nhEnd')}</div><div>${g('nhEnd2')}</div></div>`];
   b.innerHTML=leaves.map((h,i)=>`<div class="nh-leaf${i<NH.page?' fl':''}" style="z-index:${leaves.length-i}">${h}<div class="nh-face nh-back"></div></div>`).join('');
   $('nhDots').innerHTML=leaves.map((x,i)=>`<button type="button" aria-label="${i+1}" aria-current="${i===NH.page}" data-p="${i}"></button>`).join('');
@@ -1483,6 +1524,11 @@ function nhStart(goal,theme,age){
 }
 (function(){
   if(!$('nhBook'))return;
+  $('home').querySelector('.nh-hero-art').insertAdjacentHTML('beforeend',lvHTML('astronaut'));
+  $('home').querySelector('.nh-sky').insertAdjacentHTML('beforeend',lvHTML('bunny'));
+  $('home').querySelector('.nh-final-art').insertAdjacentHTML('beforeend',lvHTML('princess'));
+  const mi=$('home').querySelector('.nh-momc img');mi.outerHTML=lvImg('mama',' style="border-radius:28px;max-width:420px;width:100%;margin:0 auto;-webkit-mask-image:radial-gradient(90% 80% at 50% 45%,#000 60%,transparent);mask-image:radial-gradient(90% 80% at 50% 45%,#000 60%,transparent)"');
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){const an=$('nhWvA');if(an)an.remove()}
   $('nhName').addEventListener('input',e=>{NH.name=e.target.value.replace(/\s+/g,' ').trim().slice(0,18);clearTimeout(NH.tn);NH.tn=setTimeout(()=>{nhRender()},250)});
   $('nhBook').addEventListener('click',()=>{nhStop();nhNext()});
   $('nhBook').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();nhStop();nhNext()}});
@@ -1554,7 +1600,7 @@ function thingsLine(f){
 }
 function drawSwatches(){
   const keep=st.f.style,ks=st.story;st.story=ks||{title:'',pages:[{text:'',scene:'steppe'}]};
-  document.querySelectorAll('[data-sw]').forEach(cv=>{st.f.style=cv.dataset.sw;const c=cv.getContext('2d');c.setTransform(.5,0,0,.5,0,0);const P=PAL[st.f.style],col=st.f.style==='coloring';c.fillStyle='#fff';c.fillRect(0,0,600,848);scene(c,'steppe',P,col,3,848,false);if(st.f.style==='kazakh')orn(c,P,col,40);hero(c,300,420,130,P,col)});
+  document.querySelectorAll('[data-sw]').forEach(cv=>{st.f.style=cv.dataset.sw;const c=cv.getContext('2d');c.setTransform(.5,0,0,.5,0,0);const P=PAL[st.f.style],col=st.f.style==='coloring';c.fillStyle='#fff';c.fillRect(0,0,600,848);scene(c,'steppe',P,col,3,848,false);if(/^(kazakh|kz_)/.test(st.f.style))orn(c,P,col,40);hero(c,300,420,130,P,col)});
   st.f.style=keep;st.story=ks;
 }
 $('backBtn').addEventListener('click',()=>{if(st.step>0){st.step--;renderStep()}});
