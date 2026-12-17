@@ -144,52 +144,225 @@ mask-image:linear-gradient(to right,transparent 0,#000 42%),linear-gradient(to t
 .band-in.rev .art{order:0}.art{max-height:460px}
 .cover-wrap{order:-1}}
 </style>
+<style>
+/* ---------- новая главная (17.12.2026): ночное небо, имя-созвездие, живая книга ---------- */
+#home{background:#070a24;padding-bottom:0}
+#home::after{display:none}
+#home .tw{z-index:0}
+.nh{position:relative;z-index:1}
+.nh-in{max-width:1120px;margin:0 auto;padding:0 22px}
+.nh-ey{font-size:12px;letter-spacing:3px;text-transform:uppercase;color:#f6cf6e;font-weight:800}
+.nh-h{font-family:Lora,serif;font-weight:500;line-height:1.12;margin:0;font-size:clamp(30px,6.4vw,52px)}
+.nh-h em{color:#ffd77a;font-style:italic}
+.nh-p{font-family:Andika,Nunito,sans-serif;font-size:17px;line-height:1.55;color:#d6dcfb;margin:0}
+.nh-cta{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:58px;padding:0 34px;border:0;border-radius:999px;background:linear-gradient(180deg,#e2558f,#b8326f);color:#fff;font-weight:800;font-size:18px;cursor:pointer;animation:nhGlow 2.8s ease-in-out infinite}
+.nh-cta::after{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.5) 50%,transparent 65%) no-repeat;background-size:60% 100%;animation:nhShine 3.4s ease-in-out infinite;pointer-events:none}
+.nh-cta:hover{filter:brightness(1.08)}
+.nh-small{font-size:14px;color:#f6cf6e;margin:12px 0 0}
+@keyframes nhGlow{0%,100%{box-shadow:0 0 0 0 rgba(255,140,190,.5),0 10px 30px rgba(226,85,143,.45)}50%{box-shadow:0 0 0 12px rgba(255,140,190,0),0 10px 40px rgba(226,85,143,.7)}}
+@keyframes nhShine{from{background-position:-160% 0}to{background-position:260% 0}}
+@keyframes nhKb{from{transform:scale(1.03)}to{transform:scale(1.15) translateY(-14px)}}
+@keyframes nhRise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+/* hero */
+.nh-hero{position:relative;overflow:hidden;display:flex;flex-direction:column}
+.nh-hero-art{position:relative;width:100%;aspect-ratio:4/5;max-height:72svh;background:url(img/home/astronaut.jpg) center 55%/cover no-repeat;animation:nhKb 24s ease-in-out infinite alternate;transform-origin:50% 20%}
+.nh-hero::before{content:'';position:absolute;left:0;right:0;top:0;height:min(125vw,72svh);z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(7,10,36,.5) 0,rgba(7,10,36,0) 14%,rgba(7,10,36,0) 78%,#070a24 100%)}
+.nh-hero .nh-in{position:relative;z-index:2;width:100%;margin-top:-34px;padding-bottom:44px;text-align:center}
+.nh-hero .nh-ey,.nh-hero .nh-h,.nh-hero .nh-p,.nh-hero .nh-go{animation:nhRise 1.1s ease-out both}
+.nh-hero .nh-h{animation-delay:.25s;margin:12px auto 14px;max-width:13em}
+.nh-hero .nh-p{animation-delay:.5s;max-width:30em;margin:0 auto 24px}
+.nh-hero .nh-go{animation-delay:.75s}
+.nh-trust{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:20px}
+.nh-trust span{font-size:13px;color:#e9edff;border:1px solid rgba(246,207,110,.4);background:rgba(255,255,255,.06);border-radius:999px;padding:6px 12px}
+/* name */
+.nh-name{padding:70px 0 40px;text-align:center}
+.nh-name .nh-h{margin:12px auto 12px;max-width:14em}
+.nh-field{display:flex;gap:8px;max-width:440px;margin:22px auto 0}
+.nh-field input{flex:1;min-width:0;height:58px;border-radius:999px;border:1.5px solid rgba(246,207,110,.6);background:rgba(255,255,255,.08);color:#fff;font:600 19px Andika,Nunito,sans-serif;padding:0 22px;outline:none}
+.nh-field input:focus{border-color:#ffd77a;box-shadow:0 0 0 4px rgba(255,215,122,.2)}
+.nh-field input::placeholder{color:#aab3e6}
+.nh-sky{position:relative;max-width:460px;margin:6px auto 0;aspect-ratio:2/3;border-radius:28px;overflow:hidden;background:url(img/home/bunny.jpg) center/cover;-webkit-mask-image:linear-gradient(180deg,#000 82%,transparent);mask-image:linear-gradient(180deg,#000 82%,transparent)}
+.nh-nsvg{display:block;width:100%;max-width:460px;height:120px;margin:18px auto 0;overflow:visible}
+.nh-nsvg text{font-family:Caveat,cursive;font-weight:700;fill:#fff3c4;fill-opacity:0;stroke:#ffd56a;stroke-width:1.4;stroke-dasharray:1200;stroke-dashoffset:1200;filter:url(#nhGlowF)}
+.nh-nsvg text.go{animation:nhDraw 3.2s ease-out forwards,nhFill 3.6s ease-out forwards}
+@keyframes nhDraw{to{stroke-dashoffset:0}}
+@keyframes nhFill{0%,55%{fill-opacity:0}100%{fill-opacity:1}}
+.nh-who{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:18px}
+.nh-who span{font-size:14px;color:#f3e6c0;background:rgba(255,215,122,.1);border-radius:999px;padding:7px 13px}
+/* book */
+.nh-bookS{padding:60px 0 50px;text-align:center;position:relative;overflow:hidden}
+.nh-bookS::before{content:'';position:absolute;inset:0;background:radial-gradient(60% 40% at 50% 55%,rgba(255,190,90,.16),transparent 70%)}
+.nh-bookS .nh-h{margin:12px auto;max-width:15em}
+.nh-book{position:relative;width:min(340px,84vw);aspect-ratio:3/4.3;margin:34px auto 0;perspective:1800px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.nh-book::after{content:'';position:absolute;left:6%;right:-4%;bottom:-26px;height:30px;background:radial-gradient(closest-side,rgba(0,0,0,.6),transparent);z-index:-1}
+.nh-leaf{position:absolute;inset:0;transform-origin:left center;transform-style:preserve-3d;transition:transform 1.1s cubic-bezier(.3,.1,.2,1),opacity .35s ease .85s}
+.nh-leaf.fl{transform:rotateY(-180deg);opacity:0}
+.nh-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:6px 16px 16px 6px;overflow:hidden;box-shadow:inset 10px 0 18px -8px rgba(0,0,0,.35),0 18px 40px rgba(0,0,0,.5)}
+.nh-back{transform:rotateY(180deg);border-radius:16px 6px 6px 16px;background:#22184a radial-gradient(circle at 20% 30%,rgba(255,215,122,.9) 0 1.5px,transparent 2.5px) 0 0/46px 46px,radial-gradient(circle at 70% 70%,rgba(255,255,255,.7) 0 1px,transparent 2px) 0 0/34px 34px}
+.nh-page{background:#f8eed8;color:#4a2f2a;display:flex;flex-direction:column}
+.nh-page img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.nh-page .tx{flex:1;padding:12px 16px 10px;font:500 16px/1.5 Lora,serif;text-align:left;position:relative}
+.nh-page .tx::first-letter{float:left;font-size:44px;line-height:.9;margin:4px 8px 0 0;color:#b8326f;font-weight:700;text-shadow:1px 1px 0 #e8c46a}
+.nh-page .pn{position:absolute;right:12px;bottom:8px;font-size:12px;color:#a07a5a}
+.nh-cover{background:#1d1650;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:18px;border:3px solid #d9ae52;outline:1px solid #f6dc95;outline-offset:-10px}
+.nh-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.nh-cover b{position:relative;display:block;width:100%;padding:12px 10px;border-radius:12px;background:rgba(122,32,72,.9);border:1.5px solid #f1cc72;color:#fff2d0;font:400 25px/1.15 Kurale,Lora,serif}
+.nh-cover small{position:relative;margin-top:8px;color:#fff;font-size:12px;letter-spacing:2px;text-transform:uppercase;text-shadow:0 1px 6px #000}
+.nh-end{background:linear-gradient(180deg,#2a1d63,#120c36);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:26px;text-align:center;font:500 19px/1.45 Lora,serif}
+.nh-end b{font:700 30px Caveat,cursive;color:#ffd77a}
+.nh-dots{display:flex;justify-content:center;gap:8px;margin-top:44px}
+.nh-dots button{width:10px;height:10px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.3)}
+.nh-dots button[aria-current=true]{background:#ffd77a;width:26px;border-radius:9px}
+.nh-hint{font-size:14px;color:#aab3e6;margin-top:12px}
+.nh-spark{position:absolute;width:10px;height:10px;pointer-events:none;z-index:5;background:#ffe28a;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);filter:drop-shadow(0 0 4px #ffd25a);animation:nhSp 1.1s ease-out forwards}
+@keyframes nhSp{from{opacity:1;transform:translate(0,0) scale(.4) rotate(0)}to{opacity:0;transform:translate(var(--x),var(--y)) scale(1.3) rotate(180deg)}}
+/* это я */
+.nh-me{padding:60px 0 40px}
+.nh-me .nh-h,.nh-me .nh-ey,.nh-me>.nh-in>.nh-p{text-align:center}
+.nh-me .nh-h{margin:12px auto;max-width:15em}
+.nh-rail{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:26px 22px 10px;scrollbar-width:none}
+.nh-rail::-webkit-scrollbar{display:none}
+.nh-card{flex:none;width:min(270px,72vw);scroll-snap-align:center;margin:0}
+.nh-card img{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:22px;box-shadow:0 16px 40px rgba(0,0,0,.5)}
+.nh-card figcaption{padding:14px 4px 0}
+.nh-card q{display:block;font:italic 500 20px/1.3 Lora,serif;color:#ffe6a8;quotes:'«' '»'}
+.nh-card span{display:block;margin-top:6px;font-size:15px;color:#c9d0f2}
+@media(min-width:1100px){.nh-rail{justify-content:center;flex-wrap:wrap}.nh-card{width:200px}}
+/* узнаёте */
+.nh-pain{padding:50px 0}
+.nh-pain .nh-h,.nh-pain .nh-ey{text-align:center}
+.nh-pain .nh-h{margin:12px auto 26px;max-width:14em}
+.nh-pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.nh-pc{display:flex;flex-direction:column;gap:10px;text-align:left;padding:20px;border-radius:22px;border:1px solid rgba(246,207,110,.28);background:rgba(255,255,255,.05);color:#fff;font:inherit;cursor:pointer;transition:transform .2s,border-color .2s}
+.nh-pc:hover{transform:translateY(-3px);border-color:#f6cf6e}
+.nh-pc b{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#f6cf6e}
+.nh-pc i{font:italic 500 18px/1.4 Lora,serif;color:#fff}
+.nh-pc span{font-size:15px;line-height:1.5;color:#c9d0f2}
+.nh-pc u{text-decoration:none;color:#ff9cc6;font-weight:800;font-size:15px;margin-top:auto}
+/* как, зачем, сравнение */
+.nh-how{padding:40px 0}
+.nh-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:24px}
+.nh-steps div{display:flex;gap:14px;align-items:flex-start}
+.nh-steps b{flex:none;width:46px;height:46px;border-radius:50%;border:1.5px solid #f6cf6e;display:grid;place-items:center;font:500 21px Lora,serif;color:#f6cf6e}
+.nh-steps p{margin:10px 0 0;font-weight:700;font-size:17px;color:#fff}
+.nh-how .nh-h,.nh-why .nh-h,.nh-vs .nh-h{font-size:clamp(28px,5vw,40px);text-align:center}
+.nh-why{padding:40px 0}
+.nh-why .why-grid{margin-top:26px}
+.nh-why .why-c{background:rgba(255,255,255,.05);border-color:rgba(246,207,110,.28)}
+.nh-why .why-c h3{font-family:Lora,serif;font-weight:500}
+.nh-vs{padding:40px 0}
+.nh-tbl{max-width:720px;margin:24px auto 0;border-radius:22px;overflow:hidden;border:1px solid rgba(246,207,110,.28)}
+.nh-tr{display:grid;grid-template-columns:minmax(0,1.7fr) repeat(3,minmax(0,1fr));align-items:center;border-top:1px solid rgba(255,255,255,.08)}
+.nh-tr:first-child{border-top:0;background:rgba(255,255,255,.06)}
+.nh-tr>*{padding:12px 8px;font-size:14px;text-align:center;color:#c9d0f2}
+.nh-tr>:first-child{text-align:left;padding-left:16px;color:#fff;font-weight:700}
+.nh-tr>:last-child{background:rgba(226,85,143,.14);color:#ffd77a;font-weight:800}
+.nh-tr:first-child>*{font-weight:800;color:#fff;font-size:13px}
+/* мама */
+.nh-mom{padding:50px 0}
+.nh-momc{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;align-items:center;max-width:980px;margin:0 auto}
+.nh-momc img{width:100%;max-width:420px;margin:0 auto;display:block;aspect-ratio:2/3;object-fit:cover;border-radius:28px;-webkit-mask-image:radial-gradient(90% 80% at 50% 45%,#000 60%,transparent);mask-image:radial-gradient(90% 80% at 50% 45%,#000 60%,transparent)}
+.nh-momc .nh-h{font-size:clamp(28px,5vw,40px);margin:10px 0 12px}
+.nh-ghost{display:inline-flex;align-items:center;min-height:52px;padding:0 26px;margin-top:20px;border-radius:999px;border:1.5px solid #ffd77a;background:transparent;color:#ffd77a;font-weight:800;font-size:17px;cursor:pointer}
+/* финал */
+.nh-final{position:relative;overflow:hidden;padding:110px 0 70px;text-align:center}
+.nh-final-art{position:absolute;inset:0;background:url(img/home/princess.jpg) center 20%/cover;opacity:.5;-webkit-mask-image:linear-gradient(180deg,transparent,#000 30%,#000 60%,transparent);mask-image:linear-gradient(180deg,transparent,#000 30%,#000 60%,transparent)}
+.nh-final .nh-in{position:relative}
+.nh-final .nh-h{margin:10px auto 14px;max-width:14em}
+.nh-price{display:inline-block;margin:6px auto 24px;padding:14px 20px;border-radius:18px;background:rgba(7,10,36,.7);border:1px solid rgba(246,207,110,.4);font-size:16px;color:#fff}
+.nh-price b{color:#ffd77a}
+#home .feats{justify-content:center}
+.nh-note{font-size:13px;color:rgba(255,255,255,.65);max-width:40em;margin:18px auto 0}
+@media(min-width:900px){
+ .nh-hero{min-height:min(100svh,820px);justify-content:center}
+ .nh-hero::before{display:none}
+ .nh-hero .nh-in{margin-top:0}
+ .nh-hero-art{position:absolute;top:20px;bottom:20px;right:max(22px,calc(50% - 560px));left:auto;width:auto;aspect-ratio:2/3;max-height:none;background-position:center;border-radius:32px;box-shadow:0 0 0 1px rgba(246,207,110,.35),0 0 90px rgba(130,150,255,.28);animation:none}
+ .nh-hero::before{background:linear-gradient(90deg,#070a24 30%,rgba(7,10,36,0) 60%)}
+ .nh-hero .nh-in{text-align:left;padding-bottom:0}.nh-hero .nh-h,.nh-hero .nh-p{margin-left:0}.nh-hero .nh-in>*{max-width:520px}.nh-trust{justify-content:flex-start}
+ .nh-momc{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){.nh-leaf{transition:none}}
+</style>
 <section id="home">
-  <div class="hero">
-    <img class="hero-art" src="img/lantern.jpg" alt="">
-    <div class="wrap hero-in"><div class="hero-txt">
-      <h1 data-i="heroTitle">Сказка на ночь, где главный герой — ваш ребёнок</h1>
-      <p data-i="heroSub"></p>
-      <button class="btn" type="button" id="startBtn" data-i="start">Создать сказку</button>
-      <small data-i="free">Первая сказка — бесплатный предпросмотр</small>
-    </div></div>
+ <div class="nh nh-hero">
+  <div class="nh-hero-art" role="img" data-i-al="nhHeroAlt"></div>
+  <div class="nh-in">
+   <div class="nh-ey" data-i="nhEy"></div>
+   <h1 class="nh-h" id="nhH1"></h1>
+   <p class="nh-p" data-i="nhSub"></p>
+   <div class="nh-go"><button class="nh-cta" type="button" id="startBtn" data-i="start">Создать сказку</button>
+   <p class="nh-small" data-i="nhFree"></p></div>
+   <div class="nh-trust" id="nhTrust"></div>
   </div>
-  <div class="wrap how-sec"><div class="how-grid">
-    <div>
-      <h2 data-i="howT">Как это работает</h2>
-      <div class="how">
-        <div><b>1</b><p data-i="how1">Ответьте на вопросы</p></div>
-        <div><b>2</b><p data-i="how2">ИИ пишет сказку</p></div>
-        <div><b>3</b><p data-i="how3">Читайте онлайн или распечатайте книжку</p></div>
-      </div>
-    </div>
-    <div class="cover-wrap"><img class="art" src="img/mirror.jpg" alt=""></div>
-  </div></div>
-  <div class="wrap why">
-    <h2 data-i="secT">Как сказка влияет на ребёнка</h2>
-    <div class="why-grid">
-      <div class="why-c"><svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path fill="#f2c14e" d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z"/></svg><h3 data-i="sec1T"></h3><p data-i="sec1P"></p></div>
-      <div class="why-c"><svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path fill="#f08cb0" d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg><h3 data-i="sec2T"></h3><p data-i="sec2P"></p></div>
-      <div class="why-c"><svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path fill="#f2c14e" d="M20 15.5A8.5 8.5 0 1 1 8.5 4a7 7 0 0 0 11.5 11.5z"/></svg><h3 data-i="sec3T"></h3><p data-i="sec3P"></p></div>
-    </div>
-    <p class="note-w" data-i="secNote"></p>
+ </div>
+
+ <div class="nh nh-name"><div class="nh-in">
+  <div class="nh-ey" data-i="nhNameEy"></div>
+  <h2 class="nh-h" data-i="nhNameT"></h2>
+  <p class="nh-p" data-i="nhNameP"></p>
+  <div class="nh-field"><label for="nhName" class="sr" style="position:absolute;left:-9999px" data-i="nhNameL"></label><input id="nhName" maxlength="18" autocomplete="off" data-ph="nhNamePh"></div>
+  <svg class="nh-nsvg" viewBox="0 0 400 120" aria-hidden="true"><defs><filter id="nhGlowF"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><text id="nhNameSvg" x="200" y="88" text-anchor="middle" font-size="96"></text></svg>
+  <div class="nh-sky" role="img" data-i-al="nhSkyAlt"></div>
+  <div class="nh-who" id="nhWho"></div>
+ </div></div>
+
+ <div class="nh nh-bookS"><div class="nh-in">
+  <div class="nh-ey" data-i="nhBookEy"></div>
+  <h2 class="nh-h" id="nhBookT"></h2>
+  <p class="nh-p" data-i="nhBookP"></p>
+  <div class="nh-book" id="nhBook" role="button" tabindex="0" data-i-al="nhBookAlt"></div>
+  <div class="nh-dots" id="nhDots"></div>
+  <p class="nh-hint" data-i="nhBookHint"></p>
+ </div></div>
+
+ <div class="nh nh-me">
+  <div class="nh-in"><div class="nh-ey" data-i="nhMeEy"></div><h2 class="nh-h" data-i="nhMeT"></h2><p class="nh-p" data-i="nhMeP"></p></div>
+  <div class="nh-rail" id="nhRail"></div>
+ </div>
+
+ <div class="nh nh-pain"><div class="nh-in">
+  <div class="nh-ey" data-i="nhPainEy"></div>
+  <h2 class="nh-h" data-i="nhPainT"></h2>
+  <div class="nh-pgrid" id="nhPain"></div>
+ </div></div>
+
+ <div class="nh nh-how"><div class="nh-in">
+  <h2 class="nh-h" data-i="howT">Как это работает</h2>
+  <div class="nh-steps"><div><b>1</b><p data-i="how1"></p></div><div><b>2</b><p data-i="how2"></p></div><div><b>3</b><p data-i="how3"></p></div></div>
+ </div></div>
+
+ <div class="nh nh-why"><div class="nh-in why">
+  <h2 class="nh-h" data-i="secT">Как сказка влияет на ребёнка</h2>
+  <div class="why-grid">
+   <div class="why-c"><svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path fill="#f2c14e" d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z"/></svg><h3 data-i="sec1T"></h3><p data-i="sec1P"></p></div>
+   <div class="why-c"><svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path fill="#f08cb0" d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg><h3 data-i="sec2T"></h3><p data-i="sec2P"></p></div>
+   <div class="why-c"><svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path fill="#f2c14e" d="M20 15.5A8.5 8.5 0 1 1 8.5 4a7 7 0 0 0 11.5 11.5z"/></svg><h3 data-i="sec3T"></h3><p data-i="sec3P"></p></div>
   </div>
-  <div class="band night"><div class="wrap band-in">
-    <img class="art" src="img/tent.jpg" alt="" loading="lazy">
-    <div class="btxt"><h2 data-i="b1T"></h2><p data-i="b1P"></p></div>
-  </div></div>
-  <div class="band warm"><div class="wrap band-in rev">
-    <img class="art" src="img/dream.jpg" alt="" loading="lazy">
-    <div class="btxt"><h2 data-i="b2T"></h2><p data-i="b2P"></p></div>
-  </div></div>
-  <div class="band deep"><div class="wrap band-in">
-    <div class="artw"><img class="art" src="img/mama.jpg" alt="" loading="lazy"><div class="bubble" data-i="bubble">Мааам, прочитай мне сказку про меня!</div></div>
-    <div class="btxt"><h2 data-i="b3T"></h2><p data-i="b3P"></p><div class="feats" id="feats"></div></div>
-  </div></div>
-  <div class="band forest"><div class="wrap band-in rev">
-    <img class="art" src="img/screen.jpg" alt="" loading="lazy">
-    <div class="btxt"><h2 data-i="b4T"></h2><p data-i="b4P"></p><button class="btn" type="button" id="startBtn2" data-i="start">Создать сказку</button><p class="artnote" data-i="artNote"></p></div>
-  </div></div>
+ </div></div>
+
+ <div class="nh nh-vs"><div class="nh-in">
+  <h2 class="nh-h" data-i="nhVsT"></h2>
+  <div class="nh-tbl" id="nhVs"></div>
+ </div></div>
+
+ <div class="nh nh-mom"><div class="nh-in"><div class="nh-momc">
+  <img src="img/home/mama.jpg" alt="" loading="lazy">
+  <div><div class="nh-ey" data-i="nhMomEy"></div><h2 class="nh-h" data-i="nhMomT"></h2><p class="nh-p" data-i="nhMomP"></p><button class="nh-ghost" type="button" id="nhMomBtn" data-i="nhMomBtn"></button></div>
+ </div></div></div>
+
+ <div class="nh nh-final">
+  <div class="nh-final-art" aria-hidden="true"></div>
+  <div class="nh-in">
+   <div class="nh-ey" data-i="nhFinEy"></div>
+   <h2 class="nh-h" id="nhFinT"></h2>
+   <div class="nh-price" id="nhPrice"></div><br>
+   <button class="nh-cta" type="button" id="startBtn2" data-i="start">Создать сказку</button>
+   <div class="feats" id="feats" style="margin-top:26px"></div>
+   <p class="nh-note" data-i="secNote"></p>
+   <p class="nh-note" data-i="artNote"></p>
+  </div>
+ </div>
 </section>
 
 <style>
@@ -1136,6 +1309,7 @@ function applyUI(){
   document.querySelectorAll('[data-ph]').forEach(e=>{e.placeholder=t(e.dataset.ph);e.setAttribute('aria-label',t(e.dataset.ph))});
   $('feats').innerHTML=t('feats').map(x=>`<span>${esc(x)}</span>`).join('');
   if(typeof careView==='function')careView();
+  if(typeof nhRender==='function')nhRender();
   const k=st.ui==='kk'?1:st.ui==='en'?2:0;
   $('srcList').innerHTML=SRC.map(s=>`<li><b>${esc(s[k])}</b>${esc(s[k+3])}</li>`).join('');
   drawDemo();
@@ -1156,8 +1330,146 @@ function markLast(){try{if(st.sid&&!$('res').hidden)localStorage.setItem('skz-la
 function show(id){for(const s of ['home','wiz','my'])if(s===id)try{localStorage.removeItem('skz-last')}catch(e){}
   for(const s of ['home','wiz','gen','res','my'])$(s).hidden=s!==id;if(id==='res')setTimeout(markLast);const src=document.querySelector('.src');if(src)src.hidden=id!=='home';window.scrollTo(0,0)}
 function startWiz(){st.step=0;if(!st.f.langSet)st.f.lang=st.ui;show('wiz');renderStep();if(!ACC.sess)session(true).then(x=>{if(x&&!$('wiz').hidden)renderStep()})}
-$('startBtn').addEventListener('click',startWiz);
-$('startBtn2').addEventListener('click',startWiz);
+['startBtn','startBtn2'].forEach(id=>$(id).addEventListener('click',()=>{if(NH.name)st.f.name=NH.name;startWiz()}));
+/* ---------- новая главная: тексты (3 языка) ---------- */
+Object.assign(I.ru,{
+nhEy:'Персональная сказка на ночь',nhH1:'Сегодня ночью к звёздам летит <em>{name}</em>',nhH1n:'Сегодня ночью к звёздам летит <em>ваш ребёнок</em>',
+nhSub:'Ответьте на 4 вопроса — и получите сказку с его именем, его страхами и его мечтой. С картинками, где он сам главный герой.',
+nhFree:'Первые страницы — бесплатно, без регистрации',
+nhTrust:['4 вопроса · 5 минут','Ребёнок читает сам','Русский · Қазақша · English','По методике сказкотерапии'],
+nhHeroAlt:'Мальчик в кровати смотрит, как из его книги вылетает он сам — астронавт среди планет',
+nhNameEy:'Попробуйте прямо сейчас',nhNameT:'Как зовут героя?',nhNameP:'Напишите имя — и на небе зажжётся новое созвездие.',nhNameL:'Имя героя',nhNamePh:'Имя ребёнка',
+nhSkyAlt:'Малыш с плюшевым зайцем показывает на созвездие: заяц в цилиндре и с тросточкой',
+nhWho:['Ребёнок','Его любимая игрушка','Мама — в детстве'],
+nhBookEy:'Полистайте',nhBookT:'Так выглядит сказка, где герой — <em>{name}</em>',nhBookTn:'Так выглядит <em>сказка про вашего ребёнка</em>',
+nhBookP:'Каждый раз — новый сюжет, свои картинки и имя на обложке.',nhBookHint:'Нажмите на книгу, чтобы перелистнуть',nhBookAlt:'Пример книги: нажмите, чтобы перелистнуть страницу',
+nhCover:'{name} и Звёздная ночь',nhCoverS:'сказка на ночь',
+nhPages:['Сегодня {name} летит к звёздам. Ракета пахнет ванилью, а Луна машет рукой: «Привет, капитан!»','В саду светлячков {name} кружится в бальном платье — или в плаще рыцаря. В сказке можно быть кем захочешь.','Любимый Зайка надевает цилиндр, берёт тросточку и кланяется: «{name}, разрешите пригласить вас на звёздный мост?»'],
+nhEnd:'Конец? Нет — это только начало.',nhEnd2:'Следующую сказку {name} выберет сам.',
+nhMeEy:'Ради этого момента',nhMeT:'«Мама, это же я!»',nhMeP:'Ребёнок видит себя на обложке — в своей кофте, со своей игрушкой. И просит читать ещё и ещё.',
+nhMe:[['cloud','Мама, это же я!','Ребёнок узнаёт себя на обложке'],['friend','Смотри, это я в книжке!','Печатную книжку несут в садик'],['together','Мы вдвоём в сказке','Мама и ребёнок — герои одной истории'],['granny','Бабушка, а ты была такой?','Подарок, который соединяет поколения'],['mama','Это я… маленькая','Сказка для мамы о ней самой']],
+nhPainEy:'Узнаёте свой вечер?',nhPainT:'Сказка помогает там, где слова не работают',
+nhPain:[['cope','dark','','Страх темноты','«Проверь под кроватью», «оставь свет», «посиди ещё»… и вы засыпаете на полу в детской.','Страх становится смешным персонажем, с которым герой знакомится — и он уменьшается.'],['cope','sibling','','Братик или сестрёнка','Вы кормите малыша, а старший лезет на колени: «Унеси его обратно».','Герой узнаёт: любви хватает на всех, и его место рядом с мамой никуда не делось.'],['cope','newplace','','Новый садик или школа','У двери садика слёзы и «не уходи!». Вы уходите с комом в горле.','Герой шаг за шагом проходит этот день — и находит в новом месте своё.'],['grow','mistakes','','Боится ошибиться','Над домашкой слёзы: «у меня ничего не получается».','Герой ошибается, пробует снова — и узнаёт, что ошибка — это шаг, а не провал.'],['cope','guilt','mom','Вам тоже трудно','Вечером вы прокручиваете день и думаете: «я плохая мама».','Сказка о вас самой — мягкая поддержка и тёплые слова, которых не хватало.']],
+nhPainGo:'Сказка про это →',
+nhVsT:'Почему не мультик и не обычная книжка',nhVsH:['','Мультик','Обычная книжка','Наша сказка'],
+nhVs:[['Про его ситуацию','—','—','✓'],['Он сам — главный герой','—','—','✓'],['Без экрана перед сном','—','✓','✓'],['По методике сказкотерапии','—','иногда','✓']],
+nhMomEy:'А вам, мама?',nhMomT:'Сказка, где главная героиня — вы',nhMomP:'Про усталость, вину, мечту, которую отложили на потом. Иногда маме тоже нужно, чтобы ей рассказали сказку.',nhMomBtn:'Сказка для себя',
+nhFinEy:'Детство быстро проходит',nhFinT:'<em>{name}</em> ждёт свою сказку',nhFinTn:'Подарите ребёнку момент <em>«это я!»</em>',
+nhPrice:'Первые страницы — <b>бесплатно</b>. Понравится — вся сказка <b>1 990 ₸</b>'
+});
+Object.assign(I.kk,{
+nhEy:'Жеке ұйқы алдындағы ертегі',nhH1:'Бүгін түнде жұлдыздарға <em>{name}</em> ұшады',nhH1n:'Бүгін түнде жұлдыздарға <em>сіздің балаңыз</em> ұшады',
+nhSub:'4 сұраққа жауап беріңіз — оның есімі, қорқынышы мен арманы бар ертегі аласыз. Суреттерде басты кейіпкер — баланың өзі.',
+nhFree:'Алғашқы беттер — тегін, тіркелусіз',
+nhTrust:['4 сұрақ · 5 минут','Бала өзі оқиды','Русский · Қазақша · English','Ертегі-терапия әдісімен'],
+nhHeroAlt:'Төсектегі бала кітабынан ғарышкер болып ұшып шыққан өзін көріп тұр',
+nhNameEy:'Дәл қазір байқап көріңіз',nhNameT:'Кейіпкердің есімі кім?',nhNameP:'Есімді жазыңыз — аспанда жаңа шоқжұлдыз жанады.',nhNameL:'Кейіпкердің есімі',nhNamePh:'Баланың есімі',
+nhSkyAlt:'Ойыншық қоянын құшақтаған бала шоқжұлдызды көрсетіп тұр: қалпақ киген, таяқ ұстаған қоян',
+nhWho:['Бала','Оның сүйікті ойыншығы','Ана — бала кезінде'],
+nhBookEy:'Парақтап көріңіз',nhBookT:'<em>{name}</em> туралы ертегі осындай болады',nhBookTn:'<em>Балаңыз туралы ертегі</em> осындай болады',
+nhBookP:'Әр жолы — жаңа сюжет, өз суреттері және мұқабада өз есімі.',nhBookHint:'Парақтау үшін кітапты басыңыз',nhBookAlt:'Кітап үлгісі: парақтау үшін басыңыз',
+nhCover:'{name} және Жұлдызды түн',nhCoverS:'ұйқы алдындағы ертегі',
+nhPages:['Бүгін {name} жұлдыздарға ұшады. Зымыран ваниль иісін береді, ал Ай қол бұлғайды: «Сәлем, капитан!»','Жарқанаттар бағында {name} бал көйлегімен — не батыр шапанымен — билейді. Ертегіде кім болғың келсе, сол боласың.','Сүйікті Қоянжан қалпағын киіп, таяғын алып, иіліп сәлем береді: «{name}, жұлдызды көпірге шақыруға рұқсат етіңіз!»'],
+nhEnd:'Соңы ма? Жоқ — бұл енді ғана басы.',nhEnd2:'Келесі ертегіні {name} өзі таңдайды.',
+nhMeEy:'Осы сәт үшін',nhMeT:'«Анашым, бұл менмін ғой!»',nhMeP:'Бала мұқабада өзін көреді — өз киімімен, өз ойыншығымен. Және тағы-тағы оқуды сұрайды.',
+nhMe:[['cloud','Анашым, бұл менмін ғой!','Бала мұқабадан өзін таниды'],['friend','Қара, кітапта менмін!','Басылған кітапшаны балабақшаға алып барады'],['together','Екеуміз ертегідеміз','Ана мен бала — бір оқиғаның кейіпкерлері'],['granny','Әже, сен де осындай болдың ба?','Ұрпақтарды жалғайтын сыйлық'],['mama','Бұл мен… кішкентай кезім','Ананың өзі туралы ертегі']],
+nhPainEy:'Өз кешіңізді танисыз ба?',nhPainT:'Сөз жетпеген жерде ертегі көмектеседі',
+nhPain:[['cope','dark','','Қараңғылықтан қорқу','«Төсектің астын қара», «шамды сөндірме», «тағы отыра тұршы»… сіз балалар бөлмесінде еденде ұйықтап қаласыз.','Қорқыныш күлкілі кейіпкерге айналады, батыр онымен танысады — және ол кішірейеді.'],['cope','sibling','','Інісі не сіңлісі','Сіз кішкентайды тамақтандырып отырсыз, ал үлкені тізеңізге өрмелейді: «Оны кері апарып таста».','Батыр біледі: махаббат бәріне жетеді, анасының қасындағы оның орны еш жоғалған жоқ.'],['cope','newplace','','Жаңа балабақша не мектеп','Балабақша есігінде көз жас пен «кетпеші!». Сіз көңіліңіз құлазып кетесіз.','Батыр бұл күнді қадам-қадаммен өтеді — және жаңа жерден өзінікін табады.'],['grow','mistakes','','Қателесуден қорқады','Үй тапсырмасының үстінде көз жас: «менен ештеңе шықпайды».','Батыр қателеседі, қайта байқайды — және қате дегеніміз құлау емес, қадам екенін біледі.'],['cope','guilt','mom','Сізге де қиын','Кешке күнді еске алып: «мен жаман анамын» деп ойлайсыз.','Сіз туралы ертегі — жұмсақ қолдау және жетпей жүрген жылы сөздер.']],
+nhPainGo:'Осы туралы ертегі →',
+nhVsT:'Неге мультфильм емес және кәдімгі кітап емес',nhVsH:['','Мультфильм','Кәдімгі кітап','Біздің ертегі'],
+nhVs:[['Дәл оның жағдайы туралы','—','—','✓'],['Басты кейіпкер — өзі','—','—','✓'],['Ұйқы алдында экрансыз','—','✓','✓'],['Ертегі-терапия әдісімен','—','кейде','✓']],
+nhMomEy:'Ал сізге ше, анашым?',nhMomT:'Басты кейіпкері — сіз болатын ертегі',nhMomP:'Шаршау, кінә сезімі, кейінге қалдырған арман туралы. Кейде анаға да ертегі айтып беру керек.',nhMomBtn:'Өзім үшін ертегі',
+nhFinEy:'Балалық шақ тез өтеді',nhFinT:'<em>{name}</em> өз ертегісін күтіп отыр',nhFinTn:'Балаңызға <em>«бұл менмін!»</em> сәтін сыйлаңыз',
+nhPrice:'Алғашқы беттер — <b>тегін</b>. Ұнаса — толық ертегі <b>1 990 ₸</b>'
+});
+Object.assign(I.en,{
+nhEy:'A personal bedtime story',nhH1:'Tonight <em>{name}</em> flies to the stars',nhH1n:'Tonight <em>your child</em> flies to the stars',
+nhSub:'Answer 4 questions and get a story with their name, their fears and their dream — with pictures where they are the hero.',
+nhFree:'The first pages are free, no sign-up',
+nhTrust:['4 questions · 5 minutes','Kids can read it alone','Русский · Қазақша · English','Based on fairy-tale therapy'],
+nhHeroAlt:'A boy in bed watches himself fly out of his book as an astronaut among the planets',
+nhNameEy:'Try it right now',nhNameT:"What's the hero's name?",nhNameP:'Type a name and a new constellation lights up in the sky.',nhNameL:"Hero's name",nhNamePh:"Child's name",
+nhSkyAlt:'A toddler with a plush bunny points at a constellation: the bunny in a top hat with a cane',
+nhWho:['Your child','Their favourite toy','Mum as a little girl'],
+nhBookEy:'Flip through it',nhBookT:'This is what a story about <em>{name}</em> looks like',nhBookTn:'This is what <em>a story about your child</em> looks like',
+nhBookP:'A new plot every time, its own pictures and their name on the cover.',nhBookHint:'Tap the book to turn the page',nhBookAlt:'Sample book: tap to turn the page',
+nhCover:'{name} and the Starry Night',nhCoverS:'a bedtime story',
+nhPages:['Tonight {name} flies to the stars. The rocket smells of vanilla, and the Moon waves: "Hello, captain!"','In the garden of fireflies {name} twirls in a ball gown — or a knight\'s cloak. In a story you can be anyone.','Beloved Bunny puts on a top hat, takes a cane and bows: "{name}, may I invite you onto the bridge of stars?"'],
+nhEnd:"The end? No — it's only the beginning.",nhEnd2:'{name} gets to choose the next story.',
+nhMeEy:'It is all for this moment',nhMeT:'"Mum, that\'s me!"',nhMeP:'Your child sees themselves on the cover — in their own jumper, with their own toy. And asks to read it again and again.',
+nhMe:[['cloud',"Mum, that's me!",'A child recognises themselves on the cover'],['friend',"Look, I'm in the book!",'The printed book goes to kindergarten'],['together','We are both in the story','Mum and child — heroes of one tale'],['granny','Grandma, were you like this?','A gift that connects generations'],['mama',"It's me… as a little girl",'A story for mum about herself']],
+nhPainEy:'Sound like your evenings?',nhPainT:'A story helps where words fail',
+nhPain:[['cope','dark','','Fear of the dark','"Check under the bed", "leave the light on", "stay a bit longer"… and you fall asleep on the nursery floor.','The fear becomes a funny character the hero gets to know — and it shrinks.'],['cope','sibling','','A new sibling',"You're feeding the baby and the older one climbs onto your lap: \"Take it back\".",'The hero learns there is enough love for everyone, and their place next to mum is still theirs.'],['cope','newplace','','New kindergarten or school','Tears at the door and "don\'t go!". You leave with a lump in your throat.','The hero goes through the day step by step — and finds something of their own in the new place.'],['grow','mistakes','','Afraid of mistakes','Tears over homework: "I can\'t do anything right".','The hero makes a mistake, tries again — and learns a mistake is a step, not a failure.'],['cope','guilt','mom','It is hard for you too','In the evening you replay the day and think: "I\'m a bad mum".','A story about you — gentle support and the warm words you have been missing.']],
+nhPainGo:'A story about this →',
+nhVsT:'Why not a cartoon or an ordinary book',nhVsH:['','Cartoon','Ordinary book','Our story'],
+nhVs:[['About their situation','—','—','✓'],['They are the hero','—','—','✓'],['No screen before bed','—','✓','✓'],['Based on fairy-tale therapy','—','sometimes','✓']],
+nhMomEy:'And you, mum?',nhMomT:'A story where you are the heroine',nhMomP:'About tiredness, guilt, the dream you put off for later. Sometimes mums need a story told to them too.',nhMomBtn:'A story for me',
+nhFinEy:'Childhood goes by fast',nhFinT:'<em>{name}</em> is waiting for their story',nhFinTn:'Give your child their <em>"that\'s me!"</em> moment',
+nhPrice:'The first pages are <b>free</b>. If you like it, the whole story is <b>1 990 ₸</b>'
+});
+/* ---------- новая главная: логика ---------- */
+const NH={name:'',page:0,auto:null,user:false,pics:['img/home/p-astro.jpg','img/home/p-princess.jpg','img/home/p-bunny.jpg']};
+function nhName(){return NH.name||{ru:'Айлин',kk:'Айлин',en:'Aylin'}[st.ui]}
+function nhHtml(k,n){return t(k,{name:esc(n)})}
+function nhRender(){
+  if(!$('nhH1'))return;
+  const n=NH.name;
+  $('nhH1').innerHTML=n?nhHtml('nhH1',n):t('nhH1n');
+  $('nhBookT').innerHTML=nhHtml('nhBookT',nhName());
+  $('nhFinT').innerHTML=n?nhHtml('nhFinT',n):t('nhFinTn');
+  $('nhPrice').innerHTML=t('nhPrice');
+  $('nhTrust').innerHTML=t('nhTrust').map(x=>`<span>${esc(x)}</span>`).join('');
+  $('nhWho').innerHTML=t('nhWho').map(x=>`<span>✦ ${esc(x)}</span>`).join('');
+  $('nhRail').innerHTML=t('nhMe').map(x=>`<figure class="nh-card"><img src="img/home/${x[0]}.jpg" alt="" loading="lazy"><figcaption><q>${esc(x[1])}</q><span>${esc(x[2])}</span></figcaption></figure>`).join('');
+  $('nhPain').innerHTML=t('nhPain').map((x,i)=>`<button type="button" class="nh-pc" data-i2="${i}"><b>${esc(x[3])}</b><i>${esc(x[4])}</i><span>${esc(x[5])}</span><u>${esc(t('nhPainGo'))}</u></button>`).join('');
+  const h=t('nhVsH');$('nhVs').innerHTML=[h,...t('nhVs')].map(r=>`<div class="nh-tr">${r.map(c=>`<span>${esc(c)}</span>`).join('')}</div>`).join('');
+  document.querySelectorAll('[data-i-al]').forEach(e=>e.setAttribute('aria-label',t(e.dataset.iAl)));
+  nhSky(false);nhBuild();
+}
+function nhSky(anim){
+  const el=$('nhNameSvg');if(!el)return;const n=nhName();
+  el.textContent=n;el.setAttribute('font-size',Math.max(52,Math.min(104,Math.round(560/Math.max(n.length,4)))));
+  if(n.length>9)el.setAttribute('textLength','360');else el.removeAttribute('textLength');
+  el.classList.remove('go');void el.getBBox;requestAnimationFrame(()=>el.classList.add('go'));
+}
+function nhBuild(){
+  const b=$('nhBook');if(!b)return;const n=nhName(),pg=t('nhPages'),f=x=>esc(x).replace(/\{name\}/g,esc(n)),g=k=>esc(t(k,{name:n}));
+  const leaves=[`<div class="nh-face nh-cover"><img src="img/home/p-cloud.jpg" alt=""><b>${g('nhCover')}</b><small>${esc(t('nhCoverS'))}</small></div>`,
+    ...pg.map((p,i)=>`<div class="nh-face nh-page"><img src="${NH.pics[i]}" alt=""><div class="tx">${f(p)}<span class="pn">— ${i+1} —</span></div></div>`),
+    `<div class="nh-face nh-end"><b>✦ ✦ ✦</b><div>${g('nhEnd')}</div><div>${g('nhEnd2')}</div></div>`];
+  b.innerHTML=leaves.map((h,i)=>`<div class="nh-leaf${i<NH.page?' fl':''}" style="z-index:${leaves.length-i}">${h}<div class="nh-face nh-back"></div></div>`).join('');
+  $('nhDots').innerHTML=leaves.map((x,i)=>`<button type="button" aria-label="${i+1}" aria-current="${i===NH.page}" data-p="${i}"></button>`).join('');
+}
+function nhSparks(){
+  const b=$('nhBook'),r=b.offsetHeight;
+  for(let i=0;i<16;i++){const s=document.createElement('i');s.className='nh-spark';s.style.left=(b.offsetWidth-6)+'px';s.style.top=(Math.random()*r)+'px';s.style.setProperty('--x',(-40-Math.random()*160)+'px');s.style.setProperty('--y',(Math.random()*120-60)+'px');s.style.animationDelay=(Math.random()*.4)+'s';b.appendChild(s);setTimeout(()=>s.remove(),1700)}
+}
+function nhGo(p){
+  const leaves=[...$('nhBook').querySelectorAll('.nh-leaf')],N=leaves.length;
+  if(p>=N)p=0;
+  if(p>NH.page)nhSparks();
+  NH.page=p;leaves.forEach((l,i)=>l.classList.toggle('fl',i<p));
+  $('nhDots').querySelectorAll('button').forEach((d,i)=>d.setAttribute('aria-current',i===p));
+}
+function nhNext(){const N=$('nhBook').querySelectorAll('.nh-leaf').length;nhGo(NH.page+1>=N?0:NH.page+1)}
+function nhStop(){NH.user=true;clearInterval(NH.auto)}
+function nhStart(goal,theme,age){
+  if(NH.name)st.f.name=NH.name;
+  if(age==='mom')st.f.age='mom';else if(st.f.age==='mom')st.f.age='young';
+  if(goal)st.f.goal=goal;if(theme)st.f.theme=theme;
+  track('start');startWiz();
+}
+(function(){
+  if(!$('nhBook'))return;
+  $('nhName').addEventListener('input',e=>{NH.name=e.target.value.replace(/\s+/g,' ').trim().slice(0,18);clearTimeout(NH.tn);NH.tn=setTimeout(()=>{nhRender()},250)});
+  $('nhBook').addEventListener('click',()=>{nhStop();nhNext()});
+  $('nhBook').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();nhStop();nhNext()}});
+  $('nhDots').addEventListener('click',e=>{const p=e.target.dataset.p;if(p!=null){nhStop();nhGo(+p)}});
+  $('nhPain').addEventListener('click',e=>{const c=e.target.closest('.nh-pc');if(!c)return;const x=t('nhPain')[+c.dataset.i2];nhStart(x[0],x[1],x[2])});
+  $('nhMomBtn').addEventListener('click',()=>nhStart('','tired','mom'));
+  const rm=matchMedia('(prefers-reduced-motion: reduce)');
+  if('IntersectionObserver' in window)new IntersectionObserver(es=>es.forEach(en=>{clearInterval(NH.auto);if(en.isIntersecting&&!NH.user&&!rm.matches)NH.auto=setInterval(nhNext,3400)}),{threshold:.5}).observe($('nhBook'));
+})();
 $('logo').addEventListener('click',()=>show('home'));
 
 /* ---------- wizard ---------- */
