@@ -146,7 +146,7 @@ mask-image:linear-gradient(to right,transparent 0,#000 42%),linear-gradient(to t
 </style>
 <style>
 /* ---------- новая главная (17.12.2026): ночное небо, имя-созвездие, живая книга ---------- */
-#home{background:#070a24;padding-bottom:0}
+#home{background:#070a24;padding-bottom:0;overflow:clip}
 #home::after{display:none}
 #home .tw{z-index:0}
 .nh{position:relative;z-index:1}
@@ -190,10 +190,20 @@ mask-image:linear-gradient(to right,transparent 0,#000 42%),linear-gradient(to t
 .nh-who{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:18px}
 .nh-who span{font-size:14px;color:#f3e6c0;background:rgba(255,215,122,.1);border-radius:999px;padding:7px 13px}
 /* book */
-.nh-bookS{padding:60px 0 50px;text-align:center;position:relative;overflow:hidden}
+.nh-bookS{text-align:center;position:relative;height:calc(100svh + 260svh)}
+.nh-stick{position:sticky;top:0;height:100svh;display:flex;flex-direction:column;justify-content:center;overflow:clip;padding:20px 0}
 .nh-bookS::before{content:'';position:absolute;inset:0;background:radial-gradient(60% 40% at 50% 55%,rgba(255,190,90,.16),transparent 70%)}
-.nh-bookS .nh-h{margin:12px auto;max-width:15em}
-.nh-book{position:relative;width:min(340px,84vw);aspect-ratio:3/4.3;margin:34px auto 0;perspective:1800px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.nh-bookS .nh-h{margin:8px auto;max-width:15em;font-size:clamp(26px,5.4vw,44px)}
+/* стили */
+.nh-sty{padding:50px 0 30px;text-align:center}
+.nh-sty .nh-h{margin:10px auto 10px;max-width:15em}
+.nh-srail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:24px 22px 8px;scrollbar-width:none}
+.nh-srail::-webkit-scrollbar{display:none}
+.nh-st{flex:none;width:min(170px,42vw);scroll-snap-align:center;margin:0}
+.nh-st img{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:18px;box-shadow:0 0 0 1px rgba(246,207,110,.35),0 12px 30px rgba(0,0,0,.45)}
+.nh-st figcaption{margin-top:10px;font-weight:800;font-size:15px;color:#fff}
+@media(min-width:1100px){.nh-srail{justify-content:center}}
+.nh-book{position:relative;width:min(340px,84vw,calc((100svh - 250px)*.7));aspect-ratio:3/4.3;margin:22px auto 0;perspective:1800px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .nh-book::after{content:'';position:absolute;left:6%;right:-4%;bottom:-26px;height:30px;background:radial-gradient(closest-side,rgba(0,0,0,.6),transparent);z-index:-1}
 .nh-leaf{position:absolute;inset:0;transform-origin:left center;transform-style:preserve-3d;transition:transform 1.1s cubic-bezier(.3,.1,.2,1),opacity .35s ease .85s}
 .nh-leaf.fl{transform:rotateY(-180deg);opacity:0}
@@ -210,7 +220,7 @@ mask-image:linear-gradient(to right,transparent 0,#000 42%),linear-gradient(to t
 .nh-cover small{position:relative;margin-top:8px;color:#fff;font-size:12px;letter-spacing:2px;text-transform:uppercase;text-shadow:0 1px 6px #000}
 .nh-end{background:linear-gradient(180deg,#2a1d63,#120c36);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:26px;text-align:center;font:500 19px/1.45 Lora,serif}
 .nh-end b{font:700 30px Caveat,cursive;color:#ffd77a}
-.nh-dots{display:flex;justify-content:center;gap:8px;margin-top:44px}
+.nh-dots{display:flex;justify-content:center;gap:8px;margin-top:34px}
 .nh-dots button{width:10px;height:10px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.3)}
 .nh-dots button[aria-current=true]{background:#ffd77a;width:26px;border-radius:9px}
 .nh-hint{font-size:14px;color:#aab3e6;margin-top:12px}
@@ -307,14 +317,22 @@ mask-image:linear-gradient(to right,transparent 0,#000 42%),linear-gradient(to t
   <div class="nh-who" id="nhWho"></div>
  </div></div>
 
- <div class="nh nh-bookS"><div class="nh-in">
+ <div class="nh nh-bookS" id="nhBookS"><div class="nh-stick"><div class="nh-in">
   <div class="nh-ey" data-i="nhBookEy"></div>
   <h2 class="nh-h" id="nhBookT"></h2>
   <p class="nh-p" data-i="nhBookP"></p>
   <div class="nh-book" id="nhBook" role="button" tabindex="0" data-i-al="nhBookAlt"></div>
   <div class="nh-dots" id="nhDots"></div>
   <p class="nh-hint" data-i="nhBookHint"></p>
- </div></div>
+ </div></div></div>
+
+ <div class="nh nh-sty"><div class="nh-in">
+  <div class="nh-ey" data-i="nhStyEy"></div>
+  <h2 class="nh-h" data-i="nhStyT"></h2>
+  <p class="nh-p" data-i="nhStyP"></p>
+ </div>
+ <div class="nh-srail" id="nhSty"></div>
+ </div>
 
  <div class="nh nh-me">
   <div class="nh-in"><div class="nh-ey" data-i="nhMeEy"></div><h2 class="nh-h" data-i="nhMeT"></h2><p class="nh-p" data-i="nhMeP"></p></div>
@@ -1333,6 +1351,7 @@ function startWiz(){st.step=0;if(!st.f.langSet)st.f.lang=st.ui;show('wiz');rende
 ['startBtn','startBtn2'].forEach(id=>$(id).addEventListener('click',()=>{if(NH.name)st.f.name=NH.name;startWiz()}));
 /* ---------- новая главная: тексты (3 языка) ---------- */
 Object.assign(I.ru,{
+nhStyEy:'7 стилей',nhStyT:'Нарисуем так, как нравится вашему ребёнку',nhStyP:'Стиль выбираете в анкете. Это настоящие образцы — один и тот же ребёнок с лисёнком.',
 nhEy:'Персональная сказка на ночь',nhH1:'Сегодня ночью к звёздам летит <em>{name}</em>',nhH1n:'Сегодня ночью к звёздам летит <em>ваш ребёнок</em>',
 nhSub:'Ответьте на 4 вопроса — и получите сказку с его именем, его страхами и его мечтой. С картинками, где он сам главный герой.',
 nhFree:'Первые страницы — бесплатно, без регистрации',
@@ -1342,7 +1361,7 @@ nhNameEy:'Попробуйте прямо сейчас',nhNameT:'Как зову
 nhSkyAlt:'Малыш с плюшевым зайцем показывает на созвездие: заяц в цилиндре и с тросточкой',
 nhWho:['Ребёнок','Его любимая игрушка','Мама — в детстве'],
 nhBookEy:'Полистайте',nhBookT:'Так выглядит сказка, где герой — <em>{name}</em>',nhBookTn:'Так выглядит <em>сказка про вашего ребёнка</em>',
-nhBookP:'Каждый раз — новый сюжет, свои картинки и имя на обложке.',nhBookHint:'Нажмите на книгу, чтобы перелистнуть',nhBookAlt:'Пример книги: нажмите, чтобы перелистнуть страницу',
+nhBookP:'Каждый раз — новый сюжет, свои картинки и имя на обложке.',nhBookHint:'Листайте страницу вниз — и книга откроется',nhBookAlt:'Пример книги: нажмите, чтобы перелистнуть страницу',
 nhCover:'{name} и Звёздная ночь',nhCoverS:'сказка на ночь',
 nhPages:['Сегодня {name} летит к звёздам. Ракета пахнет ванилью, а Луна машет рукой: «Привет, капитан!»','В саду светлячков {name} кружится в бальном платье — или в плаще рыцаря. В сказке можно быть кем захочешь.','Любимый Зайка надевает цилиндр, берёт тросточку и кланяется: «{name}, разрешите пригласить вас на звёздный мост?»'],
 nhEnd:'Конец? Нет — это только начало.',nhEnd2:'Следующую сказку {name} выберет сам.',
@@ -1358,6 +1377,7 @@ nhFinEy:'Детство быстро проходит',nhFinT:'<em>{name}</em> �
 nhPrice:'Первые страницы — <b>бесплатно</b>. Понравится — вся сказка <b>1 990 ₸</b>'
 });
 Object.assign(I.kk,{
+nhStyEy:'7 стиль',nhStyT:'Балаңызға ұнайтындай етіп саламыз',nhStyP:'Стильді сауалнамада таңдайсыз. Бұл нағыз үлгілер — түлкі баласымен бір бала.',
 nhEy:'Жеке ұйқы алдындағы ертегі',nhH1:'Бүгін түнде жұлдыздарға <em>{name}</em> ұшады',nhH1n:'Бүгін түнде жұлдыздарға <em>сіздің балаңыз</em> ұшады',
 nhSub:'4 сұраққа жауап беріңіз — оның есімі, қорқынышы мен арманы бар ертегі аласыз. Суреттерде басты кейіпкер — баланың өзі.',
 nhFree:'Алғашқы беттер — тегін, тіркелусіз',
@@ -1367,7 +1387,7 @@ nhNameEy:'Дәл қазір байқап көріңіз',nhNameT:'Кейіпке
 nhSkyAlt:'Ойыншық қоянын құшақтаған бала шоқжұлдызды көрсетіп тұр: қалпақ киген, таяқ ұстаған қоян',
 nhWho:['Бала','Оның сүйікті ойыншығы','Ана — бала кезінде'],
 nhBookEy:'Парақтап көріңіз',nhBookT:'<em>{name}</em> туралы ертегі осындай болады',nhBookTn:'<em>Балаңыз туралы ертегі</em> осындай болады',
-nhBookP:'Әр жолы — жаңа сюжет, өз суреттері және мұқабада өз есімі.',nhBookHint:'Парақтау үшін кітапты басыңыз',nhBookAlt:'Кітап үлгісі: парақтау үшін басыңыз',
+nhBookP:'Әр жолы — жаңа сюжет, өз суреттері және мұқабада өз есімі.',nhBookHint:'Бетті төмен айналдырыңыз — кітап ашылады',nhBookAlt:'Кітап үлгісі: парақтау үшін басыңыз',
 nhCover:'{name} және Жұлдызды түн',nhCoverS:'ұйқы алдындағы ертегі',
 nhPages:['Бүгін {name} жұлдыздарға ұшады. Зымыран ваниль иісін береді, ал Ай қол бұлғайды: «Сәлем, капитан!»','Жарқанаттар бағында {name} бал көйлегімен — не батыр шапанымен — билейді. Ертегіде кім болғың келсе, сол боласың.','Сүйікті Қоянжан қалпағын киіп, таяғын алып, иіліп сәлем береді: «{name}, жұлдызды көпірге шақыруға рұқсат етіңіз!»'],
 nhEnd:'Соңы ма? Жоқ — бұл енді ғана басы.',nhEnd2:'Келесі ертегіні {name} өзі таңдайды.',
@@ -1383,6 +1403,7 @@ nhFinEy:'Балалық шақ тез өтеді',nhFinT:'<em>{name}</em> өз �
 nhPrice:'Алғашқы беттер — <b>тегін</b>. Ұнаса — толық ертегі <b>1 990 ₸</b>'
 });
 Object.assign(I.en,{
+nhStyEy:'7 styles',nhStyT:'We draw it the way your child loves',nhStyP:'You choose the style in the questionnaire. These are real samples — the same child with a little fox.',
 nhEy:'A personal bedtime story',nhH1:'Tonight <em>{name}</em> flies to the stars',nhH1n:'Tonight <em>your child</em> flies to the stars',
 nhSub:'Answer 4 questions and get a story with their name, their fears and their dream — with pictures where they are the hero.',
 nhFree:'The first pages are free, no sign-up',
@@ -1392,7 +1413,7 @@ nhNameEy:'Try it right now',nhNameT:"What's the hero's name?",nhNameP:'Type a na
 nhSkyAlt:'A toddler with a plush bunny points at a constellation: the bunny in a top hat with a cane',
 nhWho:['Your child','Their favourite toy','Mum as a little girl'],
 nhBookEy:'Flip through it',nhBookT:'This is what a story about <em>{name}</em> looks like',nhBookTn:'This is what <em>a story about your child</em> looks like',
-nhBookP:'A new plot every time, its own pictures and their name on the cover.',nhBookHint:'Tap the book to turn the page',nhBookAlt:'Sample book: tap to turn the page',
+nhBookP:'A new plot every time, its own pictures and their name on the cover.',nhBookHint:'Scroll down and the book opens',nhBookAlt:'Sample book: tap to turn the page',
 nhCover:'{name} and the Starry Night',nhCoverS:'a bedtime story',
 nhPages:['Tonight {name} flies to the stars. The rocket smells of vanilla, and the Moon waves: "Hello, captain!"','In the garden of fireflies {name} twirls in a ball gown — or a knight\'s cloak. In a story you can be anyone.','Beloved Bunny puts on a top hat, takes a cane and bows: "{name}, may I invite you onto the bridge of stars?"'],
 nhEnd:"The end? No — it's only the beginning.",nhEnd2:'{name} gets to choose the next story.',
@@ -1423,6 +1444,7 @@ function nhRender(){
   $('nhRail').innerHTML=t('nhMe').map(x=>`<figure class="nh-card"><img src="img/home/${x[0]}.jpg" alt="" loading="lazy"><figcaption><q>${esc(x[1])}</q><span>${esc(x[2])}</span></figcaption></figure>`).join('');
   $('nhPain').innerHTML=t('nhPain').map((x,i)=>`<button type="button" class="nh-pc" data-i2="${i}"><b>${esc(x[3])}</b><i>${esc(x[4])}</i><span>${esc(x[5])}</span><u>${esc(t('nhPainGo'))}</u></button>`).join('');
   const h=t('nhVsH');$('nhVs').innerHTML=[h,...t('nhVs')].map(r=>`<div class="nh-tr">${r.map(c=>`<span>${esc(c)}</span>`).join('')}</div>`).join('');
+  $('nhSty').innerHTML=STYLES.map(x=>`<figure class="nh-st"><img src="img/styles/${x[0]}.jpg" alt="" loading="lazy"><figcaption>${esc(lab(x))}</figcaption></figure>`).join('');
   document.querySelectorAll('[data-i-al]').forEach(e=>e.setAttribute('aria-label',t(e.dataset.iAl)));
   nhSky(false);nhBuild();
 }
@@ -1467,8 +1489,8 @@ function nhStart(goal,theme,age){
   $('nhDots').addEventListener('click',e=>{const p=e.target.dataset.p;if(p!=null){nhStop();nhGo(+p)}});
   $('nhPain').addEventListener('click',e=>{const c=e.target.closest('.nh-pc');if(!c)return;const x=t('nhPain')[+c.dataset.i2];nhStart(x[0],x[1],x[2])});
   $('nhMomBtn').addEventListener('click',()=>nhStart('','tired','mom'));
-  const rm=matchMedia('(prefers-reduced-motion: reduce)');
-  if('IntersectionObserver' in window)new IntersectionObserver(es=>es.forEach(en=>{clearInterval(NH.auto);if(en.isIntersecting&&!NH.user&&!rm.matches)NH.auto=setInterval(nhNext,3400)}),{threshold:.5}).observe($('nhBook'));
+  let tk=0;const onS=()=>{if(tk)return;tk=requestAnimationFrame(()=>{tk=0;const S=$('nhBookS');if(!S||$('home').hidden)return;const r=S.getBoundingClientRect(),run=r.height-innerHeight;if(run<=0)return;const pr=Math.min(1,Math.max(0,-r.top/run)),N=$('nhBook').querySelectorAll('.nh-leaf').length,p=Math.min(N-1,Math.floor(pr*N*0.999));if(p!==NH.sp){NH.sp=p;nhGo(p)}})};
+  addEventListener('scroll',onS,{passive:true});
 })();
 $('logo').addEventListener('click',()=>show('home'));
 
