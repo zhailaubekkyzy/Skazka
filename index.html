@@ -156,6 +156,8 @@ header::after{background:linear-gradient(to bottom,rgba(20,18,58,0),rgba(20,18,5
 @media(min-width:560px){.mlsnd span{display:inline}}
 #home.ml{--mg:#F5C86B;--milk:#FFF6E5;--mm:rgba(255,246,229,.74);position:relative;background:linear-gradient(180deg,#14123A 0%,#2A1F5C 22%,#211a50 50%,#2A1F5C 78%,#0d0c28 100%);color:var(--milk);font:17px/1.6 Nunito,system-ui,sans-serif;overflow:clip;padding:0}
 #mlStars{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+#mlSpk{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:75}
+#home[hidden]~#mlSpk,#home[hidden] #mlSpk{display:none}
 .ml-in{position:relative;z-index:1}
 .ml-s{position:relative;padding:76px 20px;max-width:1120px;margin:0 auto}
 .ml h1,.ml h2,.ml h3{font-family:Lora,Georgia,serif;font-weight:600;letter-spacing:-.2px}
@@ -493,7 +495,7 @@ header::after{background:linear-gradient(to bottom,rgba(20,18,58,0),rgba(20,18,5
 @media(prefers-reduced-motion:reduce){.mlcta::after,.mlb-cover b::after{display:none}}
 </style>
 <section id="home" class="ml">
- <canvas id="mlStars" aria-hidden="true"></canvas>
+ <canvas id="mlStars" aria-hidden="true"></canvas><canvas id="mlSpk" aria-hidden="true"></canvas>
  <div class="ml-in">
  <!-- 1. Звёзды с именем -->
  <div class="ml-s ml1" id="ml1" data-scr="1">
@@ -1790,7 +1792,7 @@ ml9H:'Tonight {N} can fall asleep as the hero of their own story',ml9Sub:'No lec
 mlFoot:'IE TUMAR ACADEMY · A story supports but doesn’t replace a specialist.'
 });
 /* ---------- главная по ТЗ: логика (ML) ---------- */
-const ML={n:'',g:'',theme:'',urlGoal:'',book:'bb',page:0,sp:-1,auto:0,lock:0,fl:new Set(),door:-1,faq:-1,snd:false,vis:new Set(),seen:{},arr:new Set(),
+const ML={n:'',g:'',theme:'',urlGoal:'',book:'bb',page:0,sp:-1,auto:0,lock:0,fl:new Set(),door:-1,dO:new Set(),faq:-1,snd:false,vis:new Set(),seen:{},arr:new Set(),
   still:matchMedia('(prefers-reduced-motion: reduce)').matches,low:(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=2};
 const mlRaw=k=>I[st.ui][k]??I.ru[k];
 const ML_MALE=/^(никита|илья|муса|иса|кузьма|фома|лука|данила|савва|миша|саша|паша|ваня|дима|женя|коля|петя|алёша|алеша|гриша|лёва|лева|серёжа|сережа|вова|тима|рома|юра|nikita|ilya|musa|isa|luca|luka|joshua|noah|elijah)$/i;
@@ -1833,16 +1835,17 @@ function mlSndView(){const b=$('mlSnd');if(!b)return;b.setAttribute('aria-presse
 function mlBurst(el,n=14,fixed=true){const r=el.getBoundingClientRect();for(let i=0;i<n;i++){const s=document.createElement('i');s.className='ml-sp';const a=Math.random()*Math.PI*2,d=40+Math.random()*90;s.style.left=(r.left+r.width/2-6)+'px';s.style.top=(r.top+r.height/2-6)+'px';s.style.setProperty('--x',Math.cos(a)*d+'px');s.style.setProperty('--y',Math.sin(a)*d-20+'px');s.style.animationDelay=Math.random()*.15+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),1200)}}
 
 /* звёздный фон всей страницы: мерцание, параллакс, падающая звезда, искорки за пальцем */
+
 const MLG={st:[],sh:null,next:0,sp:[],w:0,h:0,dpr:1,lastP:0};
 function mlStarsInit(){const cv=$('mlStars');MLG.ctx=cv.getContext('2d');const n=ML.low?80:250;MLG.st=[];for(let i=0;i<n;i++){const z=i%3;MLG.st.push({x:Math.random(),y:Math.random(),z,r:.5+Math.random()*.7+z*.45,ph:Math.random()*6.3,sp:.6+Math.random()*1.6,gold:Math.random()<.35})}mlStarsSize();MLG.next=performance.now()+6000}
-function mlStarsSize(){const cv=$('mlStars');MLG.dpr=Math.min(2,devicePixelRatio||1);MLG.w=innerWidth;MLG.h=innerHeight;cv.width=MLG.w*MLG.dpr;cv.height=MLG.h*MLG.dpr}
+function mlStarsSize(){const cv=$('mlStars'),sk=$('mlSpk');MLG.dpr=Math.min(2,devicePixelRatio||1);MLG.w=innerWidth;MLG.h=innerHeight;cv.width=sk.width=MLG.w*MLG.dpr;cv.height=sk.height=MLG.h*MLG.dpr}
 function mlStarsDraw(now){
   const c=MLG.ctx,W=MLG.w,H=MLG.h,sy=scrollY;c.setTransform(MLG.dpr,0,0,MLG.dpr,0,0);c.clearRect(0,0,W,H);
   for(const s of MLG.st){const y=(((s.y*H-sy*(.04+s.z*.07))%H)+H)%H,a=ML.still?.7:.28+.62*(.5+.5*Math.sin(now*.001*s.sp+s.ph));c.globalAlpha=a;c.fillStyle=s.gold?'#F5C86B':'#FFF6E5';c.beginPath();c.arc(s.x*W,y,s.r,0,6.283);c.fill();if(s.z===2&&a>.7){c.globalAlpha=(a-.7)*.9;c.fillRect(s.x*W-s.r*3,y-.4,s.r*6,.8);c.fillRect(s.x*W-.4,y-s.r*3,.8,s.r*6)}}
   if(ML.still)return;
   if(now>MLG.next&&!MLG.sh){MLG.sh={t0:now,x:W*(.15+Math.random()*.6),y:H*(.05+Math.random()*.3),a:.45+Math.random()*.3};MLG.next=now+15000+Math.random()*5000}
   if(MLG.sh){const p=(now-MLG.sh.t0)/1100;if(p>=1)MLG.sh=null;else{const L=Math.min(W,700)*.5,x=MLG.sh.x+Math.cos(MLG.sh.a)*L*p*1.6,y=MLG.sh.y+Math.sin(MLG.sh.a)*L*p*1.6,g=c.createLinearGradient(x,y,x-Math.cos(MLG.sh.a)*140,y-Math.sin(MLG.sh.a)*140);g.addColorStop(0,'rgba(255,246,229,.95)');g.addColorStop(1,'rgba(255,246,229,0)');c.globalAlpha=1-p*.6;c.strokeStyle=g;c.lineWidth=2;c.beginPath();c.moveTo(x,y);c.lineTo(x-Math.cos(MLG.sh.a)*140,y-Math.sin(MLG.sh.a)*140);c.stroke()}}
-  MLG.sp=MLG.sp.filter(s=>now-s.t0<1000);c.save();c.globalCompositeOperation='lighter';for(const s of MLG.sp){const p=(now-s.t0)/1000,x=s.x+s.vx*p*46,y=s.y+s.vy*p*46+p*p*16,r=(s.big?4.2:2.6)*(1-p*.6);c.globalAlpha=(1-p)*.45;c.fillStyle='#FFD36B';c.beginPath();c.arc(x,y,r*3.2,0,6.283);c.fill();c.globalAlpha=1-p;c.fillStyle=s.w?'#FFFFFF':'#FFE7A8';c.beginPath();c.arc(x,y,r,0,6.283);c.fill();if(s.big){c.globalAlpha=(1-p)*.9;c.fillRect(x-r*3,y-.6,r*6,1.2);c.fillRect(x-.6,y-r*3,1.2,r*6)}}c.restore()
+  {const c=MLG.sk||(MLG.sk=$('mlSpk').getContext('2d'));c.setTransform(MLG.dpr,0,0,MLG.dpr,0,0);c.clearRect(0,0,W,H);MLG.sp=MLG.sp.filter(s=>now-s.t0<1000);c.save();c.globalCompositeOperation='lighter';for(const s of MLG.sp){const p=(now-s.t0)/1000,x=s.x+s.vx*p*46,y=s.y+s.vy*p*46+p*p*16,r=(s.big?4.2:2.6)*(1-p*.6);c.globalAlpha=(1-p)*.45;c.fillStyle='#FFD36B';c.beginPath();c.arc(x,y,r*3.2,0,6.283);c.fill();c.globalAlpha=1-p;c.fillStyle=s.w?'#FFFFFF':'#FFE7A8';c.beginPath();c.arc(x,y,r,0,6.283);c.fill();if(s.big){c.globalAlpha=(1-p)*.9;c.fillRect(x-r*3,y-.6,r*6,1.2);c.fillRect(x-.6,y-r*3,1.2,r*6)}}c.restore()}
   c.globalAlpha=1;
 }
 
@@ -1890,13 +1893,18 @@ const ML_DSVG=['<svg viewBox="0 0 100 90"><rect x="60" y="8" width="36" height="
 '<svg viewBox="0 0 100 90"><defs><linearGradient id="mlLb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE7A8" stop-opacity=".95"/><stop offset="1" stop-color="#FFE7A8" stop-opacity="0"/></linearGradient><radialGradient id="mlLa"><stop offset="0" stop-color="#FFD36B" stop-opacity=".55"/><stop offset="1" stop-color="#FFD36B" stop-opacity="0"/></radialGradient></defs><path class="lbm" d="M40 -4h20l10 40H30z" fill="url(#mlLb)"/><circle class="lau" cx="50" cy="50" r="34" fill="url(#mlLa)"/><g fill="#FFE7A8"><path class="thg" d="M50 14l1.4 3.6 3.6 1.4-3.6 1.4L50 24l-1.4-3.6L45 19l3.6-1.4z"/><path class="thg" d="M39 12l1 2.6 2.6 1-2.6 1L39 19l-1-2.4-2.6-1 2.6-1z"/><path class="thg" d="M61 11l1 2.6 2.6 1-2.6 1L61 18l-1-2.4-2.6-1 2.6-1z"/><path class="thg" fill="#ff9cc8" d="M44 20c-1.6-1.8-4.4-.4-3.4 1.8.7 1.4 3.4 3.4 3.4 3.4s2.7-2 3.4-3.4c1-2.2-1.8-3.6-3.4-1.8z"/><path class="thg" fill="#ff9cc8" d="M57 21c-1.4-1.6-3.8-.4-3 1.6.6 1.2 3 3 3 3s2.4-1.8 3-3c.8-2-1.6-3.2-3-1.6z"/></g><ellipse cx="50" cy="75" rx="28" ry="8.5" fill="#f07aae"/><path d="M40 43q10-4 20 0l3 24H37z" fill="#ff8fbf"/><circle cx="45" cy="52" r="1" fill="#F5C86B"/><circle cx="54" cy="57" r="1" fill="#F5C86B"/><circle cx="49" cy="62" r="1" fill="#F5C86B"/><path d="M42 46q-9 11-13 23M58 46q9 11 13 23" stroke="#e8b48c" stroke-width="4.5" fill="none" stroke-linecap="round"/><ellipse cx="41" cy="71" rx="5" ry="2.6" fill="#e8b48c"/><ellipse cx="59" cy="71" rx="5" ry="2.6" fill="#e8b48c"/><circle cx="28.6" cy="70" r="2.8" fill="#e8b48c"/><circle cx="71.4" cy="70" r="2.8" fill="#e8b48c"/><rect x="47.8" y="37" width="4.4" height="6" fill="#e8b48c"/><circle cx="50" cy="19.5" r="4.6" fill="#3a2418"/><circle cx="50" cy="29.5" r="10" fill="#3a2418"/><circle cx="50" cy="31.5" r="8" fill="#e8b48c"/><path d="M42 28q8-7 16 0q-8-3-16 0z" fill="#3a2418"/><g stroke="#3a2418" stroke-width="1.3" fill="none" stroke-linecap="round"><path d="M45 31.5q1.8 1.5 3.6 0M51.4 31.5q1.8 1.5 3.6 0"/></g><path d="M48 35.5q2 1.4 4 0" stroke="#a5523a" stroke-width="1.3" fill="none" stroke-linecap="round"/><circle cx="44.6" cy="34" r="1.4" fill="#ff9cc8" opacity=".7"/><circle cx="55.4" cy="34" r="1.4" fill="#ff9cc8" opacity=".7"/></svg>',
 '<svg viewBox="0 0 100 90"><path class="mht" d="M55 30c-1.8-2-5-.5-3.9 2 .8 1.6 3.9 3.9 3.9 3.9s3.1-2.3 3.9-3.9c1.1-2.5-2.1-4-3.9-2z" fill="#ff9cc8"/><g class="lean"><path d="M29 18q-4 14 1 26l7-4-2-20z" fill="#3a2418"/><circle cx="37" cy="19" r="9.6" fill="#3a2418"/><path d="M35 31q10-2 12 6l6 49H21l9-48q0-6 5-7z" fill="#ff8fbf"/><circle cx="33" cy="50" r="1.1" fill="#F5C86B"/><circle cx="40" cy="62" r="1.1" fill="#F5C86B"/><circle cx="30" cy="72" r="1.1" fill="#F5C86B"/><circle cx="44" cy="78" r="1.1" fill="#F5C86B"/><path d="M44 37q6 13 15 25" stroke="#e8b48c" stroke-width="4.2" fill="none" stroke-linecap="round"/><rect x="37" y="26" width="4" height="6" fill="#e8b48c" transform="rotate(14 39 29)"/><circle cx="39.6" cy="21" r="7.4" fill="#e8b48c"/><path d="M31 19q5-9 14-5q-6 0-9 6z" fill="#3a2418"/><path d="M42.4 21.6q1.6 1.2 3 0" stroke="#3a2418" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="M43 25.2q1.6.8 2.8-.4" stroke="#a5523a" stroke-width="1.2" fill="none" stroke-linecap="round"/><circle cx="44.4" cy="23.6" r="1.2" fill="#ff9cc8" opacity=".7"/></g><path d="M67 59q7-1 8 4l6 23H59l5-23q0-4 3-4z" fill="#ff8fbf"/><circle cx="68" cy="70" r="1" fill="#F5C86B"/><circle cx="74" cy="78" r="1" fill="#F5C86B"/><path d="M66 63q-3 1-6 0" stroke="#e8b48c" stroke-width="3.6" fill="none" stroke-linecap="round"/><circle cx="59.6" cy="62.4" r="2.6" fill="#e8b48c"/><path d="M66 86v3M74 86v3" stroke="#e8b48c" stroke-width="2.6" stroke-linecap="round"/><circle cx="78" cy="47" r="3.4" fill="#3a2418"/><circle cx="71" cy="50" r="7.8" fill="#3a2418"/><rect x="67.6" y="55" width="3.6" height="5" fill="#e8b48c"/><circle cx="69.4" cy="51.6" r="6.2" fill="#e8b48c"/><path d="M63.6 49q4-7 12-3q-6-1-9 4z" fill="#3a2418"/><circle cx="66.2" cy="50.4" r="1.2" fill="#3a2418"/><path d="M65.4 54.4q1.4.8 2.6-.2" stroke="#a5523a" stroke-width="1.2" fill="none" stroke-linecap="round"/><circle cx="64.8" cy="52.6" r="1.1" fill="#ff9cc8" opacity=".7"/></svg>'];
 function mlDoors(){const D=mlRaw('ml3D');
-  $('mlDoors').innerHTML=D.map((d,i)=>`<div class="mld${ML.door===i?' open':''}${ML.peek?' peek':''}" style="--c:${ML_DC[i]};--o:${2*i}"><span class="mld-cap">${mlF(d.cap)}</span><button type="button" class="mld-door" data-d="${i}" aria-expanded="${ML.door===i}" aria-controls="mldp${i}"><span class="mld-frame"><span class="mld-ill">${ML_DSVG[i]}</span><span class="mld-beam"></span><span class="mld-leaf"></span></span><b>${mlF(d.t)}</b></button></div>`).join('')
-   +D.map((d,i)=>`<div class="mld-p${ML.door===i?' open':''}" id="mldp${i}" style="--c:${ML_DC[i]};--o:${2*i+1}"${ML.door===i?'':' inert'}><div class="mld-pi"><h3>${mlF(d.h)}</h3><dl>${d.rows.map(r=>`<dt>${mlF(r[0])}</dt><dd>${mlF(r[1])}</dd>`).join('')}</dl><ul>${d.li.map(x=>`<li>${mlF(x)}</li>`).join('')}</ul><div class="ml-go"><button class="mlcta" type="button" data-s="3" data-goal="${ML_DG[i]}"></button><small data-ml="mlFree"></small></div></div></div>`).join('');
+  $('mlDoors').innerHTML=D.map((d,i)=>`<div class="mld${ML.dO.has(i)?' open':''}" style="--c:${ML_DC[i]};--o:${2*i}"><span class="mld-cap">${mlF(d.cap)}</span><button type="button" class="mld-door" data-d="${i}" aria-expanded="${ML.dO.has(i)}" aria-controls="mldp${i}"><span class="mld-frame"><span class="mld-ill">${ML_DSVG[i]}</span><span class="mld-beam"></span><span class="mld-leaf"></span></span><b>${mlF(d.t)}</b></button></div>`).join('')
+   +D.map((d,i)=>`<div class="mld-p${ML.dO.has(i)?' open':''}" id="mldp${i}" style="--c:${ML_DC[i]};--o:${2*i+1}"${ML.dO.has(i)?'':' inert'}><div class="mld-pi"><h3>${mlF(d.h)}</h3><dl>${d.rows.map(r=>`<dt>${mlF(r[0])}</dt><dd>${mlF(r[1])}</dd>`).join('')}</dl><ul>${d.li.map(x=>`<li>${mlF(x)}</li>`).join('')}</ul><div class="ml-go"><button class="mlcta" type="button" data-s="3" data-goal="${ML_DG[i]}"></button><small data-ml="mlFree"></small></div></div></div>`).join('');
   mlObserveGo();mlPeekObs()}
-function mlPeekObs(){if(ML.peek)return;const box=$('mlDoors');if(ML.still||!('IntersectionObserver' in window)){ML.peek=1;box.querySelectorAll('.mld').forEach(x=>x.classList.add('peek'));return}
-  if(ML.pkO)ML.pkO.disconnect();ML.pkO=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting))return;ML.pkO.disconnect();ML.peek=1;
-    box.querySelectorAll('.mld').forEach((x,k)=>setTimeout(()=>{x.classList.add('peek');mlNoise(.5,300,1800,.06);mlBell(ML_SC[[2,4,7][k]],.05,.15);mlBurst(x.querySelector('.mld-frame'),8)},250+k*450))},{threshold:.45});
-  ML.pkO.observe(box)}
+function mlDoorSet(i,on,user){if(on)ML.dO.add(i);else ML.dO.delete(i);const x=document.querySelectorAll('.mld')[i],p=$('mldp'+i);if(!x)return;
+  x.classList.toggle('open',on);x.querySelector('.mld-door').setAttribute('aria-expanded',on);p.classList.toggle('open',on);p.inert=!on;
+  if(on){mlWhoosh();mlBurst(x.querySelector('.mld-frame'),12);if(user)track('door_'+ML_DG[i])}}
+/* двери сами открываются вместе с описанием, когда до них долистали (решение Томирис 18.12.2026) */
+function mlPeekObs(){if(ML.pkDone)return;const L=[...document.querySelectorAll('.mld')];
+  if(ML.still||!('IntersectionObserver' in window)){ML.pkDone=1;L.forEach((x,k)=>mlDoorSet(k,true));return}
+  if(ML.pkO)ML.pkO.disconnect();let q=0;ML.pkO=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const k=L.indexOf(e.target);ML.pkO.unobserve(e.target);if(ML.auto0&&ML.auto0.has(k))return;(ML.auto0=ML.auto0||new Set).add(k);
+    setTimeout(()=>{if(!ML.dO.has(k))mlDoorSet(k,true)},250+(q++)*500);if(ML.auto0.size>=3)ML.pkDone=1}),{threshold:.6});
+  L.forEach((x,k)=>{if(!(ML.auto0&&ML.auto0.has(k)))ML.pkO.observe(x)})}
 
 /* книга */
 const ML_BI={bb:g=>['cover','p1','p2','p3','p4'].map(k=>`img/land/bb-${k}-${g==='f'?'g':'b'}.jpg`),sib:()=>['sib-c','sib-1','sib-2','sib-c'].map(k=>`img/land/${k}.jpg`),br:()=>['br-c','br-1','br-2','br-c'].map(k=>`img/land/${k}.jpg`),fo:()=>['fo-c','fo-1','fo-2','fo-c'].map(k=>`img/land/${k}.jpg`)};
@@ -2061,10 +2069,7 @@ function mlScroll(){
     const c=e.target.closest('.mlc');if(c){const i=+c.dataset.c,on=!ML.fl.has(i);on?ML.fl.add(i):ML.fl.delete(i);c.classList.toggle('fl',on);c.setAttribute('aria-pressed',on);
       if(on){mlDing();const b=c.getBoundingClientRect();for(let k=0;k<7;k++){const s=document.createElement('i');s.className='ml-sp';const a=Math.random()*6.28,d=30+Math.random()*60;s.style.left=(b.left+b.width/2-6)+'px';s.style.top=(b.top+b.height/2-6)+'px';s.style.setProperty('--x',Math.cos(a)*d+'px');s.style.setProperty('--y',Math.sin(a)*d+'px');s.style.animationDelay='.3s';document.body.appendChild(s);setTimeout(()=>s.remove(),1400)}
         if(ML_CT[i])ML.theme=ML_CT[i];if(!ML.seen['f'+i]){ML.seen['f'+i]=1;track('flip')}$('mlBig').classList.add('on')}return}
-    const d=e.target.closest('.mld-door');if(d){const i=+d.dataset.d;ML.door=ML.door===i?-1:i;
-      document.querySelectorAll('.mld').forEach((x,k)=>{x.classList.toggle('open',k===ML.door);x.querySelector('.mld-door').setAttribute('aria-expanded',k===ML.door)});
-      document.querySelectorAll('.mld-p').forEach((x,k)=>{x.classList.toggle('open',k===ML.door);x.inert=k!==ML.door});
-      if(ML.door===i){mlWhoosh();mlBurst(d.querySelector('.mld-frame'),12);track('door_'+ML_DG[i]);if(innerWidth<=860)setTimeout(()=>d.scrollIntoView({behavior:'smooth',block:'start'}),350)}return}
+    const d=e.target.closest('.mld-door');if(d){const i=+d.dataset.d;mlDoorSet(i,!ML.dO.has(i),true);return}
     const m=e.target.closest('.mlm');if(m){ML.book=m.dataset.b;mlBook();track('book_'+ML.book);const S=$('mlBookS');ML.lock=Date.now()+1200;ML.sp=0;scrollTo({top:S.getBoundingClientRect().top+scrollY+2,behavior:ML.still?'auto':'smooth'});if(!ML.still)setTimeout(mlAuto,900);return}
     const sp=e.target.closest('.mls');if(sp){mlModal(+sp.dataset.b);return}
     const fq=e.target.closest('[data-q]');if(fq){const i=+fq.dataset.q;ML.faq=ML.faq===i?-1:i;document.querySelectorAll('.mlq').forEach((x,k)=>{const on=k===ML.faq;x.classList.toggle('open',on);x.querySelector('button').setAttribute('aria-expanded',on);const a=x.querySelector('.a');a.style.maxHeight=on?a.scrollHeight+'px':'0'});if(ML.faq===i)mlDing();return}
