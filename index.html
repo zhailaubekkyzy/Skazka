@@ -1275,6 +1275,8 @@ function sbFetch(path,body){return fetch(SB.url+path,{method:'POST',headers:{api
 async function sbInsert(table,row){const r=await sbFetch('/rest/v1/'+table,row);if(!r.ok)throw new Error('sb '+r.status)}
 let VID='';try{VID=localStorage.getItem('skz-vid')||'';if(!VID){VID=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2));localStorage.setItem('skz-vid',VID)}}catch(e){VID='anon'}
 let OWNER=false;try{if(/[?&]me=1/.test(location.search))localStorage.setItem('skz-owner','1');if(/[?&]me=0/.test(location.search))localStorage.removeItem('skz-owner');OWNER=localStorage.getItem('skz-owner')==='1'}catch(e){}
+// Тест моделей для Томирис: ?ai=sonnet|opus|gpt — каждую её новую сказку пишет эта модель, ?ai=auto — случайно, как у мам.
+const AIM={sonnet:'claude-sonnet-5-5',opus:'claude-opus-5-5',gpt:'gpt-5.5'};let OWNER_AI='';try{const m=location.search.match(/[?&]ai=(\w+)/);if(m){if(AIM[m[1]])localStorage.setItem('skz-ai',AIM[m[1]]);else localStorage.removeItem('skz-ai')}OWNER_AI=OWNER&&localStorage.getItem('skz-ai')||''}catch(e){}
 /* ---------- аккаунт: невидимый (анонимный) вход Supabase, позже email/SMS ---------- */
 // Сказки и фото привязаны к аккаунту и видны только ему (RLS). Пока анонимный вход выключен в Supabase, ACC.on=false и сайт работает как раньше.
 const ACC={on:false,sess:null,left:null};
@@ -2456,7 +2458,7 @@ async function ask(p,retried,o){
   // o.redo = id оплаченной сказки: полная переделка (3 на сказку, бесплатные сказки не тратит), o.wish — пожелание мамы.
   o=o||{};const f=st.f,userText=[f.name,f.nick,f.hero==='own'?f.heroOwn:'',f.sit,f.world,f.theme==='own'?f.ownTheme:'',...(f.thingsCards||[]).map(x=>x.name),o.wish].filter(Boolean).join('\n');
   const s=await session(true),h={'Content-Type':'application/json'};if(s)h.Authorization='Bearer '+s.at;
-  let r;try{r=await fetch('/api/story',{method:'POST',headers:h,body:JSON.stringify({prompt:p,userText,vid:VID,redo:o.redo||undefined,sid:st.sid||undefined,me:OWNER||undefined})})}catch(e){throw new Error('net')}
+  let r;try{r=await fetch('/api/story',{method:'POST',headers:h,body:JSON.stringify({prompt:p,userText,vid:VID,redo:o.redo||undefined,sid:st.sid||undefined,me:OWNER||undefined,model:OWNER_AI||undefined})})}catch(e){throw new Error('net')}
   if(r.status===401&&!retried&&ACC.sess){ACC.sess.exp=0;return ask(p,true,o)}
   if(r.status===404||r.status===405||r.status===503)return null;
   if(r.status===429){const d=await r.json().catch(()=>({}));if(d.left!=null&&!o.redo)ACC.left=d.left;const e=new Error('limit');e.kind=d.error||'limit';throw e}
@@ -2536,7 +2538,7 @@ function freeN(){return(st.f.age==='young'?1:2)+2}
 function renderRes(){setTimeout(renderRate);
   const L=pageList(),s=st.story;
   $('resTitle').textContent=s.title;
-  $('resSub').textContent=(st.paid?t('full'):t('preview'))+' · '+t('pagesN',{n:L.length});
+  $('resSub').textContent=(st.paid?t('full'):t('preview'))+' · '+t('pagesN',{n:L.length})+(OWNER&&s.model?' · ✍️ '+({'claude-sonnet-5-5':'Claude Sonnet 5.5','claude-opus-5-5':'Claude Opus 5.5','gpt-5.5':'GPT-5.5'}[s.model]||s.model):'');
   $('demoNote').hidden=!st.demo;$('demoNote').textContent=t('demoNote');
   $('pNote').hidden=!s.parentNote;$('pNote').querySelector('b').textContent=t(st.f.age==='mom'?'pnoteMom':'pnoteT');$('pNoteT').textContent=s.parentNote||'';
   const done=st.paid&&stage()==='done';

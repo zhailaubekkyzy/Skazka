@@ -12,6 +12,8 @@ if (KEY) amplitude.init(KEY, { serverZone: 'EU', flushQueueSize: 50, flushInterv
 // in — вход, cin — вход из кэша, out — выход; у художников img — картинки на входе (образцы, фото).
 const PRICES = Object.assign({
   'gpt-5.5': { in: 5, cin: 0.5, out: 30 },
+  'claude-opus-5-5': { in: 4, cin: 0.2, out: 20 }, // цены Anthropic (platform.claude.com/pricing)
+  'claude-sonnet-5-5': { in: 2, cin: 0.1, out: 10 },
   'gpt-5.4': { in: 2.5, cin: 0.25, out: 15 },
   'gpt-5.4-mini': { in: 0.75, cin: 0.075, out: 4.5 },
   'gpt-image-2.6-flare': { in: 5, cin: 1.25, img: 8, out: 30 },

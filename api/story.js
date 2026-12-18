@@ -1,7 +1,8 @@
-// Vercel serverless function: пишет сказку через OpenAI (ChatGPT). Ключ: OPENAI_API_KEY в Vercel (в код не класть).
-// С 18.12.2026 (решение Томирис) — сравнение моделей OpenAI: каждую новую сказку случайно пишет одна из STORY_MODELS
-// (по умолчанию только gpt-5.5 — пока Томирис не выбрала, что сравнивать). Список меняется без правки кода: STORY_MODELS через запятую,
-// например «gpt-5.5,gpt-5.4,gpt-5.4-mini»; одна модель в списке — сравнения нет.
+// Vercel serverless function: пишет сказку. Ключи — в Vercel (в код не класть): OPENAI_API_KEY, по желанию ANTHROPIC_API_KEY.
+// Сравнение моделей (решение Томирис 18.12.2026): каждую новую сказку случайно пишет одна из STORY_MODELS.
+// Без ключа Anthropic — только gpt-5.5. Есть ANTHROPIC_API_KEY (Томирис заводит сама, напрямую, без AI Gateway) —
+// по очереди claude-sonnet-5-5, claude-opus-5-5 и gpt-5.5. Список меняется без правки кода: STORY_MODELS через запятую.
+// Томирис (body.me) может выбрать модель сама: body.model, только из ALLOWED.
 // Переписывание страницы и план художника — OPENAI_MODEL (по умолчанию gpt-5.5), как раньше.
 // Выбранная модель не справилась — та же сказка уходит в OPENAI_MODEL. Какая модель написала — поле _model в ответе:
 // сайт кладёт его в сказку (story.model) и в Amplitude (ai_model).
@@ -18,8 +19,33 @@ const STOP = ['self-harm', 'self-harm/intent', 'self-harm/instructions', 'sexual
 const crypto = require('crypto');
 const AMP = require('./_amp'); // расходы на ИИ → Amplitude
 
+const HAS_CLAUDE = !!process.env.ANTHROPIC_API_KEY;
 const list = v => String(v || '').split(',').map(x => x.trim()).filter(Boolean);
-const STORY_MODELS = list(process.env.STORY_MODELS || MODEL); // пока одна модель: какие сравнивать — решает Томирис
+const isClaude = m => /^claude/.test(m);
+const ALLOWED = HAS_CLAUDE ? ['claude-sonnet-5-5', 'claude-opus-5-5', MODEL] : [MODEL];
+const STORY_MODELS = list(process.env.STORY_MODELS || ALLOWED.join(',')).filter(m => !isClaude(m) || HAS_CLAUDE);
+const claude = HAS_CLAUDE ? new (require('@anthropic-ai/sdk').default)() : null;
+
+// Claude: один JSON-объект. Отказ по правилам безопасности → сервер Anthropic сам пробует запасную модель (fallbacks);
+// если и она отказала или ответ оборвался — ошибка, и сказку напишет OpenAI.
+async function askClaude(model, prompt, maxTokens) {
+  const r = await claude.beta.messages.create({
+    model,
+    max_tokens: Math.max(maxTokens, 16000),
+    betas: ['server-side-fallback-2026-07-01'],
+    fallbacks: 'default',
+    output_config: { effort: process.env.STORY_EFFORT || 'low' },
+    system: 'Reply with exactly one JSON object and nothing else: no markdown, no code fences, no comments.',
+    messages: [{ role: 'user', content: prompt }],
+  });
+  if (r.stop_reason === 'refusal') throw new Error('claude refusal ' + ((r.stop_details && r.stop_details.category) || ''));
+  if (r.stop_reason === 'max_tokens') throw new Error('claude max_tokens');
+  const text = r.content.filter(b => b.type === 'text').map(b => b.text).join('');
+  const u = r.usage || {};
+  const usage = { in: (u.input_tokens || 0) + (u.cache_read_input_tokens || 0), cached: u.cache_read_input_tokens || 0, out: u.output_tokens || 0 };
+  return { data: parseJSON(text), model: String(r.model || model).replace(/-\d{8}$/, ''), usage };
+}
+const ask = (m, p, t) => isClaude(m) ? askClaude(m, p, t) : askOpenAI(m, p, t);
 
 async function askOpenAI(model, prompt, maxTokens) {
   const isReasoning = /^(gpt-5|o\d)/.test(model);
@@ -37,7 +63,7 @@ async function askOpenAI(model, prompt, maxTokens) {
 // Событие расходов: модель, токены, $ и ₸. Текст сказки не отправляем.
 function spent(ctx, model, usage, ok, extra) {
   return AMP.track(ctx.req, ctx.body, 'AI Text Generated', Object.assign({
-    task: ctx.task, model, provider: 'openai', ok,
+    task: ctx.task, model, provider: isClaude(model) ? 'anthropic' : 'openai', ok,
     input_tokens: usage && usage.in, cached_tokens: usage && usage.cached, output_tokens: usage && usage.out,
     cost_usd: usage ? AMP.cost(model, usage) : undefined, story_id: ctx.sid,
   }, extra || {}));
@@ -47,7 +73,7 @@ function spent(ctx, model, usage, ok, extra) {
 async function write(model, prompt, maxTokens, ctx) {
   let from;
   if (model !== MODEL) {
-    try { const w = await askOpenAI(model, prompt, maxTokens); await spent(ctx, w.model, w.usage, true); return w; }
+    try { const w = await ask(model, prompt, maxTokens); await spent(ctx, w.model, w.usage, true); return w; }
     catch (e) {
       console.error(model + ' failed, fallback to ' + MODEL, String(e).slice(0, 200));
       await spent(ctx, model, null, false, { error: String(e.message || e).slice(0, 60) });
@@ -138,7 +164,8 @@ module.exports = async function handler(req, res) {
       }
     }
     const maxTokens = kind === 'page' ? (prompt.startsWith(HEAD_ART) ? 8000 : 3000) : 12000;
-    const pick = kind === 'page' ? MODEL : STORY_MODELS[Math.floor(Math.random() * STORY_MODELS.length)];
+    const want = body.me && ALLOWED.includes(body.model) ? body.model : ''; // Томирис выбрала модель сама
+    const pick = kind === 'page' ? MODEL : want || STORY_MODELS[Math.floor(Math.random() * STORY_MODELS.length)];
     const task = kind === 'story' ? (redo ? 'redo' : 'story') : prompt.startsWith(HEAD_ART) ? 'art_plan' : 'page';
     const sid = /^[0-9a-f-]{36}$/i.test(String(body.sid || '')) ? String(body.sid) : redo || undefined;
     const w = await write(pick, prompt, maxTokens, { req, body, task, sid });
