@@ -35,22 +35,23 @@ button{cursor:pointer}
 </style>
 <link rel="icon" type="image/png" sizes="32x32" href="img/logo/logo-32.png"><link rel="icon" type="image/png" sizes="64x64" href="img/logo/logo-64.png"><link rel="apple-touch-icon" href="img/logo/logo-apple.png">
 <!-- Amplitude (проект default, регион US). Ключ публичный: только отправка событий.
-     Владелица (?me=1) не считается. Записи экрана: весь текст и поля скрыты, картинки и фото не записываются (фото детей).
-     Клики без текста кнопок (в них бывает имя ребёнка). -->
-<script src="https://cdn.amplitude.com/script/460484e9cd54b49af9fe6ad17deb99c2.js"></script>
+     Грузится параллельно со страницей (async) — сайт его не ждёт. Владелица (?me=1) не считается.
+     Записи экрана: поля ввода скрыты (имя и фамилия мамы при оплате), картинки и фото не записываются (фото детей — только с галочкой согласия). -->
 <script>
 (function(){
   var me=false;try{me=/[?&]me=1/.test(location.search)||(localStorage.getItem('skz-owner')==='1'&&!/[?&]me=0/.test(location.search))}catch(e){}
-  if(!window.amplitude){console.error('[amplitude] loader did not load — no events will be sent');return}
   if(me)return;
-  try{
-    window.amplitude.add(window.sessionReplay.plugin({sampleRate:1,serverZone:'US',
-      privacyConfig:{defaultMaskLevel:'conservative',blockSelector:['img','canvas','video']}}));
-  }catch(e){console.error('[amplitude] session replay not added',e)}
-  window.amplitude.init('460484e9cd54b49af9fe6ad17deb99c2',{
-    serverZone:'US',
-    autocapture:{elementInteractions:false}
-  });
+  var K='460484e9cd54b49af9fe6ad17deb99c2',s=document.createElement('script');
+  s.async=true;s.src='https://cdn.amplitude.com/script/'+K+'.js';
+  s.onerror=function(){console.error('[amplitude] loader did not load — no events will be sent')};
+  s.onload=function(){
+    if(!window.amplitude){console.error('[amplitude] loader did not load — no events will be sent');return}
+    try{window.amplitude.add(window.sessionReplay.plugin({sampleRate:1,serverZone:'US',
+      privacyConfig:{defaultMaskLevel:'medium',blockSelector:['img','canvas','video']}}))}
+    catch(e){console.error('[amplitude] session replay not added',e)}
+    window.amplitude.init(K,{serverZone:'US',autocapture:true});
+  };
+  document.head.appendChild(s);
 })();
 </script>
 </head>
