@@ -90,7 +90,7 @@ async function start(){
 async function load(first){
   let r;try{r=await rpc('skazka_admin_list',{p_key:KEY})}catch(e){if(!first)app.insertAdjacentHTML('afterbegin','<p class="hint">Нет связи с базой. Обновим через минуту.</p>');schedule();return false}
   if(r.status!=='ok'){KEY='';try{localStorage.removeItem('skz-admin')}catch(e){}if(!first)start();return false}
-  try{localStorage.setItem('skz-admin',KEY)}catch(e){}
+  try{localStorage.setItem('skz-admin',KEY);localStorage.setItem('skz-owner','1')}catch(e){} // вошла в админку: это устройство Томирис, в статистику и Amplitude не идёт
   items=r.items||[];render();schedule();if($('promo').hidden){promoInit();shopInit();linksInit()}return true;
 }
 function schedule(){clearTimeout(timer);timer=setTimeout(()=>{if(KEY)load()},30000)}
