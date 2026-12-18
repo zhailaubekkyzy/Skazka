@@ -2442,7 +2442,7 @@ Return ONLY JSON: {"title":string (includes the hero's name, max 7 words),"heroL
 }
 function parseJSON(r){if(r&&typeof r==='object')return r;const s=String(r?.text??r);const a=s.indexOf('{'),b=s.lastIndexOf('}');return JSON.parse(s.slice(a,b+1))}
 async function ask(p,retried,o){
-  // Настоящая генерация: серверная функция api/story.js (ChatGPT). Нет сервера или ключа → шаблонная сказка.
+  // Настоящая генерация: серверная функция api/story.js (Claude или ChatGPT — сравнение моделей, какая писала — story.model). Нет сервера или ключа → шаблонная сказка.
   // o.redo = id оплаченной сказки: полная переделка (3 на сказку, бесплатные сказки не тратит), o.wish — пожелание мамы.
   o=o||{};const f=st.f,userText=[f.name,f.nick,f.hero==='own'?f.heroOwn:'',f.sit,f.world,f.theme==='own'?f.ownTheme:'',...(f.thingsCards||[]).map(x=>x.name),o.wish].filter(Boolean).join('\n');
   const s=await session(true),h={'Content-Type':'application/json'};if(s)h.Authorization='Bearer '+s.at;
@@ -2451,7 +2451,7 @@ async function ask(p,retried,o){
   if(r.status===404||r.status===405||r.status===503)return null;
   if(r.status===429){const d=await r.json().catch(()=>({}));if(d.left!=null&&!o.redo)ACC.left=d.left;const e=new Error('limit');e.kind=d.error||'limit';throw e}
   if(!r.ok)throw new Error('gen '+r.status);
-  const d=parseJSON(await r.json());if(d._left!=null)ACC.left=d._left;if(d._redo!=null&&st.story)st.story.redoLeft=d._redo;delete d._left;delete d._redo;return d;
+  const d=parseJSON(await r.json());if(d._left!=null)ACC.left=d._left;if(d._redo!=null&&st.story)st.story.redoLeft=d._redo;delete d._left;delete d._redo;if(d._model&&Array.isArray(d.pages))d.model=d._model;delete d._model;return d;
 }
 function demoStory(){
   const f=st.f,L=f.lang==='kkru'?'kk':f.lang,n=f.name||'Айша',nk=f.nick||n,m=f.gender==='m',g=(x,y)=>m?x:y;
@@ -2941,7 +2941,7 @@ function ampRun(fn){if(OWNER)return;const run=()=>{try{fn(window.amplitude)}catc
 function amp(name,props){const p=Object.assign({ui_lang:st.ui},props||{});for(const k in p)if(p[k]===undefined||p[k]==='')delete p[k];ampRun(A=>A.track(name,p))}
 function ampUser(uid){ampRun(A=>{if(uid)A.setUserId(uid)})}
 function ampStory(x){const f=st.f,s=st.story||{},sd=s.seed||{},mom=f.age==='mom';
-  return Object.assign({story_id:st.sid||undefined,age:f.age,goal:mom?'mom':f.goal,theme:f.theme,story_lang:f.lang,version:f.version,style:f.style,hero:mom?'mom':f.hero,paid:!!st.paid,plot_quest:sd.quest,plot_world:sd.world,plot_helper:sd.helper},x||{})}
+  return Object.assign({story_id:st.sid||undefined,age:f.age,goal:mom?'mom':f.goal,theme:f.theme,story_lang:f.lang,version:f.version,style:f.style,hero:mom?'mom':f.hero,paid:!!st.paid,plot_quest:sd.quest,plot_world:sd.world,plot_helper:sd.helper,ai_model:s.model},x||{})}
 function track(name){if(OWNER)return;sbInsert('skazka_events',{visitor:VID,event:name,lang:st.ui,age:st.f.age||null,theme:st.f.theme||null}).catch(()=>{})}
 const FUN=[['visit','Открыли сайт'],['start','Начали анкету'],['generated','Получили сказку'],['read','Открыли читалку'],['unlock','Нажали «Открыть всю сказку»'],['pay','Оставили контакты при оплате (демо)'],['wait','Заявка на печатную книгу']];
 if(OWNER){fetch(SB.url+'/rest/v1/rpc/skazka_stats',{method:'POST',headers:{apikey:SB.key,Authorization:'Bearer '+SB.key,'Content-Type':'application/json'},body:'{}'}).then(r=>r.json()).then(rows=>{const m={};for(const r of rows||[])m[r.event]=r;const html=FUN.map(([k,l])=>`<tr><td>${esc(l)}</td><td>${(m[k]?.people)||0} чел. · ${(m[k]?.total)||0} раз</td></tr>`).join('');const box=$('stats');box.innerHTML=`<b>Статистика — видите только вы (ваши визиты не считаются)</b><table>${html}</table>`;box.hidden=false}).catch(()=>{})}

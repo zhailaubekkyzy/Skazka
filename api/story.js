@@ -1,6 +1,10 @@
-// Vercel serverless function: пишет сказку через OpenAI (ChatGPT).
-// Ключ: OPENAI_API_KEY в Vercel → Settings → Environment Variables (в код не класть).
-// Модель можно сменить без правки кода: OPENAI_MODEL.
+// Vercel serverless function: пишет сказку.
+// С 18.12.2026 (решение Томирис) — сравнение моделей: если в Vercel есть ANTHROPIC_API_KEY, сказку пишет
+// случайно одна из STORY_MODELS (по умолчанию Claude Opus 5.5, Claude Sonnet 5.5 и прежняя GPT-5.5 для сравнения),
+// а переписывание страницы и план художника — PAGE_MODEL (по умолчанию Claude Sonnet 5.5).
+// Без ключа Anthropic или если Claude не справился — пишет OpenAI, как раньше (OPENAI_API_KEY, OPENAI_MODEL).
+// Какая модель написала — поле _model в ответе: сайт кладёт его в сказку и в Amplitude.
+// Ключи кладёт Томирис в Vercel → Settings → Environment Variables (в код не класть).
 const SB_URL = 'https://uiyfgfltxnbquhhnltzg.supabase.co';
 // Публичный anon-ключ (тот же, что в index.html): может только вставлять события и звать разрешённые RPC.
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVpeWZnZmx0eG5icXVoaG5sdHpnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0MTYzOTksImV4cCI6MjExMjk5MjM5OX0.SzMRdNPGbpYBbyHDhuVhZtokQd9o8DomHOgId9XFv90';
@@ -12,6 +16,51 @@ const HEAD_ART = 'Plan the illustrations for a personalized bedtime fairy tale';
 const STOP = ['self-harm', 'self-harm/intent', 'self-harm/instructions', 'sexual', 'sexual/minors', 'violence/graphic', 'harassment/threatening', 'hate/threatening'];
 
 const crypto = require('crypto');
+const Anthropic = require('@anthropic-ai/sdk').default;
+
+const HAS_CLAUDE = !!process.env.ANTHROPIC_API_KEY;
+const list = v => String(v || '').split(',').map(x => x.trim()).filter(Boolean);
+const STORY_MODELS = HAS_CLAUDE ? list(process.env.STORY_MODELS || 'claude-opus-5-5,claude-sonnet-5-5,' + MODEL) : [MODEL];
+const PAGE_MODEL = HAS_CLAUDE ? process.env.PAGE_MODEL || 'claude-sonnet-5-5' : MODEL;
+const claude = HAS_CLAUDE ? new Anthropic() : null;
+
+// Claude: один JSON-объект в ответ. При отказе по правилам безопасности сервер Anthropic сам пробует
+// запасную модель (fallbacks), а если и она отказала — кидаем ошибку, и сказку допишет OpenAI.
+async function askClaude(model, prompt, maxTokens) {
+  const r = await claude.beta.messages.create({
+    model,
+    max_tokens: maxTokens,
+    betas: ['server-side-fallback-2026-07-01'],
+    fallbacks: 'default',
+    output_config: { effort: process.env.STORY_EFFORT || 'low' },
+    system: 'Reply with exactly one JSON object and nothing else: no markdown, no code fences, no comments.',
+    messages: [{ role: 'user', content: prompt }],
+  });
+  if (r.stop_reason === 'refusal') throw new Error('claude refusal ' + ((r.stop_details && r.stop_details.category) || ''));
+  if (r.stop_reason === 'max_tokens') throw new Error('claude max_tokens');
+  const text = r.content.filter(b => b.type === 'text').map(b => b.text).join('');
+  return { data: parseJSON(text), model: r.model || model };
+}
+
+async function askOpenAI(prompt, maxTokens) {
+  const isReasoning = /^(gpt-5|o\d)/.test(MODEL);
+  const out = await openai('chat/completions', {
+    model: MODEL,
+    messages: [{ role: 'user', content: prompt }],
+    response_format: { type: 'json_object' },
+    ...(isReasoning ? { reasoning_effort: 'low', max_completion_tokens: maxTokens } : { max_tokens: 6000, temperature: 0.9 }),
+  });
+  return { data: parseJSON(out.choices[0].message.content || ''), model: MODEL };
+}
+
+// Пишет выбранная модель; если это Claude и он сломался или отказал — та же задача уходит в OpenAI.
+async function write(model, prompt, maxTokens) {
+  if (model.startsWith('claude') && claude) {
+    try { return await askClaude(model, prompt, Math.max(maxTokens, 16000)); }
+    catch (e) { console.error('claude failed, fallback to openai', String(e).slice(0, 200)); }
+  }
+  return askOpenAI(prompt, maxTokens);
+}
 
 async function openai(path, body) {
   const r = await fetch('https://api.openai.com/v1/' + path, {
@@ -92,14 +141,11 @@ module.exports = async function handler(req, res) {
         return res.status(200).json({ refuse: true });
       }
     }
-    const isReasoning = /^(gpt-5|o\d)/.test(MODEL);
-    const out = await openai('chat/completions', {
-      model: MODEL,
-      messages: [{ role: 'user', content: prompt }],
-      response_format: { type: 'json_object' },
-      ...(isReasoning ? { reasoning_effort: 'low', max_completion_tokens: kind === 'page' ? (prompt.startsWith(HEAD_ART) ? 8000 : 3000) : 12000 } : { max_tokens: 6000, temperature: 0.9 }),
-    });
-    const story = parseJSON(out.choices[0].message.content || '');
+    const maxTokens = kind === 'page' ? (prompt.startsWith(HEAD_ART) ? 8000 : 3000) : 12000;
+    const pick = kind === 'page' ? PAGE_MODEL : STORY_MODELS[Math.floor(Math.random() * STORY_MODELS.length)];
+    const w = await write(pick, prompt, maxTokens);
+    const story = w.data;
+    story._model = w.model;
     if (kind === 'page') return res.status(200).json(story);
     const refund = story.refuse || !Array.isArray(story.pages) || !story.pages.length; // отказ или брак не считаем
     if (refund) await cancel(gate.token, auth);

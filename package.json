@@ -1,0 +1,8 @@
+{
+  "name": "skazka",
+  "private": true,
+  "description": "Мама, я в сказке! Библиотеки для серверных функций api/*.js (сборки нет).",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.22.0"
+  }
+}
