@@ -31,6 +31,7 @@ button{cursor:pointer}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<link rel="icon" type="image/png" sizes="32x32" href="img/logo/logo-32.png"><link rel="icon" type="image/png" sizes="64x64" href="img/logo/logo-64.png"><link rel="apple-touch-icon" href="img/logo/logo-apple.png">
 </head>
 <body>
 
@@ -40,7 +41,7 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:18px;b
 header .wrap{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 12px;padding-top:14px;padding-bottom:16px}
 .hleft{flex:1 1 0;display:flex;align-items:center;min-width:0}
 .logo{display:flex;align-items:center;gap:10px;background:none;border:0;padding:4px 0;color:#fff;font-weight:900;font-size:19px;line-height:1.15;letter-spacing:.1px;text-align:left;border-radius:10px}
-.logo svg{flex:none;filter:drop-shadow(0 2px 6px rgba(242,193,78,.35))}
+.logo img{flex:none;width:50px;height:50px;border-radius:50%;filter:drop-shadow(0 2px 8px rgba(242,193,78,.4))}
 .langs{flex:none;display:flex;gap:1px;padding:2px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14)}
 .langs button{border:0;background:transparent;color:rgba(255,255,255,.72);border-radius:999px;padding:0 9px;min-height:28px;min-width:34px;font-weight:800;font-size:11.5px;letter-spacing:.6px;transition:background .2s,color .2s}
 .langs button:hover{color:#fff}
@@ -65,12 +66,12 @@ header .wrap{position:relative;z-index:1;display:flex;align-items:center;justify
 @media(prefers-reduced-motion:reduce){.fairy,.fairy::before,.fairy::after{animation:none}}
 header :is(.logo,.langs button,.mybtn,.carel):focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @media(min-width:721px){header .wrap{padding-top:18px;padding-bottom:18px}.logo{font-size:21px}}
-@media(max-width:420px){header .wrap{gap:10px 8px;padding-top:12px;padding-bottom:14px}.logo{font-size:17px;gap:8px}.logo svg{width:26px;height:26px}.hsub{gap:6px}.mybtn,.carel{min-height:36px;font-size:13px}.mybtn{padding:0 12px 0 10px;gap:6px}.mybtn::before{width:15px;height:15px}.carel{padding:0 13px 0 7px;gap:6px}.carel .wai{width:20px;height:20px}.fairy{font-size:21px}.cgrp{gap:2px}.carel{white-space:normal;font-size:12.5px;line-height:1.05}.carel span{overflow:visible}}
+@media(max-width:420px){header .wrap{gap:10px 8px;padding-top:12px;padding-bottom:14px}.logo{font-size:17px;gap:8px}.logo img{width:42px;height:42px}.hsub{gap:6px}.mybtn,.carel{min-height:36px;font-size:13px}.mybtn{padding:0 12px 0 10px;gap:6px}.mybtn::before{width:15px;height:15px}.carel{padding:0 13px 0 7px;gap:6px}.carel .wai{width:20px;height:20px}.fairy{font-size:21px}.cgrp{gap:2px}.carel{white-space:normal;font-size:12.5px;line-height:1.05}.carel span{overflow:visible}}
 @media(max-width:360px){.mybtn::before{display:none}.mybtn{padding:0 11px}}
 </style>
 <header><div class="wrap">
   <div class="hleft">
-  <button class="logo" id="logo" type="button"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M4 6c4-2 8-2 11 1v18c-3-3-7-3-11-1z" fill="#f08cb0"/><path d="M26 6c-4-2-8-2-11 1v18c3-3 7-3 11-1z" fill="#f2c14e"/></svg><span data-i="brand">Мама, я в сказке!</span></button>
+  <button class="logo" id="logo" type="button"><img src="img/logo/logo-180.png" width="42" height="42" alt="" aria-hidden="true"><span data-i="brand">Мама, я в сказке!</span></button>
   </div>
   <div class="langs" role="group" aria-label="Язык">
     <button type="button" data-ui="ru" aria-pressed="true">RU</button>
