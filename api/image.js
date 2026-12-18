@@ -160,7 +160,8 @@ module.exports = async function handler(req, res) {
 
   const quality = (await paidP) ? OAI_QUALITY_PAID : OAI_QUALITY;
   const look = cut(b.heroLook, 300);
-  const heroKind = { child: 'a child', toy: "a child's favourite toy (the child may appear beside it)", animal: 'a friendly animal character' }[b.hero] || 'a child';
+  const heroOwn = String(b.heroOwn || '').replace(/[\r\n"]/g, ' ').slice(0, 120).trim();
+  const heroKind = { child: 'a child', toy: "a child's favourite toy (the child may appear beside it)", animal: 'a friendly animal character', own: heroOwn ? `a character described by the parent: ${heroOwn}` : 'a child' }[b.hero] || 'a child';
   const who = b.age === 'mom' ? 'an adult woman (a mother)' : heroKind + (b.gender === 'm' ? ', boy' : b.gender === 'f' ? ', girl' : '');
   const text = [
     `Illustration style: ${STYLE[style]}.`,
