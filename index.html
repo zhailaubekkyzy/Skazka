@@ -2043,7 +2043,7 @@ function mlSky(cv,big){
     for(const p of S.P){const tw=ML.still?1:.7+.3*Math.sin(now*.004+p.tw),al=(p.die?1-p.k:p.a)*tw,z=(big?13:11)*p.r*(1+S.flash*.7);c.globalAlpha=mlClamp(al+S.flash*.3,0,1);c.drawImage(ML_SPR,p.x-z/2,p.y-z/2,z,z)}
     if(S.shoot){const k=(now-S.shoot)/900;if(k>=1)S.shoot=0;else{const x=-40+(S.w+80)*k,y=S.h*.25+S.h*.45*k,g=c.createLinearGradient(x,y,x-120,y-50);g.addColorStop(0,'rgba(255,250,230,1)');g.addColorStop(1,'rgba(255,250,230,0)');c.globalAlpha=1;c.strokeStyle=g;c.lineWidth=2.2;c.beginPath();c.moveTo(x,y);c.lineTo(x-120,y-50);c.stroke();c.drawImage(ML_SPR,x-9,y-9,18,18)}}
     S.flash=Math.max(0,S.flash-.012);c.globalAlpha=1;return all};
-  S.tick=now=>{if(!ML.n&&!ML.still){if(now>S.demoT){const D=t('ml1Demo'),ph=S.demoPh||0;if(ph===0){S.set(D[S.demoI%D.length]);if(S===ML.sky1)mlArp();S.demoPh=1;S.demoT=now+3000}else{S.scatter();S.demoPh=0;S.demoI++;S.demoT=now+750}}}S.draw(now)};
+  S.tick=now=>{if(!ML.n&&!ML.still){if(now>S.demoT){const D=t('ml1Demo'),ph=S.demoPh||0;if(ph===0){S.set(D[S.demoI%D.length]);if(S===ML.sky1)mlArp();S.demoPh=1;S.demoT=now+2450}else{S.scatter();S.demoPh=0;S.demoI++;S.demoT=now+750}}}S.draw(now)};
   return S;
 }
 function mlSkies(){for(const S of [ML.sky1,ML.sky2])if(S)S.set(ML.n||t('ml1Demo')[0])}
