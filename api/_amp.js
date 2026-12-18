@@ -7,17 +7,13 @@ const amplitude = require('@amplitude/analytics-node');
 const KEY = process.env.AMPLITUDE_API_KEY || '';
 if (KEY) amplitude.init(KEY, { serverZone: 'EU', flushQueueSize: 50, flushIntervalMillis: 60000 });
 
-// Цены в $ за 1 млн токенов. Источники (18.12.2026): справочник Anthropic; страницы цен и моделей OpenAI
+// Цены в $ за 1 млн токенов. Источники (18.12.2026): страницы цен и моделей OpenAI
 // (developers.openai.com/api/docs/pricing). Поменять без правки кода: AI_PRICES = JSON с теми же полями.
 // in — вход, cin — вход из кэша, out — выход; у художников img — картинки на входе (образцы, фото).
 const PRICES = Object.assign({
   'gpt-5.5': { in: 5, cin: 0.5, out: 30 },
+  'gpt-5.4': { in: 2.5, cin: 0.25, out: 15 },
   'gpt-5.4-mini': { in: 0.75, cin: 0.075, out: 4.5 },
-  'claude-opus-5-5': { in: 4, cin: 0.2, out: 20 },
-  'claude-opus-5': { in: 5, cin: 0.5, out: 25 },
-  'claude-sonnet-5-5': { in: 2, cin: 0.1, out: 10 },
-  'claude-sonnet-5': { in: 2, cin: 0.2, out: 10 },
-  'claude-haiku-5-5': { in: 0.1, cin: 0.01, out: 0.5 },
   'gpt-image-2.6-flare': { in: 5, cin: 1.25, img: 8, out: 30 },
   'gpt-image-2': { in: 5, cin: 1.25, img: 8, out: 30 },
   'gemini-2.5-flash-image': { in: 0.3, img: 0.3, out: 30 },

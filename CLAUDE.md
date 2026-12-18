@@ -45,8 +45,8 @@
 ```
 vercel.json     — регион серверной функции (Франкфурт)
 index.html      — весь сайт: HTML + CSS + JS в одном файле, без сборки
-api/story.js    — серверная функция Vercel: пишет сказку. С 18.12.2026 сравнение моделей: если в Vercel есть ANTHROPIC_API_KEY, сказку пишет случайно одна из STORY_MODELS (по умолчанию claude-opus-5-5, claude-sonnet-5-5 и gpt-5.5 для сравнения), страницу и план художника — PAGE_MODEL (claude-sonnet-5-5); глубина размышлений STORY_EFFORT (low). Claude сломался или отказал → пишет OpenAI (OPENAI_API_KEY, OPENAI_MODEL, по умолчанию gpt-5.5). Какая модель написала — `story.model` (в базе и в Amplitude как `ai_model`). Без ключа Anthropic всё как раньше
-package.json    — только библиотеки для api/*.js (@anthropic-ai/sdk, @amplitude/analytics-node), сборки нет; node_modules в .gitignore
+api/story.js    — серверная функция Vercel: пишет сказку через OpenAI (ключ OPENAI_API_KEY). С 18.12.2026 сравнение моделей OpenAI (решение Томирис): каждую новую сказку случайно пишет одна из STORY_MODELS (по умолчанию gpt-5.5 и gpt-5.4; меняется в Vercel без кода, через запятую), страницу и план художника — OPENAI_MODEL (gpt-5.5). Сбой выбранной модели → пишет OPENAI_MODEL. Какая модель написала — `story.model` (в базе и в Amplitude как `ai_model`). Anthropic/Claude на сайте НЕ используется — Томирис этого не просила
+package.json    — только библиотеки для api/*.js (@amplitude/analytics-node), сборки нет; node_modules в .gitignore
 api/_amp.js     — общий модуль функций (не отдельная функция: «_»): расходы на ИИ → Amplitude, цены моделей, курс Нацбанка
 api/receipt.js  — серверная функция Vercel: читает чек Kaspi (PDF) и сверяет сумму, получателя, время, номер. С 16.12.2026 НЕ используется (загрузка чека на сайте скрыта, решение Томирис: ИИ может ошибиться) — оставлена на будущее (env KASPI_BIN, KASPI_RECIPIENT, RECEIPT_SECRET)
 admin.html      — страница Томирис (пароль задаёт сама при первом входе): оплаты по коду заказа, «Деньги пришли — открыть» / «Нет оплаты», 🎟 Промокоды, 📱 Ваш WhatsApp для оплат, 📕 Цена твёрдого переплёта

@@ -3,7 +3,6 @@
   "private": true,
   "description": "Мама, я в сказке! Библиотеки для серверных функций api/*.js (сборки нет).",
   "dependencies": {
-    "@amplitude/analytics-node": "^1.6.3",
-    "@anthropic-ai/sdk": "^1.22.0"
+    "@amplitude/analytics-node": "^1.6.3"
   }
 }
