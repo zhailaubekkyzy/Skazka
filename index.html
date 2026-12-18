@@ -943,6 +943,46 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding:20px
 .stats table{border-collapse:collapse;width:100%;max-width:560px}
 .stats td{padding:5px 8px;border-top:1px solid var(--line)}.stats td+td{text-align:right;font-weight:800;white-space:nowrap}
 </style>
+<style>
+/* окно оплаты и «Мои сказки» в стиле главной (18.12.2026) */
+#payModal,#my{--cor2:#ff8fbf;color:var(--milk)}
+#payModal{background:rgba(10,8,30,.72);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+#payModal .mbox{position:relative;background:radial-gradient(90% 60% at 50% 0,rgba(245,200,107,.14),transparent 70%),linear-gradient(180deg,#2A1F5C,#1b1546);border:1px solid rgba(245,200,107,.5);border-radius:28px;box-shadow:0 0 0 4px rgba(245,200,107,.06),0 20px 60px rgba(0,0,0,.55),0 0 60px rgba(245,200,107,.18);animation:pmIn .45s cubic-bezier(.2,.7,.2,1) both}
+@keyframes pmIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+#payModal .mbox::before{content:'';position:absolute;top:-10px;left:50%;margin-left:-10px;width:20px;height:20px;background:#FFE3A1;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);filter:drop-shadow(0 0 8px #F5C86B)}
+:is(#payModal,#my) h3,#my h2{font-family:Lora,Georgia,serif;font-weight:600;letter-spacing:-.2px;color:#fff}
+#payModal .plan{border:1.5px solid rgba(245,200,107,.3);background:rgba(255,246,229,.05);border-radius:18px;transition:border-color .2s,box-shadow .2s,background .2s}
+#payModal .plan:hover{border-color:rgba(245,200,107,.7)}
+#payModal .plan[aria-pressed=true]{border-color:#FFE3A1;background:rgba(245,200,107,.12);box-shadow:0 0 0 1px #FFE3A1,0 0 26px rgba(245,200,107,.3)}
+#payModal .plan[aria-pressed=true] b{color:var(--mg)}
+#payModal .plan em{background:#d94a7e}
+:is(#payModal,#my) .btn:not(.ghost):not(.wa){position:relative;overflow:hidden;background:linear-gradient(180deg,#FFE3A1,#F5C86B 48%,#E0A93F);color:#14123A;box-shadow:0 0 0 1px rgba(255,230,170,.6),0 8px 24px rgba(245,200,107,.38);transition:transform .15s,box-shadow .25s}
+:is(#payModal,#my) .btn:not(.ghost):not(.wa)::after{content:'';position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.8),transparent);transform:skewX(-18deg);animation:mlShine 4.5s ease-in-out infinite;pointer-events:none}
+:is(#payModal,#my) .btn:active{transform:scale(.97)}
+:is(#payModal,#my) .btn.ghost{border:1.5px solid rgba(255,246,229,.3);color:var(--milk);background:rgba(255,246,229,.04)}
+:is(#payModal,#my) .btn.ghost:hover{border-color:rgba(245,200,107,.7)}
+#payModal .inp{border:1.5px solid rgba(245,200,107,.4);border-radius:14px;background:rgba(20,18,58,.65);color:#fff}
+#payModal .inp:focus{outline:0;border-color:#FFE3A1;box-shadow:0 0 0 4px rgba(245,200,107,.2)}
+#payModal .inp::placeholder{color:rgba(255,246,229,.45)}
+#payModal input[type=checkbox]{accent-color:#F5C86B}
+#payModal .note{color:var(--mm)}
+#payModal .kwarn,#payModal #pMsg,#payModal #kMsg{color:#ff8fbf}
+#payModal .psum{color:var(--mg);text-shadow:0 0 18px rgba(245,200,107,.45)}
+#payModal .kcode{background:rgba(20,18,58,.6);border:1px solid rgba(245,200,107,.3)}
+#payModal .rcpt{border-top-color:rgba(255,246,229,.14)}
+#payModal .linkb{color:var(--mg)}
+#payModal a.wal{color:#5fe69a}
+#my h2{font-size:clamp(30px,5vw,42px)}
+#my .note{color:var(--mm)}
+#my .myit{background:linear-gradient(180deg,rgba(255,246,229,.09),rgba(255,246,229,.03));border:1px solid rgba(245,200,107,.3);border-radius:20px;padding:16px 18px;transition:border-color .2s,box-shadow .2s,transform .2s}
+#my .myit:hover{border-color:rgba(245,200,107,.6);box-shadow:0 0 30px rgba(245,200,107,.12)}
+#my .myit b{font-family:Lora,Georgia,serif;font-weight:600;color:#fff}
+#my .myit small{color:var(--mm)}
+#my .myit{animation:wIn .5s cubic-bezier(.2,.7,.2,1) both}
+#my .mydanger{border-top:1px solid rgba(255,246,229,.14)}
+#my .mydanger .btn.ghost{border-color:rgba(255,143,191,.45)}
+#my .mydanger .btn.ghost:hover{border-color:#ff8fbf}
+</style>
 <div class="modal" id="payModal" hidden role="dialog" aria-modal="true" aria-labelledby="payT">
   <div class="mbox" id="payForm">
     <h3 id="payT" data-i="unlock">Открыть всю сказку</h3>
@@ -2142,7 +2182,7 @@ function mlScroll(){
   if(ML.still)$('home').classList.add('ml-still');
   // звук: кнопка в шапке
   ML.snd=true;
-  document.addEventListener('click',e=>{const r=e.target.closest('#res,#gen');if(r){const c=e.target.closest('.chips button');if(c){mlNote(Math.random()*8|0);mlBurst(c,6);return}const bt=e.target.closest('.btn');if(bt){if(bt.id==='readBtn'||bt.id==='heroYes')mlArp();else mlDing();mlBurst(bt,8)}return}
+  document.addEventListener('click',e=>{const r=e.target.closest('#res,#gen,#payModal,#my');if(r){const c=e.target.closest('.chips button,.plan');if(c){mlNote(Math.random()*8|0);mlBurst(c,6);return}const bt=e.target.closest('.btn');if(bt){if(bt.id==='readBtn'||bt.id==='heroYes')mlArp();else mlDing();mlBurst(bt,8)}return}
     const w=e.target.closest('#wiz');if(!w)return;
     const c=e.target.closest('.chips button,.styles button');if(c){mlNote(Math.random()*8|0);mlBurst(c,7);return}
     if(e.target.closest('#nextBtn')){mlRustle();mlBell(1318.51,.05,.12);mlBurst(e.target.closest('#nextBtn'),10);return}
