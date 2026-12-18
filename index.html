@@ -34,6 +34,25 @@ button{cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <link rel="icon" type="image/png" sizes="32x32" href="img/logo/logo-32.png"><link rel="icon" type="image/png" sizes="64x64" href="img/logo/logo-64.png"><link rel="apple-touch-icon" href="img/logo/logo-apple.png">
+<!-- Amplitude (проект default, регион US). Ключ публичный: только отправка событий.
+     Владелица (?me=1) не считается. Записи экрана: весь текст и поля скрыты, картинки и фото не записываются (фото детей).
+     Клики без текста кнопок (в них бывает имя ребёнка). -->
+<script src="https://cdn.amplitude.com/script/460484e9cd54b49af9fe6ad17deb99c2.js"></script>
+<script>
+(function(){
+  var me=false;try{me=/[?&]me=1/.test(location.search)||(localStorage.getItem('skz-owner')==='1'&&!/[?&]me=0/.test(location.search))}catch(e){}
+  if(!window.amplitude){console.error('[amplitude] loader did not load — no events will be sent');return}
+  if(me)return;
+  try{
+    window.amplitude.add(window.sessionReplay.plugin({sampleRate:1,serverZone:'US',
+      privacyConfig:{defaultMaskLevel:'conservative',blockSelector:['img','canvas','video']}}));
+  }catch(e){console.error('[amplitude] session replay not added',e)}
+  window.amplitude.init('460484e9cd54b49af9fe6ad17deb99c2',{
+    serverZone:'US',
+    autocapture:{elementInteractions:false}
+  });
+})();
+</script>
 </head>
 <body>
 
@@ -2184,7 +2203,7 @@ function mlGo(btn){
     else{if(st.f.age==='mom')st.f.age='young';if(ML.n)st.f.name=ML.n;if(ML.g)st.f.gender=ML.g;
       if(goal==='cope'||goal==='grow')st.f.goal=goal;if(st.f.goal==='cope'&&ML.theme&&(goal==='cope'||!goal))st.f.theme=ML.theme}
     const L=st.f.age==='mom'?THEMES.mom:THEMES[st.f.goal]||THEMES.cope;if(L&&!L.some(x=>x[0]===st.f.theme))st.f.theme=L[0][0];
-    track('start');startWiz()};
+    track('start');try{if(!OWNER&&window.amplitude)window.amplitude.track('Story Form Started')}catch(e){}startWiz()};
   if(s==='9'&&!ML.still)mlFinale(go);else setTimeout(go,ML.still?0:420);
 }
 function mlFinale(go){
