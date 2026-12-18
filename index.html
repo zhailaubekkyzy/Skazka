@@ -1104,7 +1104,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding:20px
 </style>
 <div class="reader" id="reader" hidden role="dialog" aria-modal="true">
   <canvas id="stars"></canvas>
-  <button class="rx" type="button" id="rClose">×</button><button class="rx rs" type="button" id="rSound">🔔</button>
+  <button class="rx" type="button" id="rClose">×</button>
   <div class="rbook" id="rBook"><img id="rUnder" alt=""><img id="rTop" alt=""><div class="rlock" id="rLockBox" hidden><div><h3 data-i="rLock">Продолжение откроется после оплаты</h3><button class="btn" type="button" id="rUnlock" data-i="unlock">Открыть всю сказку</button></div></div></div>
   <div class="rnav"><button type="button" id="rPrev" aria-label="←">‹</button><span id="rNum"></span><button type="button" id="rNext" aria-label="→">›</button></div>
 </div>
@@ -2838,15 +2838,14 @@ function rPrev(){
   setTimeout(()=>{R.i--;rSet(R.i);R.busy=false},820);
 }
 // Волшебный звук листания: шелест страницы + перезвон колокольчиков (синтез в браузере, без файлов). Выключатель 🔔 в читалке.
-let AC=null;const soundOn=()=>{try{return localStorage.getItem('skz-sound')!=='0'}catch(e){return true}};
+let AC=null;const soundOn=()=>true; // звук всегда (решение Томирис 18.12.2026)
 function magicSound(){if(!soundOn())return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t0=AC.currentTime+.02,sr=AC.sampleRate;
   const n=Math.round(sr*.4),buf=AC.createBuffer(1,n,sr),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2)*Math.min(1,i/(sr*.04));
   const ns=AC.createBufferSource(),bp=AC.createBiquadFilter(),g=AC.createGain();ns.buffer=buf;bp.type='bandpass';bp.Q.value=.7;bp.frequency.setValueAtTime(2400,t0);bp.frequency.exponentialRampToValueAtTime(600,t0+.4);g.gain.value=.22;ns.connect(bp).connect(g).connect(AC.destination);ns.start(t0);
   const sc=[1318.5,1568,1760,2093,2349,2637,3136],st0=Math.floor(Math.random()*2);
   for(let i=0;i<5;i++){const f=sc[st0+i],o=AC.createOscillator(),o2=AC.createOscillator(),gg=AC.createGain(),s0=t0+.15+i*.075;o.type='sine';o2.type='sine';o.frequency.value=f;o2.frequency.value=f*2.01;gg.gain.setValueAtTime(0,s0);gg.gain.linearRampToValueAtTime(.07,s0+.008);gg.gain.exponentialRampToValueAtTime(.0001,s0+1.4);o.connect(gg);o2.connect(gg);gg.connect(AC.destination);o.start(s0);o2.start(s0);o.stop(s0+1.5);o2.stop(s0+1.5)}
 }catch(e){}}
-function renderSound(){const b=$('rSound');b.textContent=soundOn()?'🔔':'🔕';b.setAttribute('aria-label',t('rSound'));b.setAttribute('aria-pressed',soundOn())}
-$('rSound').addEventListener('click',()=>{try{localStorage.setItem('skz-sound',soundOn()?'0':'1')}catch(e){}renderSound()});
+function renderSound(){}
 // Искры летят вслед за краем переворачиваемой страницы.
 function edgeSparks(back){if(RM)return;const b=$('rBook').getBoundingClientRect();for(let k=0;k<7;k++)setTimeout(()=>{const q=back?1-k/6:k/6,x=b.left+b.width*Math.max(.02,Math.cos(q*Math.PI*.64));for(let j=0;j<6;j++)R.parts.push({x:x+(Math.random()-.5)*14,y:b.top+Math.random()*b.height,vx:(Math.random()-.5)*2.2,vy:-Math.random()*1.8-.3,r:2.5+Math.random()*5,life:1,h:Math.random()<.6?'255,214,120':'255,255,255'})},k*110)}
 // Картинка «оживает» на 2 секунды: лёгкий вдох (приближение и свет) и мерцающие звёздочки над рисунком.
