@@ -34,22 +34,27 @@ button{cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <link rel="icon" type="image/png" sizes="32x32" href="img/logo/logo-32.png"><link rel="icon" type="image/png" sizes="64x64" href="img/logo/logo-64.png"><link rel="apple-touch-icon" href="img/logo/logo-apple.png">
-<!-- Amplitude (проект Skazka в европейском Amplitude, регион EU; Smartflow — отдельный проект там же). Ключ публичный: только отправка событий.
-     Грузится параллельно со страницей (async) — сайт его не ждёт. Владелица (?me=1) не считается.
-     Записи экрана: поля ввода скрыты (имя и фамилия мамы при оплате), картинки и фото не записываются (фото детей — только с галочкой согласия). -->
+<!-- Amplitude: проект Skazka в европейском Amplitude (EU; Smartflow — отдельный проект там же). Ключ публичный: только отправка событий.
+     Загрузчик — ТОЛЬКО с cdn.eu.amplitude.com (с cdn.amplitude.com европейский ключ даёт «Invalid Key»). Грузится параллельно (async).
+     Владелица (?me=1) не считается. Записи экрана: поля ввода скрыты, картинки и фото не записываются.
+     Человек = тот же номер браузера skz-vid, что в skazka_events. События сайта — через amp() (рядом с track()), план — docs/amplitude-plan.md. -->
 <script>
+window.AMPQ=[];window.AMPON=false;
 (function(){
   var me=false;try{me=/[?&]me=1/.test(location.search)||(localStorage.getItem('skz-owner')==='1'&&!/[?&]me=0/.test(location.search))}catch(e){}
   if(me)return;
+  var vid='';try{vid=localStorage.getItem('skz-vid')||'';if(!vid){vid=crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2);localStorage.setItem('skz-vid',vid)}}catch(e){}
   var K='615910c9e17e8010680113a2eafaf634',s=document.createElement('script');
-  s.async=true;s.src='https://cdn.amplitude.com/script/'+K+'.js';
+  s.async=true;s.src='https://cdn.eu.amplitude.com/script/'+K+'.js';
   s.onerror=function(){console.error('[amplitude] loader did not load — no events will be sent')};
   s.onload=function(){
-    if(!window.amplitude){console.error('[amplitude] loader did not load — no events will be sent');return}
-    try{window.amplitude.add(window.sessionReplay.plugin({sampleRate:1,serverZone:'EU',
+    var A=window.amplitude;if(!A){console.error('[amplitude] loader did not load — no events will be sent');return}
+    try{A.add(window.sessionReplay.plugin({sampleRate:1,serverZone:'EU',
       privacyConfig:{defaultMaskLevel:'medium',blockSelector:['img','canvas','video']}}))}
     catch(e){console.error('[amplitude] session replay not added',e)}
-    window.amplitude.init(K,{serverZone:'EU',autocapture:true});
+    var o={serverZone:'EU',autocapture:true};if(vid&&vid.length>=5)o.deviceId=vid;
+    A.init(K,o);window.AMPON=true;
+    var q=window.AMPQ;window.AMPQ=[];for(var i=0;i<q.length;i++)try{q[i]()}catch(e){}
   };
   document.head.appendChild(s);
 })();
@@ -1265,7 +1270,7 @@ let OWNER=false;try{if(/[?&]me=1/.test(location.search))localStorage.setItem('sk
 // Сказки и фото привязаны к аккаунту и видны только ему (RLS). Пока анонимный вход выключен в Supabase, ACC.on=false и сайт работает как раньше.
 const ACC={on:false,sess:null,left:null};
 try{ACC.sess=JSON.parse(localStorage.getItem('skz-auth')||'null');ACC.on=!!ACC.sess}catch(e){}
-function saveSess(x){ACC.sess=x;ACC.on=!!x||ACC.on;try{x?localStorage.setItem('skz-auth',JSON.stringify(x)):localStorage.removeItem('skz-auth')}catch(e){}}
+function saveSess(x){ACC.sess=x;if(x&&x.uid&&typeof ampUser==='function')ampUser(x.uid);ACC.on=!!x||ACC.on;try{x?localStorage.setItem('skz-auth',JSON.stringify(x)):localStorage.removeItem('skz-auth')}catch(e){}}
 async function authPost(path,body){const r=await fetch(SB.url+'/auth/v1/'+path,{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json().catch(()=>({}));if(!r.ok){const e=new Error('auth '+r.status);e.status=r.status;e.code=d.error_code;throw e}return d}
 const keepSess=d=>({at:d.access_token,rt:d.refresh_token,exp:Date.now()+((d.expires_in||3600)-60)*1000,uid:d.user&&d.user.id});
 let sessP=null;
@@ -1363,7 +1368,7 @@ async function drawPics(){
     const rest=todo.filter(x=>x.k!=='cover');
     for(let i=0;i<rest.length;i+=3)await Promise.all(rest.slice(i,i+3).map(x=>one(x).catch(e=>{if(e.limit||e.message==='off')throw e;picErrLog(e)})));
     if(!picsBusyFor(story0))picStatus('');renderHero();
-    if(st.story===story0&&st.paid&&story0.stage==='build'&&allDrawn()){story0.stage='done';persist();renderRes();$('stageBox').scrollIntoView({behavior:'smooth',block:'center'})}
+    if(st.story===story0&&st.paid&&story0.stage==='build'&&allDrawn()){story0.stage='done';amp('Story Book Completed',ampStory());persist();renderRes();$('stageBox').scrollIntoView({behavior:'smooth',block:'center'})}
   }catch(e){todo.forEach(x=>picsBusy.delete(busyKey(x.k,story0)));if(!e.limit&&e.message!=='off')picErrLog(e);if(st.story===story0)picStatus(e.limit?t('picLimit'):e.message==='off'?'':t('picErr'),!e.limit&&e.message!=='off')}
 }
 // Один запрос картинки. extra: {fix, prev} — для перерисовки.
@@ -1433,6 +1438,7 @@ function fixPanel(k,host){
     const fix=[...sel].map(i=>FE[i]).concat(own?['Parent wish: '+own]:[]).join(' ');
     go.disabled=true;info.textContent=t('fixBusy');
     const ok=await redrawPic(k,fix);
+    amp(cast?'Story Cast Fix Requested':'Picture Redraw Requested',{story_id:st.sid||undefined,picture:String(k),reasons:[...sel].map(i=>i+1).join(','),with_wish:!!own,result:ok?'ok':ok===false?'error':'limit'});
     if(ok){w.remove();return}
     upd();info.textContent=ok===false?t('picErr'):t('picLimit');
   });
@@ -1501,7 +1507,7 @@ function renderStage(){
   if(sg==='done'){b.innerHTML=`<p>${esc(t('stDone'))}</p>`+redoHTML();redoWire();return}
   if(sg==='text'){
     b.innerHTML=`<h3>${esc(t('stT1'))}</h3><p class="stwarn"><b>${esc(t('stWarn'))}</b></p><p>${esc(t('stD1',{n:regenLeft()}))}</p><button class="btn" type="button" id="stOk1">${esc(t('stOk1'))}</button><p class="note" id="stMsg"></p>`+redoHTML();redoWire();
-    $('stOk1').addEventListener('click',async()=>{const bt=$('stOk1'),s0=st.story;bt.disabled=true;bt.textContent=t('stPlan');
+    $('stOk1').addEventListener('click',async()=>{const bt=$('stOk1'),s0=st.story;bt.disabled=true;amp('Story Text Approved',{story_id:st.sid||undefined});bt.textContent=t('stPlan');
       st.planning=true;try{await planArt();st.planning=false;if(st.story!==s0)return;s0.stage='cast';persist();renderRes();$('stageBox').scrollIntoView({behavior:'smooth',block:'start'})}
       catch(e){st.planning=false;if(st.story!==s0)return;bt.disabled=false;bt.textContent=t('stOk1');$('stMsg').textContent=t(e&&e.kind?'limitGen':'planErr')}});
     return}
@@ -1511,7 +1517,7 @@ function renderStage(){
     b.querySelectorAll('figure').forEach(fg=>{const k=fg.dataset.k,im=st.pics[k];if(!im)return;fg.querySelector('img').src=im.src;
       const fb=document.createElement('button');fb.type='button';fb.className='btn ghost';fb.style.marginTop='8px';fb.textContent='🖌 '+t('castFix');fb.addEventListener('click',()=>fixPanel(k,fg));fg.appendChild(fb)});
     if($('stRetry'))$('stRetry').addEventListener('click',()=>{st.castErr='';drawCast()});
-    $('stOk2').addEventListener('click',()=>{const s=st.story;s.stage='build';s.heroOk=true;persist();renderRes()});
+    $('stOk2').addEventListener('click',()=>{const s=st.story;amp('Story Cast Approved',{story_id:st.sid||undefined});s.stage='build';s.heroOk=true;persist();renderRes()});
     if(!ready&&!castRun&&!st.castErr)drawCast();
     return}
   // build
@@ -1545,7 +1551,7 @@ async function redoStory(wish){
     const ns={...r,seed:st.plot&&st.plot.seed,heroLook:s0.heroLook||r.heroLook,font:s0.font,photoAI:s0.photoAI,heroOk:true,stage:'text',redoLeft:left,redos:(s0.redos||0)+1,fixes:s0.fixes,pics:s0.pics&&s0.pics.cover?{cover:s0.pics.cover}:{}};
     rememberPlot(ns);
     picsRun++;st.story=ns;st.pics=cover?{cover}:{};st.editing=-1;
-    renderRes();persist();track('redo');
+    renderRes();persist();track('redo');amp('Story Redo Requested',ampStory({redo_n:st.story.redos||undefined,with_wish:!!wish}));
     $('stageBox').scrollIntoView({behavior:'smooth',block:'start'});const m2=$('redoMsg');if(m2)m2.textContent=t('redoDone');
   }catch(e){
     if(st.story!==s0)return;
@@ -1553,7 +1559,7 @@ async function redoStory(wish){
     renderStage();const m2=$('redoMsg');if(m2)m2.textContent=t(k==='redo'?'redoNone':k==='busy'?'busyGen':e&&e.message==='refuse'?'refuse':'redoErr');
   }finally{st.redoing=false}
 }
-$('heroYes').addEventListener('click',()=>{if(!st.story)return;st.story.heroOk=true;persist();renderHero();$('heroFix').innerHTML='';drawPics()});
+$('heroYes').addEventListener('click',()=>{if(!st.story)return;if(!st.story.heroOk)amp('Hero Approved',{story_id:st.sid||undefined});st.story.heroOk=true;persist();renderHero();$('heroFix').innerHTML='';drawPics()});
 $('heroNo').addEventListener('click',()=>fixPanel('cover',$('heroFix')));
 /* ---------- шрифты под сегмент ---------- */
 // Автоматически по возрасту, кто читает и теме; внизу сказки мама может выбрать другой. Все шрифты с казахскими буквами.
@@ -1785,7 +1791,7 @@ document.querySelectorAll('[data-ui]').forEach(b=>b.addEventListener('click',()=
 function markLast(){try{if(st.sid&&!$('res').hidden)localStorage.setItem('skz-last',JSON.stringify({sid:st.sid,t:Date.now()}))}catch(e){}}
 function show(id){for(const s of ['home','wiz','my'])if(s===id)try{localStorage.removeItem('skz-last')}catch(e){}
   for(const s of ['home','wiz','gen','res','my'])$(s).hidden=s!==id;if(id==='res')setTimeout(markLast);const src=document.querySelector('.src');if(src)src.hidden=id!=='home';window.scrollTo(0,0);if(typeof mlVis==='function')mlVis()}
-function startWiz(){st.step=0;if(!st.f.langSet)st.f.lang=st.ui;show('wiz');renderStep();if(!ACC.sess)session(true).then(x=>{if(x&&!$('wiz').hidden)renderStep()})}
+function startWiz(){amp('Story Form Started',st.from==='landing'?{source:'landing',source_section:ML.from}:{source:st.from||'other'});st.from='';st.step=0;if(!st.f.langSet)st.f.lang=st.ui;show('wiz');renderStep();if(!ACC.sess)session(true).then(x=>{if(x&&!$('wiz').hidden)renderStep()})}
 /* ---------- главная по ТЗ: тексты (3 языка). {N} — имя или «ваш ребёнок», {Nc} — то же с большой буквы, {G} — для кого (род. падеж), {A} — про кого (вин. падеж), [[он|она]] — по полу ---------- */
 Object.assign(I.ru,{
 mlShelfFor:'Сказка для {G}',mlCta:'Создать сказку',mlCtaN:'Создать сказку для {G}',mlFree:'Первые страницы бесплатно',mlSound:'Включить волшебство',mlSoundOff:'Выключить звук',
@@ -2086,7 +2092,7 @@ function mlDoors(){const D=mlRaw('ml3D');
   mlObserveGo();mlPeekObs()}
 function mlDoorSet(i,on,user){if(on)ML.dO.add(i);else ML.dO.delete(i);const x=document.querySelectorAll('.mld')[i],p=$('mldp'+i);if(!x)return;
   x.classList.toggle('open',on);x.querySelector('.mld-door').setAttribute('aria-expanded',on);p.classList.toggle('open',on);p.inert=!on;
-  if(on){mlWhoosh();mlBurst(x.querySelector('.mld-frame'),12);if(user)track('door_'+ML_DG[i])}}
+  if(on){mlWhoosh();mlBurst(x.querySelector('.mld-frame'),12);if(user){track('door_'+ML_DG[i]);amp('Landing Door Opened',{goal:ML_DG[i]})}}}
 /* двери сами открываются вместе с описанием, когда до них долистали (решение Томирис 18.12.2026) */
 function mlPeekObs(){if(ML.pkDone)return;const L=[...document.querySelectorAll('.mld')];
   if(ML.still||!('IntersectionObserver' in window)){ML.pkDone=1;L.forEach((x,k)=>mlDoorSet(k,true));return}
@@ -2119,7 +2125,7 @@ function mlPage(s,quiet){const b=$('mlBook'),L=[...b.querySelectorAll('.mlb-leaf
   $('mlBDots').querySelectorAll('i').forEach((d,i)=>d.classList.toggle('on',i===Math.min(s,N-1)));
   if(quiet||s<=prev)return;
   if(prev===0){mlWhoosh();for(let k=0;k<2;k++)setTimeout(()=>mlBurst(b,16),k*180)}else if(s<N){mlRustle();mlEdge(b)}
-  if(s>=N){mlArp();if(!ML.seen.book){ML.seen.book=1;track('book_end')}const c=$('mlBookGo').querySelector('.mlcta');c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash')}}
+  if(s>=N){mlArp();if(!ML.seen.book){ML.seen.book=1;track('book_end');amp('Landing Book Finished',{book:ML.book||'bubuka'})}const c=$('mlBookGo').querySelector('.mlcta');c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash')}}
 function mlEdge(b){const r=b.getBoundingClientRect();for(let i=0;i<14;i++){const s=document.createElement('i');s.className='ml-sp';s.style.left=(r.right-8)+'px';s.style.top=(r.top+Math.random()*r.height)+'px';s.style.setProperty('--x',(-30-Math.random()*150)+'px');s.style.setProperty('--y',(Math.random()*100-50)+'px');s.style.animationDelay=Math.random()*.35+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),1400)}}
 function mlAuto(){clearInterval(ML.auto);mlPage(0,true);let s=0;ML.auto=setInterval(()=>{s++;mlPage(s);if(s>=$('mlBook').children.length)clearInterval(ML.auto)},2000)}
 
@@ -2193,18 +2199,18 @@ function mlSetName(v,from){
   try{localStorage.setItem('skz-hero',JSON.stringify({n:ML.n,g:ML.g}))}catch(e){}
   if(trim.length>old.length&&trim.startsWith(old))mlNote(trim.length-1);
   for(const S of [ML.sky1,ML.sky2])if(S){if(trim)S.set(trim);else{S.demoT=0;S.demoPh=0;S.scatter()}}
-  if(trim&&!old)track('name');
+  if(trim&&!old){track('name');amp('Landing Name Entered',{gender:ML.g||undefined})}
   clearTimeout(ML.tn);ML.tn=setTimeout(()=>mlRender(true),250);
 }
 function mlGo(btn){
   const s=btn.dataset.s||'0',goal=btn.dataset.goal||ML.urlGoal||'';
-  track('cta'+s);mlBurst(btn);mlDing();
+  track('cta'+s);ML.from=+s;amp('Create Story Clicked',{section:+s,goal:goal||undefined,has_name:!!ML.n});mlBurst(btn);mlDing();
   const go=()=>{
     if(goal==='mom'){st.f.age='mom'}
     else{if(st.f.age==='mom')st.f.age='young';if(ML.n)st.f.name=ML.n;if(ML.g)st.f.gender=ML.g;
       if(goal==='cope'||goal==='grow')st.f.goal=goal;if(st.f.goal==='cope'&&ML.theme&&(goal==='cope'||!goal))st.f.theme=ML.theme}
     const L=st.f.age==='mom'?THEMES.mom:THEMES[st.f.goal]||THEMES.cope;if(L&&!L.some(x=>x[0]===st.f.theme))st.f.theme=L[0][0];
-    track('start');try{if(!OWNER&&window.amplitude)window.amplitude.track('Story Form Started')}catch(e){}startWiz()};
+    track('start');st.from='landing';startWiz()};
   if(s==='9'&&!ML.still)mlFinale(go);else setTimeout(go,ML.still?0:420);
 }
 function mlFinale(go){
@@ -2262,9 +2268,9 @@ function mlScroll(){
     const cta=e.target.closest('.mlcta');if(cta){mlGo(cta);return}
     const c=e.target.closest('.mlc');if(c){const i=+c.dataset.c,on=!ML.fl.has(i);on?ML.fl.add(i):ML.fl.delete(i);c.classList.toggle('fl',on);c.setAttribute('aria-pressed',on);
       if(on){mlDing();const b=c.getBoundingClientRect();for(let k=0;k<7;k++){const s=document.createElement('i');s.className='ml-sp';const a=Math.random()*6.28,d=30+Math.random()*60;s.style.left=(b.left+b.width/2-6)+'px';s.style.top=(b.top+b.height/2-6)+'px';s.style.setProperty('--x',Math.cos(a)*d+'px');s.style.setProperty('--y',Math.sin(a)*d+'px');s.style.animationDelay='.3s';document.body.appendChild(s);setTimeout(()=>s.remove(),1400)}
-        if(ML_CT[i])ML.theme=ML_CT[i];if(!ML.seen['f'+i]){ML.seen['f'+i]=1;track('flip')}$('mlBig').classList.add('on')}return}
+        if(ML_CT[i])ML.theme=ML_CT[i];if(!ML.seen['f'+i]){ML.seen['f'+i]=1;track('flip');amp('Landing Card Flipped',{card:i+1})}$('mlBig').classList.add('on')}return}
     const d=e.target.closest('.mld-door');if(d){const i=+d.dataset.d;mlDoorSet(i,!ML.dO.has(i),true);return}
-    const m=e.target.closest('.mlm');if(m){ML.book=m.dataset.b;mlBook();track('book_'+ML.book);const S=$('mlBookS');ML.lock=Date.now()+1200;ML.sp=0;scrollTo({top:S.getBoundingClientRect().top+scrollY+2,behavior:ML.still?'auto':'smooth'});if(!ML.still)setTimeout(mlAuto,900);return}
+    const m=e.target.closest('.mlm');if(m){ML.book=m.dataset.b;mlBook();track('book_'+ML.book);amp('Landing Book Selected',{book:ML.book});const S=$('mlBookS');ML.lock=Date.now()+1200;ML.sp=0;scrollTo({top:S.getBoundingClientRect().top+scrollY+2,behavior:ML.still?'auto':'smooth'});if(!ML.still)setTimeout(mlAuto,900);return}
     const sp=e.target.closest('.mls');if(sp){mlModal(+sp.dataset.b);return}
     const fq=e.target.closest('[data-q]');if(fq){const i=+fq.dataset.q;ML.faq=ML.faq===i?-1:i;document.querySelectorAll('.mlq').forEach((x,k)=>{const on=k===ML.faq;x.classList.toggle('open',on);x.querySelector('button').setAttribute('aria-expanded',on);const a=x.querySelector('.a');a.style.maxHeight=on?a.scrollHeight+'px':'0'});if(ML.faq===i)mlDing();return}
   });
@@ -2273,13 +2279,14 @@ function mlScroll(){
   $('mlCards').addEventListener('scroll',()=>{const b=$('mlCards'),w=b.firstElementChild?b.firstElementChild.offsetWidth+14:1,i=Math.round(b.scrollLeft/w);$('mlCDots').querySelectorAll('i').forEach((d,k)=>d.classList.toggle('on',k===i))},{passive:true});
   // промокод
   $('mlPromoOpen').addEventListener('click',()=>{$('mlPromoOpen').hidden=true;$('mlPromoRow').hidden=false;$('mlPromoIn').focus()});
-  const saveP=()=>{const c=$('mlPromoIn').value.trim().toUpperCase().slice(0,30);if(!c)return;try{localStorage.setItem('skz-promo',c)}catch(e){}$('mlPromoMsg').textContent=mlRaw('ml7Saved').replace('{c}',c);track('promo_saved')};
+  const saveP=()=>{const c=$('mlPromoIn').value.trim().toUpperCase().slice(0,30);if(!c)return;try{localStorage.setItem('skz-promo',c)}catch(e){}$('mlPromoMsg').textContent=mlRaw('ml7Saved').replace('{c}',c);track('promo_saved');amp('Promo Code Saved',{promo_code:c})};
   $('mlPromoSave').addEventListener('click',saveP);$('mlPromoIn').addEventListener('keydown',e=>{if(e.key==='Enter')saveP()});
   $('unlockBtn').addEventListener('click',()=>setTimeout(()=>{let c='';try{c=localStorage.getItem('skz-promo')||''}catch(e){}if(c&&planNow()==='one'&&!PROMO.code&&!$('payModal').hidden){$('promoOpen').hidden=true;$('promoRow').hidden=false;$('pPromo').value=c;$('promoBtn').click()}},80));
   // появление, липкая кнопка
   ML.goIO=new IntersectionObserver(es=>{es.forEach(e=>e.isIntersecting?ML.vis.add(e.target):ML.vis.delete(e.target));mlStk()});
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const x=e.target;if(x.id==='mlCards'){x.classList.add('in');if(!ML.seen.hint&&innerWidth<=860){ML.seen.hint=1;setTimeout(()=>{const f=x.querySelector('.mlc');f&&f.classList.add('hint')},1300)}}if(x.id==='mlPrice')x.classList.add('burn');io.unobserve(x)}),{threshold:.25});
   io.observe($('mlCards'));io.observe($('mlPrice'));
+  {const SEC=['ml1','ml2','ml3','mlBookS','ml5','mlShelfS','ml7','ml8','ml9'];const sio=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting||$('home').hidden)return;const n=SEC.indexOf(e.target.id)+1;sio.unobserve(e.target);if(n>0)amp('Landing Section Viewed',{section:n})}),{rootMargin:'-45% 0px -45% 0px'});SEC.forEach(id=>{const x=$(id);if(x)sio.observe(x)})}
   let tk=0;addEventListener('scroll',()=>{if(tk)return;tk=requestAnimationFrame(()=>{tk=0;mlScroll()})},{passive:true});
   mlRender();mlObserveGo();mlVis();
 })();
@@ -2352,12 +2359,19 @@ function drawSwatches(){
   st.f.style=keep;st.story=ks;
 }
 $('backBtn').addEventListener('click',()=>{if(st.step>0){st.step--;renderStep()}});
+function ampStep(n){const f=st.f,mom=f.age==='mom',x={step:n+1};
+  if(n===0)Object.assign(x,{age:f.age,story_lang:f.lang,version:f.version});
+  if(n===1)Object.assign(x,{hero:mom?'mom':f.hero,gender:mom?undefined:f.gender,has_nick:!!(f.nick||'').trim(),has_photo:!!st.img,photo_ai:!!(st.img&&st.photoAI),photo_save:!!(st.img&&st.photoSave)});
+  if(n===2)Object.assign(x,{goal:mom?'mom':f.goal,theme:f.theme,own_theme:f.theme==='own',has_situation:!!(f.sit||'').trim(),has_world:!!(f.world||'').trim(),things_count:mom?0:(st.things||[]).length,things_ai:!!(st.things&&st.things.length&&st.thingsOK)});
+  if(n===3)Object.assign(x,{style:f.style});
+  amp('Story Form Step Completed',x)}
 $('nextBtn').addEventListener('click',()=>{
-  const wBad=(id,ph)=>{const e=$(id);if(!e)return;const qq=e.closest('.q');qq.classList.remove('bad');void qq.offsetWidth;qq.classList.add('bad');if(e.focus)e.focus();if(ph)e.placeholder=t(ph);qq.scrollIntoView({block:'center',behavior:'smooth'})};
+  const wBad=(id,ph)=>{const e=$(id);if(!e)return;amp('Story Form Step Blocked',{step:st.step+1,field:{'f-ownTheme':'own_theme','f-heroOwn':'hero_own','f-name':'name'}[id]||id});const qq=e.closest('.q');qq.classList.remove('bad');void qq.offsetWidth;qq.classList.add('bad');if(e.focus)e.focus();if(ph)e.placeholder=t(ph);qq.scrollIntoView({block:'center',behavior:'smooth'})};
   if(st.step===2&&st.f.age!=='mom'&&st.f.theme==='own'&&!st.f.ownTheme.trim()){wBad('f-ownTheme','needOwn');return}
   if(st.step===1&&st.f.age!=='mom'&&st.f.hero==='own'&&!st.f.heroOwn.trim()){wBad('f-heroOwn','needHeroOwn');return}
   if(st.step===1&&!st.f.name.trim()){wBad('f-name','needName');return}
-  if(st.step===1&&st.f.age!=='mom'&&!st.f.gender){const g=document.querySelector('[data-key=gender]');if(g){const qq=g.closest('.q');qq.classList.remove('bad');void qq.offsetWidth;qq.classList.add('bad');qq.scrollIntoView({block:'center',behavior:'smooth'})}return}
+  if(st.step===1&&st.f.age!=='mom'&&!st.f.gender){const g=document.querySelector('[data-key=gender]');amp('Story Form Step Blocked',{step:2,field:'gender'});if(g){const qq=g.closest('.q');qq.classList.remove('bad');void qq.offsetWidth;qq.classList.add('bad');qq.scrollIntoView({block:'center',behavior:'smooth'})}return}
+  ampStep(st.step);
   if(st.step<3){st.step++;renderStep();return}
   generate();
 });
@@ -2487,21 +2501,21 @@ function demoStory(){
 }
 async function generate(){
   const f=st.f;show('gen');$('genLoad').hidden=false;$('genErr').hidden=true;
-  if(badText(f.sit+' '+f.world+' '+(f.theme==='own'?f.ownTheme:'')+' '+(f.hero==='own'?f.heroOwn:'')+' '+st.things.map(x=>x.cap||'').join(' '))){showErr(t(f.age==='mom'?'refuseMom':'refuse'));return}
+  if(badText(f.sit+' '+f.world+' '+(f.theme==='own'?f.ownTheme:'')+' '+(f.hero==='own'?f.heroOwn:'')+' '+st.things.map(x=>x.cap||'').join(' '))){amp('Story Generation Failed',{reason:'unsafe_text'});showErr(t(f.age==='mom'?'refuseMom':'refuse'));return}
   try{
     await describeThings();
     await makeSeed();
     let r=await ask(prompt());
     if(r===null){r=demoStory();st.demo=true}else st.demo=false;
-    if(r.refuse){showErr(t(f.age==='mom'?'refuseMom':'refuse'));return}
+    if(r.refuse){amp('Story Generation Failed',{reason:'refused'});showErr(t(f.age==='mom'?'refuseMom':'refuse'));return}
     if(!r.pages||!r.pages.length)throw new Error('bad');
     const need=AGE_STEPS[f.age].length;r.pages=r.pages.slice(0,need);while(r.pages.length<need)r.pages.push({text:'…',scene:'sky'});
     if(st.photoAI&&st.img)r.photoAI=true; // запомнить: обложку рисовать по фото (нужно, если вкладку перезагрузят)
     if(!st.demo&&st.plot){r.seed=st.plot.seed;rememberPlot(r)}
     st.story=r;st.pics={};picsRun++;st.paid=false;st.regen=3;st.editing=-1;st.sid=null;st.savedJSON='';
     await document.fonts.load('900 40px Nunito');await document.fonts.load('600 20px Nunito');
-    show('res');renderRes();track('generated');saveStory();
-  }catch(e){showErr(t(e&&e.kind==='busy'?'busyGen':e&&e.kind==='register'?'registerGen':e&&e.kind?'limitGen':'errGen'))}
+    show('res');renderRes();track('generated');const s1=st.story;saveStory().catch(()=>{}).then(()=>{if(st.story===s1)amp('Story Generated',ampStory({demo:!!st.demo,pages:r.pages.length}))});
+  }catch(e){amp('Story Generation Failed',{reason:e&&e.kind?e.kind:'error'});showErr(t(e&&e.kind==='busy'?'busyGen':e&&e.kind==='register'?'registerGen':e&&e.kind?'limitGen':'errGen'))}
 }
 function showErr(m){$('genLoad').hidden=true;$('genErr').hidden=false;$('genErrT').textContent=m}
 $('retryBtn').addEventListener('click',generate);
@@ -2572,7 +2586,7 @@ This page's step: ${step}${wv?`
 The parent's wish for this page: "${wv}"`:''}
 ${rules()}
 Write in ${langName[st.f.lang]}. Return ONLY JSON: {"text":string${bi?',"text2":string (faithful Russian version)':''}}`);
-      if(r&&r.text){obj.text=r.text;if(r.text2)obj.text2=r.text2;st.story.regenLeft=regenLeft()-1;render(cv,pg,idx+1);persist();renderStage();if(wish)wish.value=''}
+      if(r&&r.text){obj.text=r.text;if(r.text2)obj.text2=r.text2;st.story.regenLeft=regenLeft()-1;amp('Story Page Rewritten',{story_id:st.sid||undefined,page:idx+1,with_wish:!!wv});render(cv,pg,idx+1);persist();renderStage();if(wish)wish.value=''}
     }catch(e){}
     rb.disabled=regenLeft()<=0;rb.textContent=regenLeft()>0?`${t('regen')} · ${t('left',{n:regenLeft()})}`:t('noRegen');if(wish&&regenLeft()<=0)wish.remove();
   });
@@ -2598,7 +2612,7 @@ function showKaspi(r){
   payShow('kaspi');
 }
 // Мама ушла в Kaspi: если браузер перезагрузит страницу, вернём её к этой сказке и загрузке чека.
-$('kLink').addEventListener('click',()=>{try{if(!PAY.req||PAY.req.plan!=='hard')localStorage.setItem('skz-resume',JSON.stringify({sid:st.sid,t:Date.now()}))}catch(e){}if(PAY.req){PAY.req.went=true;savePayReq()}setTimeout(waView,600)});
+$('kLink').addEventListener('click',()=>{if(PAY.req)amp('Kaspi Pay Clicked',{plan:PAY.req.plan,amount:PAY.req.amount});try{if(!PAY.req||PAY.req.plan!=='hard')localStorage.setItem('skz-resume',JSON.stringify({sid:st.sid,t:Date.now()}))}catch(e){}if(PAY.req){PAY.req.went=true;savePayReq()}setTimeout(waView,600)});
 // После оплаты мама отправляет код заказа в WhatsApp Томирис (номера — в /admin.html, отдельно для 1 сказки и для сборника).
 // Кнопка появляется только после нажатия «Оплатить в Kaspi». Чек больше не загружаем: Томирис сверяет сама и открывает в админке.
 const SHOP={ok:false,wa_one:'',wa_set:'',wa_care:'',link_one:'',link_set:'',hard:9990,hard_full:19990,hard_early:true};
@@ -2623,6 +2637,7 @@ function careText(){
   L.push('',t('careQ'));
   return L.join('\n');
 }
+$('careBtn').addEventListener('click',()=>{const v=['home','wiz','gen','res','my'].find(x=>!$(x).hidden)||'';amp('Care Clicked',{screen:v,story_id:st.sid||undefined})});
 $('careBtn').addEventListener('click',careView);
 const WA_SVG='<svg class="wai" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 2.4a10.6 10.6 0 1 1-5.4 19.7l-.4-.2-3.9 1 1-3.8-.2-.4A10.6 10.6 0 0 1 16 5.4z"/><g transform="translate(16 16) scale(.72) translate(-17.6 -17.9)"><path fill="currentColor" d="M11.6 9.8c-.3 0-.8.1-1.2.6-.4.4-1.5 1.5-1.5 3.6s1.6 4.2 1.8 4.5c.2.3 3.1 5 7.7 6.8 3.8 1.5 4.6 1.2 5.4 1.1.8-.1 2.7-1.1 3-2.2.4-1.1.4-2 .3-2.2-.1-.2-.4-.3-.9-.6l-3-1.5c-.4-.1-.7-.2-1 .2-.3.4-1.1 1.4-1.4 1.7-.3.3-.5.3-.9.1-.4-.2-1.9-.7-3.6-2.2-1.3-1.2-2.2-2.6-2.5-3.1-.3-.4 0-.7.2-.9l.7-.8c.2-.3.3-.4.4-.7.2-.3.1-.6 0-.8l-1.3-3.3c-.3-.8-.7-.8-1-.8h-.9z"/></g></svg>';
 function savePayReq(){const r=PAY.req;try{localStorage.setItem(payKey(),JSON.stringify({id:r.id,amount:r.amount,plan:r.plan,code:r.code,hard:r.hard,went:r.went,name:r.name,at:r.at}))}catch(e){}}
@@ -2640,7 +2655,7 @@ function waView(){
   $('kSent').hidden=!(went&&!h);if(h)$('kWa').href=h;
 }
 $('kWa').addEventListener('click',()=>{
-  const r=PAY.req;if(!r)return;
+  const r=PAY.req;if(!r)return;amp('Payment Sent Clicked',{plan:r.plan,amount:r.amount,channel:'whatsapp'});
   rpcA('skazka_pay_sent',{p_id:r.id}).then(x=>{PAY.st=x;PAY.sid=st.sid;renderPay()}).catch(()=>{});
   setTimeout(()=>{$('payModal').hidden=true;(r.plan==='hard'?$('hardCard'):$('unlockBox')).scrollIntoView({behavior:'smooth',block:'center'})},800);
 });
@@ -2681,6 +2696,7 @@ $('promoBtn').addEventListener('click',async()=>{
   try{
     await session(true);
     const r=await rpcA('skazka_promo_check',{p_code:v});
+    amp('Promo Code Checked',{promo_code:v.toUpperCase().slice(0,30),result:r.status,discount_pct:r.status==='ok'?r.percent:undefined});
     if(r.status==='ok'){Object.assign(PROMO,{code:r.code,amount:r.amount,pct:r.percent});m.textContent=r.amount===0?t('promoFree'):t('promoOk',{p:r.percent,n:fmtT(r.amount).replace(' ₸','')})}
     else{PROMO.code='';m.style.color='var(--cor2)';m.textContent=t({expired:'promoExpired',full:'promoFull',used:'promoUsed'}[r.status]||'promoBad')}
   }catch(e){m.style.color='var(--cor2)';m.textContent=t('payErr')}
@@ -2696,15 +2712,16 @@ $('payBtn').addEventListener('click',async()=>{
     if(!st.sid)throw new Error('nosid');
     const r=await rpcA('skazka_pay_request',{p_story:st.sid,p_plan:plan,p_name:name,p_phone:'',p_promo:plan==='one'&&PROMO.code||null});
     if(r.status==='promo'){PROMO.code='';promoView();$('promoMsg').style.color='var(--cor2)';$('promoMsg').textContent=t({expired:'promoExpired',full:'promoFull',used:'promoUsed'}[r.promo]||'promoBad');return}
-    if(r.status==='ok'){$('payModal').hidden=true;await refreshPay(true);return}
+    if(r.status==='ok'){PAY.via='free_promo';amp('Payment Requested',{story_id:st.sid,plan,amount:0,promo_code:PROMO.code||undefined,free:true});$('payModal').hidden=true;await refreshPay(true);return}
     if(!r.code)throw new Error(r.status);
+    amp('Payment Requested',{story_id:st.sid,plan,amount:r.amount,promo_code:plan==='one'&&PROMO.code||undefined});
     try{localStorage.setItem('skz-payer',JSON.stringify({n:name}))}catch(e){}
     await loadShop();showKaspi(r);
   }catch(e){$('pMsg').textContent=t('payErr')}
   finally{b.disabled=false}
 });
 $('kSent').addEventListener('click',async()=>{
-  const b=$('kSent');b.disabled=true;
+  const b=$('kSent');b.disabled=true;if(PAY.req)amp('Payment Sent Clicked',{plan:PAY.req.plan,amount:PAY.req.amount,channel:'button'});
   try{PAY.st=await rpcA('skazka_pay_sent',{p_id:PAY.req.id});PAY.sid=st.sid;$('payModal').hidden=true;renderPay();$('unlockBox').scrollIntoView({behavior:'smooth',block:'center'})}
   catch(e){$('kMsg').textContent=t('payErr')}
   finally{b.disabled=false}
@@ -2728,7 +2745,7 @@ $('kFile').addEventListener('change',async()=>{
   finally{lab.style.pointerEvents='';lab.style.opacity=''}
 });
 $('creditBtn').addEventListener('click',async()=>{
-  const b=$('creditBtn');b.disabled=true;
+  const b=$('creditBtn');b.disabled=true;PAY.via='credit';
   try{PAY.st=await rpcA('skazka_use_credit',{p_story:st.sid});PAY.sid=st.sid;await applyPay()}catch(e){}
   b.disabled=false;
 });
@@ -2743,7 +2760,7 @@ async function applyPay(){
   const r=PAY.st;if(!r)return;
   if(r.paid)try{localStorage.removeItem('skz-resume');localStorage.removeItem(payKey())}catch(e){}
   if(r.redo!=null&&st.story&&st.story.redoLeft!==r.redo){st.story.redoLeft=r.redo;if(st.paid)renderStage()}
-  if(r.paid&&!st.paid){st.paid=true;if(st.story&&!st.story.stage&&!allDrawn())st.story.stage='text';renderRes();refreshLeft();$('stageBox').scrollIntoView({behavior:'smooth',block:'start'});return}
+  if(r.paid&&!st.paid){st.paid=true;amp('Story Unlocked',ampStory({via:PAY.via||'payment'}));PAY.via='';if(st.story&&!st.story.stage&&!allDrawn())st.story.stage='text';renderRes();refreshLeft();$('stageBox').scrollIntoView({behavior:'smooth',block:'start'});return}
   renderPay();
 }
 function renderPay(){
@@ -2784,7 +2801,7 @@ $('addrBtn').addEventListener('click',async()=>{
   const a={who:$('aWho').value.trim(),phone:$('aPhone').value.trim(),city:$('aCity').value.trim(),street:$('aStreet').value.trim(),note:$('aNote').value.trim()};
   if(a.who.length<2||a.phone.replace(/\D/g,'').length<10||a.city.length<2||a.street.length<4){m.textContent=t('addrNeed');return}
   m.textContent='';b.disabled=true;
-  try{const x=await rpcA('skazka_hard_address',{p_id:h.id,p_addr:a});if(x.status==='need'){m.textContent=t('addrNeed');return}if(x.status!=='ok')throw 0;
+  try{const x=await rpcA('skazka_hard_address',{p_id:h.id,p_addr:a});if(x.status==='need'){m.textContent=t('addrNeed');return}if(x.status!=='ok')throw 0;amp('Delivery Address Saved');
     h.address=a;PAY.addrEdit=false;renderHard()}
   catch(e){m.textContent=t('payErr')}finally{b.disabled=false}
 });
@@ -2792,12 +2809,12 @@ $('hardBtn').addEventListener('click',async()=>{
   const name=$('hName').value.trim().replace(/\s+/g,' '),b=$('hardBtn');
   if(name.length<3){$('hardMsg').textContent=t('hardNeed');return}
   $('hardMsg').textContent='';b.disabled=true;
-  try{await loadShop();const r=await rpcA('skazka_hard_request',{p_story:st.sid,p_name:name});if(!r.code)throw new Error(r.status);
+  try{await loadShop();const r=await rpcA('skazka_hard_request',{p_story:st.sid,p_name:name});if(!r.code)throw new Error(r.status);amp('Hard Cover Requested',{story_id:st.sid,amount:r.amount});
     try{localStorage.setItem('skz-payer',JSON.stringify({n:name}))}catch(e){}showKaspi(r)}
   catch(e){$('hardMsg').textContent=t('payErr')}finally{b.disabled=false}
 });
-$('newBtn').addEventListener('click',startWiz);
-$('moreBtn').addEventListener('click',startWiz);
+$('newBtn').addEventListener('click',()=>{st.from='new';startWiz()});
+$('moreBtn').addEventListener('click',()=>{amp('Create Another Story Clicked',{stories_left:ACC.left==null?undefined:ACC.left});st.from='more';startWiz()});
 
 /* ---------- print sheets + pdf ---------- */
 function pageCanvas(pg,n,W){const cv=document.createElement('canvas');cv.width=W;cv.height=Math.round(W*1.4142);render(cv,pg,n);return cv}
@@ -2822,7 +2839,7 @@ $('pdfBtn').addEventListener('click',async()=>{
     const {jsPDF}=window.jspdf,doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
     sheets(2400).forEach((sh,i)=>{if(i)doc.addPage('a4','landscape');doc.addImage(sh.toDataURL('image/jpeg',.9),'JPEG',0,0,297,210)});
     const name=(st.story.title||'skazka').replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'skazka';
-    await dl.save({filename:name+'.pdf',data:doc.output('blob')});msg.textContent=t('pdfOk');
+    await dl.save({filename:name+'.pdf',data:doc.output('blob')});msg.textContent=t('pdfOk');amp('PDF Downloaded',ampStory({format:'print'}));
   }catch(e){msg.textContent=t('pdfFail')}
   finally{b.disabled=false;b.textContent=t('pdf')}
 });
@@ -2831,7 +2848,7 @@ $('pdfBtn').addEventListener('click',async()=>{
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const R={pages:[],i:0,busy:false,raf:0,parts:[],bg:[]};
 function pageImg(pg,n){const cv=document.createElement('canvas');cv.width=900;cv.height=1272;render(cv,pg,n,{wm:!st.paid});return cv.toDataURL('image/jpeg',.9)}
-function rSet(i){
+function rSet(i){if(i>(R.max||0))R.max=i;
   const p=R.pages[i],lock=p==='LOCK';
   $('rLockBox').hidden=!lock;$('rTop').hidden=lock;
   if(!lock)$('rTop').src=p;
@@ -2843,10 +2860,11 @@ function rSet(i){
 function openReader(){
   const L=pageList(),lim=st.paid?L.length:freeN();
   R.pages=L.slice(0,lim).map((pg,i)=>pageImg(pg,i+1));if(!st.paid)R.pages.push('LOCK');
-  R.i=0;$('reader').hidden=false;$('rClose').setAttribute('aria-label',t('rClose'));renderSound();rSet(0);startStars();$('rNext').focus();
+  R.i=0;R.max=0;R.on=true;{const n=R.pages.filter(x=>x!=='LOCK').length;let c=1;try{const m=JSON.parse(localStorage.getItem('skz-reads')||'{}'),k=st.sid||'-';c=m[k]=(m[k]||0)+1;localStorage.setItem('skz-reads',JSON.stringify(m))}catch(e){}amp('Story Reader Opened',ampStory({pages_available:n,times_opened:c}))}
+  $('reader').hidden=false;$('rClose').setAttribute('aria-label',t('rClose'));renderSound();rSet(0);startStars();$('rNext').focus();
   try{const fs=document.documentElement.requestFullscreen;if(fs&&innerWidth<900)document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}
 }
-function closeReader(){$('reader').hidden=true;cancelAnimationFrame(R.raf);try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}}
+function closeReader(){if(R.on){R.on=false;const n=R.pages.filter(x=>x!=='LOCK').length;amp('Story Reader Closed',ampStory({pages_available:n,max_page:Math.min(R.max+1,n),finished:R.max+1>=n}))}$('reader').hidden=true;cancelAnimationFrame(R.raf);try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}}
 function rNext(){
   if(R.busy||R.i>=R.pages.length-1)return;
   if(R.pages[R.i+1]==='LOCK'||RM){R.i++;rSet(R.i);magicSound();burst();return}
@@ -2912,12 +2930,18 @@ $('pdfA5').addEventListener('click',async()=>{
     const {jsPDF}=window.jspdf,doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a5'}),L=pageList();
     L.forEach((pg,i)=>{if(i)doc.addPage('a5','portrait');doc.addImage(pageCanvas(pg,i+1,1240).toDataURL('image/jpeg',.9),'JPEG',0,0,148,210)});
     const name=(st.story.title||'skazka').replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'skazka';
-    await dl.save({filename:name+' A5.pdf',data:doc.output('blob')});msg.textContent=t('pdfOk');
+    await dl.save({filename:name+' A5.pdf',data:doc.output('blob')});msg.textContent=t('pdfOk');amp('PDF Downloaded',ampStory({format:'a5'}));
   }catch(e){msg.textContent=t('pdfFail')}finally{b.disabled=false}
 });
 $('copyBtn').addEventListener('click',async()=>{const b=$('copyBtn');try{await navigator.clipboard.writeText($('copyText').textContent);b.textContent=t('copied')}catch(e){const r=document.createRange();r.selectNodeContents($('copyText'));const s=getSelection();s.removeAllRanges();s.addRange(r)}setTimeout(()=>{b.textContent=t('copyBtn')},2000)});
 const dbP=cap('db'),userP=cap('user');
 /* ---------- funnel counter ---------- */
+/* ---------- Amplitude: события по плану docs/amplitude-plan.md. Без фото, имени мамы, адреса и текстов анкеты/сказки ---------- */
+function ampRun(fn){if(OWNER)return;const run=()=>{try{fn(window.amplitude)}catch(e){}};if(window.AMPON)run();else if(window.AMPQ)window.AMPQ.push(run)}
+function amp(name,props){const p=Object.assign({ui_lang:st.ui},props||{});for(const k in p)if(p[k]===undefined||p[k]==='')delete p[k];ampRun(A=>A.track(name,p))}
+function ampUser(uid){ampRun(A=>{if(uid)A.setUserId(uid)})}
+function ampStory(x){const f=st.f,s=st.story||{},sd=s.seed||{},mom=f.age==='mom';
+  return Object.assign({story_id:st.sid||undefined,age:f.age,goal:mom?'mom':f.goal,theme:f.theme,story_lang:f.lang,version:f.version,style:f.style,hero:mom?'mom':f.hero,paid:!!st.paid,plot_quest:sd.quest,plot_world:sd.world,plot_helper:sd.helper},x||{})}
 function track(name){if(OWNER)return;sbInsert('skazka_events',{visitor:VID,event:name,lang:st.ui,age:st.f.age||null,theme:st.f.theme||null}).catch(()=>{})}
 const FUN=[['visit','Открыли сайт'],['start','Начали анкету'],['generated','Получили сказку'],['read','Открыли читалку'],['unlock','Нажали «Открыть всю сказку»'],['pay','Оставили контакты при оплате (демо)'],['wait','Заявка на печатную книгу']];
 if(OWNER){fetch(SB.url+'/rest/v1/rpc/skazka_stats',{method:'POST',headers:{apikey:SB.key,Authorization:'Bearer '+SB.key,'Content-Type':'application/json'},body:'{}'}).then(r=>r.json()).then(rows=>{const m={};for(const r of rows||[])m[r.event]=r;const html=FUN.map(([k,l])=>`<tr><td>${esc(l)}</td><td>${(m[k]?.people)||0} чел. · ${(m[k]?.total)||0} раз</td></tr>`).join('');const box=$('stats');box.innerHTML=`<b>Статистика — видите только вы (ваши визиты не считаются)</b><table>${html}</table>`;box.hidden=false}).catch(()=>{})}
@@ -2926,7 +2950,7 @@ let myRows=[];
 async function openMy(){
   show('my');$('myMsg').textContent='';$('myList').innerHTML=`<p class="note">${esc(t('myLoading'))}</p>`;
   try{myRows=await (await sbAuth('/rest/v1/skazka_stories?select=id,created_at,title,form,story,photo_path,paid&order=created_at.desc')).json()}catch(e){myRows=[]}
-  renderMy();refreshLeft();
+  renderMy();refreshLeft();amp('My Stories Opened',{stories_count:myRows.length});
 }
 function renderMy(){
   const loc=st.ui==='kk'?'kk-KZ':st.ui==='en'?'en-GB':'ru-RU';
@@ -2942,11 +2966,11 @@ async function openRow(r){
 }
 $('myList').addEventListener('click',async ev=>{
   const o=ev.target.closest('[data-open]'),d=ev.target.closest('[data-del]');
-  if(o)return openRow(myRows[+o.dataset.open]);
+  if(o){amp('My Story Opened',{story_id:myRows[+o.dataset.open].id});return openRow(myRows[+o.dataset.open])}
   if(d){const r=myRows[+d.dataset.del];if(!confirm(t('delQ')))return;
     try{if(r.photo_path&&!myRows.some(x=>x!==r&&x.photo_path===r.photo_path))await sbAuth(PB+r.photo_path,{method:'DELETE'}).catch(()=>{});
       const pp=picPaths(r);if(pp.length)await sbAuth('/storage/v1/object/skazka-photos',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({prefixes:pp})}).catch(()=>{});
-      await sbAuth('/rest/v1/skazka_stories?id=eq.'+r.id,{method:'DELETE'});if(st.sid===r.id)st.sid=null;myRows.splice(+d.dataset.del,1);renderMy()}catch(e){$('myMsg').textContent=t('errGen')}}
+      await sbAuth('/rest/v1/skazka_stories?id=eq.'+r.id,{method:'DELETE'});amp('My Story Deleted',{story_id:r.id});if(st.sid===r.id)st.sid=null;myRows.splice(+d.dataset.del,1);renderMy()}catch(e){$('myMsg').textContent=t('errGen')}}
 });
 async function delPhotos(all){
   const paths=[...new Set(myRows.map(r=>r.photo_path).filter(Boolean))];
@@ -2957,12 +2981,12 @@ async function delPhotos(all){
   await sbAuth('/rest/v1/skazka_stories?photo_path=not.is.null',{method:'PATCH',headers:{'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({photo_path:null})});
   myRows.forEach(r=>r.photo_path=null);st.photoPath='';st.photoSave=false;st.img=null;st.photoURL='';
 }
-$('delPhotosBtn').addEventListener('click',async()=>{if(!confirm(t('delPhotosQ')))return;try{await delPhotos();renderMy();$('myMsg').textContent=t('delPhotosOk')}catch(e){$('myMsg').textContent=t('errGen')}});
+$('delPhotosBtn').addEventListener('click',async()=>{if(!confirm(t('delPhotosQ')))return;try{await delPhotos();amp('Photos Deleted');renderMy();$('myMsg').textContent=t('delPhotosOk')}catch(e){$('myMsg').textContent=t('errGen')}});
 $('delAllBtn').addEventListener('click',async()=>{if(!confirm(t('delAllQ')))return;
   try{await delPhotos(true);await sbAuth('/rest/v1/rpc/skazka_delete_me',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
-    saveSess(null);myRows=[];st.sid=null;st.story=null;st.pics={};picsRun++;$('myBtn').hidden=true;renderMy();$('myMsg').textContent=t('delAllOk')}catch(e){$('myMsg').textContent=t('errGen')}});
+    amp('All Data Deleted');ampRun(A=>A.reset());saveSess(null);myRows=[];st.sid=null;st.story=null;st.pics={};picsRun++;$('myBtn').hidden=true;renderMy();$('myMsg').textContent=t('delAllOk')}catch(e){$('myMsg').textContent=t('errGen')}});
 $('myBtn').addEventListener('click',openMy);
-if(ACC.sess){$('myBtn').hidden=false;refreshLeft()}
+if(ACC.sess){$('myBtn').hidden=false;refreshLeft();ampUser(ACC.sess.uid)}
 // Возврат из Kaspi после перезагрузки страницы: открыть ту же сказку и окно с загрузкой чека (метка живёт 1 сутки).
 (async()=>{let m=null,last=null;try{m=JSON.parse(localStorage.getItem('skz-resume')||'null');last=JSON.parse(localStorage.getItem('skz-last')||'null')}catch(e){}
   if(!m||!m.sid||!ACC.sess||Date.now()-m.t>864e5){try{localStorage.removeItem('skz-resume')}catch(e){}
@@ -2975,7 +2999,7 @@ if(ACC.sess){$('myBtn').hidden=false;refreshLeft()}
 track('visit');
 loadShop(); // номер «феечки заботы» и ссылки Kaspi
 $('readBtn').addEventListener('click',()=>track('read'));
-['unlockBtn','rUnlock'].forEach(id=>$(id).addEventListener('click',()=>track('unlock')));
+['unlockBtn','rUnlock'].forEach(id=>$(id).addEventListener('click',()=>{track('unlock');amp('Paywall Opened',{story_id:st.sid||undefined,from:id==='rUnlock'?'reader':'story'})}));
 /* ---------- twinkling stars ---------- */
 function twinkle(el,n){const r=rng(n*7+el.className.length);for(let i=0;i<n;i++){const t=document.createElement('i');t.className='tw';t.setAttribute('aria-hidden','true');const z=6+r()*14;t.style.cssText=`left:${(r()*98).toFixed(1)}%;top:${(r()*96).toFixed(1)}%;--s:${z.toFixed(0)}px;--d:${(2+r()*3).toFixed(2)}s;--l:${(-r()*5).toFixed(2)}s;--c:${r()<.55?'#fff6d6':'#ffd76a'}`;el.appendChild(t)}}
 twinkle($('home'),120);
