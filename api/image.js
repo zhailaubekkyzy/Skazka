@@ -16,6 +16,8 @@ const oaiModels = style => [...new Set([STYLE_MODEL[style] || OAI_MAIN, OAI_MAIN
 const OAI_QUALITY = process.env.OPENAI_IMAGE_QUALITY || 'low';
 // Оплаченная сказка (проверяем в базе): листы героев и страницы полной сборки рисуем качественнее.
 const OAI_QUALITY_PAID = process.env.OPENAI_IMAGE_QUALITY_PAID || 'medium';
+// Обложку и до оплаты рисуем в среднем качестве: по ней мама решает, покупать ли, и с неё копируются страницы (решение Томирис 18.12.2026).
+const OAI_QUALITY_COVER = process.env.OPENAI_IMAGE_QUALITY_COVER || 'medium';
 
 // Стили словами, без брендов и студий (жёсткое правило проекта).
 const STYLE = {
@@ -172,7 +174,7 @@ module.exports = async function handler(req, res) {
   if (gate.status === 'auth') return res.status(401).json({ error: 'auth' });
   if (gate.status !== 'ok') return res.status(429).json({ error: gate.status });
 
-  const quality = (await paidP) ? OAI_QUALITY_PAID : OAI_QUALITY;
+  const quality = (await paidP) ? OAI_QUALITY_PAID : kind === 'cover' ? OAI_QUALITY_COVER : OAI_QUALITY;
   const look = cut(b.heroLook, 300);
   const heroOwn = String(b.heroOwn || '').replace(/[\r\n"]/g, ' ').slice(0, 120).trim();
   const heroKind = { child: 'a child', toy: "a child's favourite toy (the child may appear beside it)", animal: 'a friendly animal character', own: heroOwn ? `a character described by the parent: ${heroOwn}` : 'a child' }[b.hero] || 'a child';
@@ -249,7 +251,7 @@ module.exports = async function handler(req, res) {
   // Одно событие на картинку: кто нарисовал, сколько попыток и сколько всё стоило (отказы OpenAI не оплачиваются).
   await AMP.track(req, b, 'AI Image Generated', {
     ok: !!img, model: by || undefined, provider: !by ? undefined : by === MODEL ? 'google' : 'openai',
-    kind: kind === 'sheet' ? 'sheet_' + sheet : kind, style, quality: by && by !== MODEL ? quality : undefined, paid_story: quality === OAI_QUALITY_PAID,
+    kind: kind === 'sheet' ? 'sheet_' + sheet : kind, style, quality: by && by !== MODEL ? quality : undefined, paid_story: (await paidP),
     with_photo: !!photo, refs: refs.length, redraw: !!fix, attempts,
     input_tokens: img && img.usage && img.usage.in, output_tokens: img && img.usage && img.usage.out,
     cost_usd: Math.round(usd * 1e6) / 1e6, story_id: sid || undefined,

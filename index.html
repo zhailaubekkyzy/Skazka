@@ -1348,10 +1348,13 @@ const storyIds=new WeakMap(),busyKey=(k,s=st.story)=>{if(!s)return':'+k;if(!stor
 const picKey=pg=>pg.k==='cover'?'cover':pg.k==='story'?'p'+pg.i:'';
 function imgB64(im,max,q){const k=Math.min(1,max/Math.max(im.naturalWidth||im.width,im.naturalHeight||im.height)),c=document.createElement('canvas');c.width=Math.round((im.naturalWidth||im.width)*k);c.height=Math.round((im.naturalHeight||im.height)*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return{mime:'image/jpeg',data:c.toDataURL('image/jpeg',q||.85).split(',')[1]}}
 function b64Img(x){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src='data:'+x.mime+';base64,'+x.data})}
+// После оплаты бесплатные страницы (нарисованы в низком качестве) перерисовываются в среднем — книга ровная (решение Томирис 18.12.2026).
+// Обложку не трогаем: её сервер и до оплаты рисует в среднем качестве. Старая картинка видна, пока рисуется новая.
+function hqWant(k){return st.paid&&['build','done'].includes(stage())&&(st.story.hqTodo||[]).includes(k)}
 function wantedPics(){
   if(!st.story||picsOff)return[];
   const L=pageList(),out=[];
-  L.forEach((pg,idx)=>{const k=picKey(pg);if(k&&(k==='cover'||heroOk())&&(idx<freeN()||st.paid&&['build','done'].includes(stage()))&&!st.pics[k]&&!picsBusy.has(busyKey(k)))out.push({k,pg})});
+  L.forEach((pg,idx)=>{const k=picKey(pg);if(k&&(k==='cover'||heroOk())&&(idx<freeN()||st.paid&&['build','done'].includes(stage()))&&(!st.pics[k]||hqWant(k))&&!picsBusy.has(busyKey(k)))out.push({k,pg})});
   return out;
 }
 function picsBusyFor(story){const id=storyIds.get(story);return!!id&&[...picsBusy].some(x=>x.startsWith(id+':'))}
@@ -1370,6 +1373,7 @@ async function drawPics(){
   const one=async({k})=>{const bk=busyKey(k,story0);try{
     const im=await reqPic(k,story0);
     if(st.story!==story0)return; // мама уже открыла другую сказку
+    const hq=(story0.hqTodo||[]).indexOf(k);if(hq>=0){story0.hqTodo.splice(hq,1);story0.hqDone=[...(story0.hqDone||[]),k]}
     st.pics[k]=im;refreshPage(k);storePic(k,im,story0);
   }finally{picsBusy.delete(bk)}};
   try{
@@ -1474,7 +1478,7 @@ async function redrawPic(k,fix){
 const REGEN_MAX=3,CAST_MAX=4,SHEETS={sheetHero:'hero',sheetThings:'things'};
 const CAST_EN=['The main character does not look right: match the cover and the photo more closely (face, eyes, hair, ears, skin tone, build).','Fix the hair or clothing colours as the parent asks.','Make the objects and companions look exactly like the real things described (shape, colour, details).','Remove anything extra or foreign that was not asked for.'];
 const STYLE_EN={kazakh:'Kazakh folk-art picture book',kz_felt:'Kazakh felt appliqué',kz_mini:'steppe miniature painting',kz_oyu:'gold Kazakh ornament art',cartoon3d:'3D animated film',anime:'anime film',watercolor:'watercolour picture book',clay:'plasticine stop-motion',coloring:'black-and-white colouring book',faceless:'minimalist faceless picture book'};
-function allDrawn(){const P=(st.story&&st.story.pics)||{};return pageList().every(pg=>{const k=picKey(pg);return!k||st.pics[k]||P[k]})}
+function allDrawn(){const P=(st.story&&st.story.pics)||{};return pageList().every(pg=>{const k=picKey(pg);return!k||(st.pics[k]||P[k])&&!(st.story.hqTodo||[]).includes(k)})}
 function stage(){if(!st.story||!st.paid)return'free';return st.story.stage||(allDrawn()?'done':'text')}
 function regenLeft(){const s=st.story;return s?(s.regenLeft==null?REGEN_MAX:s.regenLeft):0}
 function castLeft(){return st.story?Math.max(0,CAST_MAX-(st.story.castFixes||0)):0}
@@ -1528,7 +1532,7 @@ function renderStage(){
     b.querySelectorAll('figure').forEach(fg=>{const k=fg.dataset.k,im=st.pics[k];if(!im)return;fg.querySelector('img').src=im.src;
       const fb=document.createElement('button');fb.type='button';fb.className='btn ghost';fb.style.marginTop='8px';fb.textContent='🖌 '+t('castFix');fb.addEventListener('click',()=>fixPanel(k,fg));fg.appendChild(fb)});
     if($('stRetry'))$('stRetry').addEventListener('click',()=>{st.castErr='';drawCast()});
-    $('stOk2').addEventListener('click',()=>{const s=st.story;amp('Story Cast Approved',{story_id:st.sid||undefined});s.stage='build';s.heroOk=true;persist();renderRes()});
+    $('stOk2').addEventListener('click',()=>{const s=st.story;amp('Story Cast Approved',{story_id:st.sid||undefined});s.stage='build';s.heroOk=true;if(!s.hqTodo&&!s.hqDone)s.hqTodo=pageList().map((pg,i)=>i<freeN()?picKey(pg):'').filter(k=>k&&k!=='cover'&&st.pics[k]);persist();renderRes()});
     if(!ready&&!castRun&&!st.castErr)drawCast();
     return}
   // build
@@ -1606,7 +1610,7 @@ async function storePic(k,im,story0){
   for(let i=0;i<40&&!st.sid&&st.story===story0;i++)await new Promise(r=>setTimeout(r,500)); // ждём, пока сказка сохранится
   if(!st.sid||st.story!==story0)return;
   try{
-    const path=ACC.sess.uid+'/pic-'+st.sid+'-'+k+(story0.redos&&k!=='cover'?'-r'+story0.redos:'')+'.jpg',x=imgB64(im,1200,.86),bin=Uint8Array.from(atob(x.data),c=>c.charCodeAt(0));
+    const path=ACC.sess.uid+'/pic-'+st.sid+'-'+k+(story0.redos&&k!=='cover'?'-r'+story0.redos:'')+((story0.hqDone||[]).includes(k)?'-hq':'')+'.jpg',x=imgB64(im,1200,.86),bin=Uint8Array.from(atob(x.data),c=>c.charCodeAt(0));
     await sbAuth(PB+path,{method:'POST',headers:{'Content-Type':'image/jpeg','x-upsert':'true'},body:new Blob([bin],{type:'image/jpeg'})});
     story0.pics={...(story0.pics||{}),[k]:path};persist();
   }catch(e){}
