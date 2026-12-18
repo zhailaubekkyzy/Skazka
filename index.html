@@ -213,7 +213,13 @@ header::after{background:linear-gradient(to bottom,rgba(20,18,58,0),rgba(20,18,5
 @media(min-width:721px){.ml-stk{display:none}}
 /* экран 1 */
 .ml1{min-height:calc(100svh - 70px);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:14px;padding-bottom:210px;text-align:center}
-.ml1-sky{position:relative;width:100%;max-width:760px;height:clamp(120px,24vw,190px)}
+.ml1-sky{position:relative;width:100%;max-width:760px;height:clamp(110px,22vw,170px);margin:4px 0 -6px}
+/* логотип наверху первого экрана (решение Томирис 18.12.2026: имя из звёзд — над кнопкой) */
+.ml1-logo{position:relative;width:clamp(132px,30vw,180px);aspect-ratio:1;margin:2px 0 8px;animation:mlFloat 6s ease-in-out infinite}
+.ml1-logo::before{content:"";position:absolute;inset:-22%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,215,130,.38),rgba(255,215,130,.12) 60%,transparent);animation:mlGlowL 4s ease-in-out infinite;pointer-events:none}
+.ml1-logo img{position:relative;width:100%;height:100%;display:block;filter:drop-shadow(0 6px 22px rgba(0,0,0,.45))}
+@keyframes mlFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes mlGlowL{0%,100%{opacity:.7;transform:scale(.96)}50%{opacity:1;transform:scale(1.04)}}
 .ml1-sky canvas{width:100%;height:100%;display:block}
 .ml1-moon{position:absolute;right:4%;top:4px;width:54px;height:54px;border-radius:50%;box-shadow:inset -14px 8px 0 0 #FFE7AE;filter:drop-shadow(0 0 14px rgba(255,226,150,.7));transform:rotate(-12deg);animation:mlMoon 9s ease-in-out infinite}
 @keyframes mlMoon{0%,100%{transform:rotate(-12deg) translateY(0)}50%{transform:rotate(-6deg) translateY(4px)}}
@@ -529,7 +535,7 @@ header::after{background:linear-gradient(to bottom,rgba(20,18,58,0),rgba(20,18,5
  <div class="ml-in">
  <!-- 1. Звёзды с именем -->
  <div class="ml-s ml1" id="ml1" data-scr="1">
-  <div class="ml1-sky"><i class="ml1-moon" aria-hidden="true"></i><canvas id="mlName" role="img"></canvas></div>
+  <div class="ml1-logo"><img src="img/logo/logo-512.png" width="512" height="512" alt="" fetchpriority="high" decoding="async"></div>
   <p class="ml-ey" data-ml="ml1Ey"></p>
   <h1 data-ml="ml1H"></h1>
   <p class="ml-sub" data-ml="ml1Sub"></p>
@@ -538,6 +544,7 @@ header::after{background:linear-gradient(to bottom,rgba(20,18,58,0),rgba(20,18,5
    <input id="mlIn" maxlength="18" autocomplete="off" autocapitalize="words" enterkeyhint="done" spellcheck="false">
    <div class="ml-sex" role="group"><button type="button" data-sx="m" aria-pressed="false" data-ml="ml1Boy"></button><button type="button" data-sx="f" aria-pressed="false" data-ml="ml1Girl"></button></div>
   </div>
+  <div class="ml1-sky"><canvas id="mlName" role="img"></canvas></div>
   <div class="ml-go"><button class="mlcta" type="button" id="startBtn" data-s="1"></button><small data-ml="ml1Under"></small></div>
   <svg class="ml1-bed" viewBox="0 0 760 230" aria-hidden="true">
    <defs><radialGradient id="mlBG" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFE3A1" stop-opacity=".9"/><stop offset=".35" stop-color="#F5C86B" stop-opacity=".35"/><stop offset="1" stop-color="#F5C86B" stop-opacity="0"/></radialGradient>
