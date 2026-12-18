@@ -64,6 +64,15 @@ const LIKENESS = {
 const STYLISE = 'Draw the face fully in the illustration style, not photo-realistic and without photo texture, while keeping every feature that makes the character recognisable.';
 // Регламент волшебной картинки (docs/image-prompts.md): каждая картинка — как разворот дорогой книги, а не «просто сцена».
 const MAGIC = 'Make it a magical, rich, glowing picture-book spread: one clear focal point on the main character; depth with a foreground, middle ground and background; a warm light source inside the scene (lanterns, starlight, the moon, fireflies, a glowing window or a softly glowing magic object) with soft rim light on the characters; at least one small magical detail (sparkles, floating glowing dust, tiny stars, light trails); rich harmonious colours with a warm-and-cool contrast; the emotion is readable at a glance from the face and the whole body pose; never dull, grey, flat or empty.';
+// Для плоских и ручных стилей общий MAGIC тянет в 3D (объём, контровой свет, светящаяся пыль) — у них своё волшебство в их технике.
+const MAGIC_CORE = 'Make it a magical, rich picture-book spread: one clear focal point on the main character; the emotion is readable at a glance from the whole body pose; never dull or empty. ';
+const MAGIC_STYLE = {
+  kz_felt: MAGIC_CORE + 'All magic is made of felt and thread: glows are layered yellow and cream felt circles with embroidered golden rays, stars are small felt stars and French-knot sparkles. Flat layered appliqué: no 3D render, no volumetric light, no depth of field, no glossy surfaces.',
+  kz_mini: MAGIC_CORE + 'All magic is painted the miniature way: shining gold leaf, tiny gold stars, stylised swirling gold clouds, delicate patterned light rays. Flat decorative perspective: no 3D, no volumetric light, no depth of field.',
+  kz_oyu: MAGIC_CORE + 'All magic is gold line work: glowing gold ornament curls, gold dotted sparkles and star outlines on the deep indigo. Flat decorative: no 3D, no volumetric light, no realistic shading.',
+  kazakh: MAGIC_CORE + 'Magic as flat folk-art shapes: patterned stars, ornamental glowing circles, a warm golden moon. Flat colour shapes: no 3D, no volumetric light, no depth of field.',
+  faceless: 'Make it a gentle, rich picture-book spread: one clear focal point on the main character; feelings shown through posture, gestures and colour; one small magical detail (soft stars, a gently glowing lantern) drawn flat and simple; muted earthy colours; no 3D, no volumetric light.',
+};
 const MAGIC_LINE = 'Make it a rich, detailed picture with one clear focal point, depth (foreground, middle ground, background) and at least one small magical detail (sparkles, tiny stars, glowing dust drawn as outlines); the emotion is readable at a glance from the face and pose.';
 const SAFE = 'A warm, calm, safe bedtime picture-book illustration for young children. The picture fills the whole image edge to edge, with no frame, border or margins. No text, letters, words, numbers, logos, watermarks, signatures or speech bubbles. No famous or copyrighted characters. Nothing scary, violent or sad.';
 
@@ -168,7 +177,7 @@ module.exports = async function handler(req, res) {
   const heroOwn = String(b.heroOwn || '').replace(/[\r\n"]/g, ' ').slice(0, 120).trim();
   const heroKind = { child: 'a child', toy: "a child's favourite toy (the child may appear beside it)", animal: 'a friendly animal character', own: heroOwn ? `a character described by the parent: ${heroOwn}` : 'a child' }[b.hero] || 'a child';
   const who = b.age === 'mom' ? 'an adult woman (a mother)' : heroKind + (b.gender === 'm' ? ', boy' : b.gender === 'f' ? ', girl' : '');
-  const text = [
+  let text = [
     `Illustration style: ${STYLE[style]}.`,
     SAFE,
     `Main character: ${who}${look ? '. Look: ' + look : ''}.`,
@@ -184,7 +193,7 @@ module.exports = async function handler(req, res) {
     refs.length > 1 ? `The attached reference images are the book cover and character sheets: they show exactly how the main character, the companions and the important objects look. Keep every design, face, hair, clothing${style === 'coloring' ? '' : ' and colours'} exactly the same, and the same art style. If an object or companion looks different on different references, follow the props and companions sheet. Do not copy their composition or background: draw the new scene.` : '',
     photo || ref ? LIKENESS[style] : '',
     (photo || ref) && style !== 'coloring' && style !== 'faceless' ? STYLISE : '',
-    kind === 'sheet' ? '' : style === 'coloring' ? MAGIC_LINE : MAGIC,
+    kind === 'sheet' ? '' : style === 'coloring' ? MAGIC_LINE : MAGIC_STYLE[style] || MAGIC,
     fix ? `This is a redraw. The last attached image is the previous version of this picture: keep everything that is fine (same character, composition and style) and change only this: ${fix}` : '',
     `Rendering technique (most important, the whole picture must clearly look like this): ${TECH[style]}.`,
     STYLE_END[style] || '',
@@ -195,7 +204,23 @@ module.exports = async function handler(req, res) {
   if (fix) parts.push({ inlineData: { mimeType: prev.mime, data: prev.data } });
   const aspect = kind === 'sheet' ? '5:4' : '3:4';
 
-  const images = [photo, ...refs, fix ? prev : null].filter(Boolean);
+  // Образец стиля (img/styles/{стиль}.jpg) — художник видит технику, а не только читает о ней. Только там, где стиль задаётся
+  // впервые (обложка, листы, страница без образцов); дальше стиль несут обложка и листы. Не вышло скачать — рисуем без него.
+  let sample = null;
+  if (!fix && (kind !== 'page' || !refs.length)) {
+    try {
+      const host = String(req.headers['x-forwarded-host'] || req.headers.host || '');
+      const r = /^[\w.-]+(:\d+)?$/.test(host) ? await fetch('https://' + host + '/img/styles/' + style + '.jpg', { signal: AbortSignal.timeout(3000) }) : null;
+      if (r && r.ok) sample = { mime: 'image/jpeg', data: Buffer.from(await r.arrayBuffer()).toString('base64') };
+    } catch (e) { console.error('style sample', String(e).slice(0, 120)); }
+  }
+  if (sample) {
+    const line = 'STYLE SAMPLE: the FIRST attached image is only a sample of the art technique. Copy ONLY its technique, materials, texture and colour feeling. Do NOT copy its child, animals, objects, composition or scene; the main character must look as described here' + (photo || refs.length ? ' and in the other attached images.' : '.');
+    text = text.replace('\nRendering technique', '\n' + line + '\nRendering technique');
+    parts[0].text = text;
+    parts.splice(1, 0, { inlineData: { mimeType: sample.mime, data: sample.data } });
+  }
+  const images = [sample, photo, ...refs, fix ? prev : null].filter(Boolean);
   const noPhotoText = text.split('\n').filter(l => !l.startsWith('Use the attached photo')).join('\n');
   let img = null, by = '', attempts = 0, usd = 0;
   const paid = (m, x) => { attempts++; if (x && x.usage) usd += AMP.cost(m, x.usage) || 0; return x; };
