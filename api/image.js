@@ -4,6 +4,7 @@
 // Качество ChatGPT: OPENAI_IMAGE_QUALITY (low / medium / high), по умолчанию low.
 // Промпт собирается здесь, на сервере, из полей сказки — функцию нельзя использовать как бесплатный генератор картинок.
 const crypto = require('crypto');
+const AMP = require('./_amp'); // расходы на ИИ → Amplitude
 const SB_URL = 'https://uiyfgfltxnbquhhnltzg.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVpeWZnZmx0eG5icXVoaG5sdHpnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0MTYzOTksImV4cCI6MjExMjk5MjM5OX0.SzMRdNPGbpYBbyHDhuVhZtokQd9o8DomHOgId9XFv90';
 const MODEL = process.env.GEMINI_IMAGE_MODEL || 'gemini-2.5-flash-image';
@@ -98,7 +99,10 @@ async function gemini(parts, aspect) {
   const d = await r.json();
   for (const c of d.candidates || []) for (const p of (c.content && c.content.parts) || []) {
     const im = p.inlineData || p.inline_data;
-    if (im && im.data) return { mime: im.mimeType || im.mime_type || 'image/png', data: im.data };
+    if (im && im.data) {
+      const u = d.usageMetadata || {};
+      return { mime: im.mimeType || im.mime_type || 'image/png', data: im.data, usage: { in: u.promptTokenCount || 0, out: u.candidatesTokenCount || 1290 } };
+    }
   }
   console.error('no image', JSON.stringify(d).slice(0, 400));
   return null;
@@ -123,7 +127,8 @@ async function openai(model, prompt, images, kind, quality) {
   if (!r.ok) throw new Error('openai ' + model + ' ' + r.status + ' ' + (await r.text()).slice(0, 300));
   const d = await r.json();
   const b64 = d.data && d.data[0] && d.data[0].b64_json;
-  return b64 ? { mime: 'image/jpeg', data: b64 } : null;
+  const u = d.usage || {}, det = u.input_tokens_details || {};
+  return b64 ? { mime: 'image/jpeg', data: b64, usage: { in: u.input_tokens || 0, img: det.image_tokens || 0, out: u.output_tokens || 0 } } : null;
 }
 
 const okImg = x => x && /^image\/(jpeg|png|webp)$/.test(x.mime) && typeof x.data === 'string' && x.data.length < 1500000;
@@ -192,31 +197,41 @@ module.exports = async function handler(req, res) {
 
   const images = [photo, ...refs, fix ? prev : null].filter(Boolean);
   const noPhotoText = text.split('\n').filter(l => !l.startsWith('Use the attached photo')).join('\n');
-  let img = null, by = '';
+  let img = null, by = '', attempts = 0, usd = 0;
+  const paid = (m, x) => { attempts++; if (x && x.usage) usd += AMP.cost(m, x.usage) || 0; return x; };
   // 1) ChatGPT: сначала основная модель, потом запасная; при отказе с фото — без фото.
   if (process.env.OPENAI_API_KEY) {
     for (const m of oaiModels(style)) {
-      try { img = await openai(m, text, images, kind, quality); } catch (e) { console.error(String(e)); }
-      if (!img && photo) { try { img = await openai(m, noPhotoText, images.filter(x => x !== photo), kind, quality); } catch (e) { console.error(String(e)); } }
+      try { img = paid(m, await openai(m, text, images, kind, quality)); } catch (e) { attempts++; console.error(String(e)); }
+      if (!img && photo) { try { img = paid(m, await openai(m, noPhotoText, images.filter(x => x !== photo), kind, quality)); } catch (e) { attempts++; console.error(String(e)); } }
       if (img) { by = m; break; }
     }
   }
   // 2) Запасной художник: Nano Banana.
   if (!img && process.env.GEMINI_API_KEY) {
     try {
-      img = await gemini(parts, aspect);
+      img = paid(MODEL, await gemini(parts, aspect));
       // Модель может отказаться работать с фото ребёнка: тогда рисуем по описанию, без фото.
       if (!img && photo) {
         const noPhoto = [{ text: noPhotoText }];
         refs.forEach(x => noPhoto.push({ inlineData: { mimeType: x.mime, data: x.data } }));
         if (fix) noPhoto.push({ inlineData: { mimeType: prev.mime, data: prev.data } });
-        img = await gemini(noPhoto, aspect);
+        img = paid(MODEL, await gemini(noPhoto, aspect));
       }
       if (img) by = MODEL;
     } catch (e) { console.error(String(e)); }
   }
+  // Одно событие на картинку: кто нарисовал, сколько попыток и сколько всё стоило (отказы OpenAI не оплачиваются).
+  await AMP.track(req, b, 'AI Image Generated', {
+    ok: !!img, model: by || undefined, provider: !by ? undefined : by === MODEL ? 'google' : 'openai',
+    kind: kind === 'sheet' ? 'sheet_' + sheet : kind, style, quality: by && by !== MODEL ? quality : undefined, paid_story: quality === OAI_QUALITY_PAID,
+    with_photo: !!photo, refs: refs.length, redraw: !!fix, attempts,
+    input_tokens: img && img.usage && img.usage.in, output_tokens: img && img.usage && img.usage.out,
+    cost_usd: Math.round(usd * 1e6) / 1e6, story_id: sid || undefined,
+  });
   if (!img) { await cancel(gate.token, auth); return res.status(502).json({ error: 'gen' }); }
-  return res.status(200).json({ ...img, by });
+  const { usage, ...pic } = img;
+  return res.status(200).json({ ...pic, by });
 };
 
 module.exports.config = { maxDuration: 120 };

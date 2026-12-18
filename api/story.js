@@ -17,6 +17,7 @@ const STOP = ['self-harm', 'self-harm/intent', 'self-harm/instructions', 'sexual
 
 const crypto = require('crypto');
 const Anthropic = require('@anthropic-ai/sdk').default;
+const AMP = require('./_amp'); // расходы на ИИ → Amplitude
 
 const HAS_CLAUDE = !!process.env.ANTHROPIC_API_KEY;
 const list = v => String(v || '').split(',').map(x => x.trim()).filter(Boolean);
@@ -36,10 +37,13 @@ async function askClaude(model, prompt, maxTokens) {
     system: 'Reply with exactly one JSON object and nothing else: no markdown, no code fences, no comments.',
     messages: [{ role: 'user', content: prompt }],
   });
-  if (r.stop_reason === 'refusal') throw new Error('claude refusal ' + ((r.stop_details && r.stop_details.category) || ''));
-  if (r.stop_reason === 'max_tokens') throw new Error('claude max_tokens');
+  const u = r.usage || {}, cr = u.cache_read_input_tokens || 0;
+  const usage = { in: (u.input_tokens || 0) + cr + (u.cache_creation_input_tokens || 0), cached: cr, out: u.output_tokens || 0 };
+  const fail = m => { const e = new Error(m); e.usage = usage; e.model = r.model || model; throw e; };
+  if (r.stop_reason === 'refusal') fail('claude refusal ' + ((r.stop_details && r.stop_details.category) || ''));
+  if (r.stop_reason === 'max_tokens') fail('claude max_tokens');
   const text = r.content.filter(b => b.type === 'text').map(b => b.text).join('');
-  return { data: parseJSON(text), model: r.model || model };
+  try { return { data: parseJSON(text), model: r.model || model, usage }; } catch (e) { fail('claude bad json'); }
 }
 
 async function askOpenAI(prompt, maxTokens) {
@@ -50,16 +54,33 @@ async function askOpenAI(prompt, maxTokens) {
     response_format: { type: 'json_object' },
     ...(isReasoning ? { reasoning_effort: 'low', max_completion_tokens: maxTokens } : { max_tokens: 6000, temperature: 0.9 }),
   });
-  return { data: parseJSON(out.choices[0].message.content || ''), model: MODEL };
+  const u = out.usage || {};
+  const usage = { in: u.prompt_tokens || 0, cached: (u.prompt_tokens_details && u.prompt_tokens_details.cached_tokens) || 0, out: u.completion_tokens || 0 };
+  return { data: parseJSON(out.choices[0].message.content || ''), model: MODEL, usage };
+}
+
+// Событие расходов: модель, токены, $ и ₸. Текст сказки не отправляем.
+function spent(ctx, model, usage, ok, extra) {
+  return AMP.track(ctx.req, ctx.body, 'AI Text Generated', Object.assign({
+    task: ctx.task, model, provider: /^claude/.test(model) ? 'anthropic' : 'openai', ok,
+    input_tokens: usage && usage.in, cached_tokens: usage && usage.cached, output_tokens: usage && usage.out,
+    cost_usd: usage ? AMP.cost(model, usage) : undefined, story_id: ctx.sid,
+  }, extra || {}));
 }
 
 // Пишет выбранная модель; если это Claude и он сломался или отказал — та же задача уходит в OpenAI.
-async function write(model, prompt, maxTokens) {
+async function write(model, prompt, maxTokens, ctx) {
+  let from;
   if (model.startsWith('claude') && claude) {
-    try { return await askClaude(model, prompt, Math.max(maxTokens, 16000)); }
-    catch (e) { console.error('claude failed, fallback to openai', String(e).slice(0, 200)); }
+    try { const w = await askClaude(model, prompt, Math.max(maxTokens, 16000)); await spent(ctx, w.model, w.usage, true); return w; }
+    catch (e) {
+      console.error('claude failed, fallback to openai', String(e).slice(0, 200));
+      await spent(ctx, e.model || model, e.usage, false, { error: String(e.message || e).slice(0, 60) });
+      from = model;
+    }
   }
-  return askOpenAI(prompt, maxTokens);
+  try { const w = await askOpenAI(prompt, maxTokens); await spent(ctx, w.model, w.usage, true, { fallback_from: from }); return w; }
+  catch (e) { await spent(ctx, MODEL, null, false, { error: String(e.message || e).slice(0, 60), fallback_from: from }); throw e; }
 }
 
 async function openai(path, body) {
@@ -143,7 +164,9 @@ module.exports = async function handler(req, res) {
     }
     const maxTokens = kind === 'page' ? (prompt.startsWith(HEAD_ART) ? 8000 : 3000) : 12000;
     const pick = kind === 'page' ? PAGE_MODEL : STORY_MODELS[Math.floor(Math.random() * STORY_MODELS.length)];
-    const w = await write(pick, prompt, maxTokens);
+    const task = kind === 'story' ? (redo ? 'redo' : 'story') : prompt.startsWith(HEAD_ART) ? 'art_plan' : 'page';
+    const sid = /^[0-9a-f-]{36}$/i.test(String(body.sid || '')) ? String(body.sid) : redo || undefined;
+    const w = await write(pick, prompt, maxTokens, { req, body, task, sid });
     const story = w.data;
     story._model = w.model;
     if (kind === 'page') return res.status(200).json(story);

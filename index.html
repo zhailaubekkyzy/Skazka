@@ -525,7 +525,7 @@ header::after{background:linear-gradient(to bottom,rgba(20,18,58,0),rgba(20,18,5
 @media(prefers-reduced-motion:reduce){.mlcta::after,.mlb-cover b::after{display:none}}
 </style>
 <section id="home" class="ml">
- 
+ <div class="herobox fbbox effbox" id="effBox" hidden></div>
  <div class="ml-in">
  <!-- 1. Звёзды с именем -->
  <div class="ml-s ml1" id="ml1" data-scr="1">
@@ -806,6 +806,7 @@ textarea.inp{min-height:80px;resize:vertical}
 .pg .tools button{border:2px solid var(--line);background:var(--card);color:inherit;border-radius:10px;padding:6px 10px;min-height:40px;font-size:14px;font-weight:700}
 .pg textarea{margin-top:8px;font-size:15px}
 .pnum{font-size:13px;color:var(--mut);font-weight:700;margin-top:6px}
+.fbbox h3{margin:0 0 6px;font-family:Lora,serif}.fbbox p{margin:0 0 10px;opacity:.9}.fbrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.fbrow .fbn{min-width:46px;height:46px;border-radius:50%;border:1px solid rgba(245,200,107,.6);background:rgba(245,200,107,.08);color:inherit;font:inherit;font-size:20px;cursor:pointer}.fbrow .fbn[aria-pressed=true]{background:linear-gradient(180deg,#ffe39a,#f5c86b);color:#2a1d4a;border-color:#ffe39a}.fbcap{display:flex;justify-content:space-between;font-size:13px;opacity:.75;margin:4px 0 10px;max-width:300px}.fbbox textarea{width:100%;min-height:60px;border-radius:14px;border:1px solid rgba(245,200,107,.4);background:rgba(255,255,255,.06);color:inherit;font:inherit;padding:10px;box-sizing:border-box;margin:6px 0 10px}.effbox{position:relative;z-index:3;max-width:560px;margin:86px auto -60px;width:calc(100% - 32px);background:linear-gradient(180deg,rgba(255,246,229,.12),rgba(255,246,229,.05));border:1px solid rgba(245,200,107,.5);border-radius:24px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-sizing:border-box}
 .herobox{margin:14px 0;background:var(--card);border:2px solid var(--cor);border-radius:20px;padding:18px}
 .herobox h3{margin:0 0 6px}.herobox p{margin:0 0 12px}
 .stagebox .castimgs{display:grid;gap:14px;margin:6px 0 14px}.stagebox figure{margin:0;position:relative}.stagebox figure img{width:100%;border-radius:14px;display:block;background:rgba(255,255,255,.08)}
@@ -903,6 +904,7 @@ textarea.inp{min-height:80px;resize:vertical}
     <div id="heroFix"></div>
   </div>
   <div class="herobox stagebox" id="stageBox" hidden></div>
+  <div class="herobox fbbox" id="rateBox" hidden></div>
   <div class="pages" id="pages"></div>
   <div class="fontbox" id="fontBox"><b data-i="fontT">Шрифт</b><div id="fontNote"></div><div class="chips" id="fontChips"></div></div>
   <div class="unlock" id="unlockBox">
@@ -1375,7 +1377,7 @@ async function drawPics(){
 async function reqPic(k,story0,extra){
   const f=st.f,pg=pageList().find(x=>picKey(x)===k),p=pg&&pg.k==='story'?story0.pages[pg.i]:null,sh=SHEETS[k],plan=story0.plan||{};
   const art=sh?(k==='sheetHero'?plan.heroSheet||'joyful front view; curious three-quarter view; calm and sleepy side view':(plan.cast||[]).map(c=>`${c.name}: ${c.look}`).join('; ')):p?(p.art||p.text):(story0.heroLook||story0.title);
-  const body={kind:sh?'sheet':k==='cover'?'cover':'page',sheet:sh||undefined,style:f.style,hero:f.hero,heroOwn:f.hero==='own'?(f.heroOwn||'').slice(0,120):undefined,gender:f.gender,age:f.age,title:story0.title,heroLook:story0.heroLook||'',art,vid:VID,sid:st.sid||undefined,...(extra||{})};
+  const body={kind:sh?'sheet':k==='cover'?'cover':'page',sheet:sh||undefined,style:f.style,hero:f.hero,heroOwn:f.hero==='own'?(f.heroOwn||'').slice(0,120):undefined,gender:f.gender,age:f.age,title:story0.title,heroLook:story0.heroLook||'',art,vid:VID,sid:st.sid||undefined,me:OWNER||undefined,...(extra||{})};
   if(st.img&&st.photoAI&&(k==='cover'||k==='sheetHero'))body.photo=imgB64(st.img,768,.85);
   // Образцы героя: обложка; при полной сборке ещё листы героя и вещей.
   if(k!=='cover'){const refs=['cover',...(sh?[]:['sheetHero','sheetThings'])].filter(x=>st.pics[x]).map(x=>imgB64(st.pics[x],768,.8));if(refs.length)body.refs=refs}
@@ -1777,6 +1779,7 @@ function applyUI(){
   drawDemo();
   if(!$('wiz').hidden)renderStep();
   if(!$('res').hidden)renderRes();
+  if(typeof renderEffect==='function'&&!$('effBox').hidden)renderEffect();
 }
 function drawDemo(){
   if(!$('demoCover'))return;
@@ -1793,7 +1796,7 @@ function show(id){for(const s of ['home','wiz','my'])if(s===id)try{localStorage.
   for(const s of ['home','wiz','gen','res','my'])$(s).hidden=s!==id;if(id==='res')setTimeout(markLast);const src=document.querySelector('.src');if(src)src.hidden=id!=='home';window.scrollTo(0,0);if(typeof mlVis==='function')mlVis()}
 function startWiz(){amp('Story Form Started',st.from==='landing'?{source:'landing',source_section:ML.from}:{source:st.from||'other'});st.from='';st.step=0;if(!st.f.langSet)st.f.lang=st.ui;show('wiz');renderStep();if(!ACC.sess)session(true).then(x=>{if(x&&!$('wiz').hidden)renderStep()})}
 /* ---------- главная по ТЗ: тексты (3 языка). {N} — имя или «ваш ребёнок», {Nc} — то же с большой буквы, {G} — для кого (род. падеж), {A} — про кого (вин. падеж), [[он|она]] — по полу ---------- */
-Object.assign(I.ru,{
+Object.assign(I.ru,{rateQ:'Как вам сказка?',rateLo:'совсем нет',rateHi:'очень!',rateThx:'Спасибо! Это помогает делать сказки лучше.',effT:'Прошло несколько дней после сказки «{T}»',effQcope:'Как {N} после сказки? Стало легче с тем, о чём она была?',effQgrow:'Как {N} после сказки? Заметили изменения?',effQmom:'Стало ли вам легче после сказки?',effLo:'нет изменений',effHi:'заметно лучше',effC:'Что изменилось? Пара слов — по желанию',effSend:'Отправить',effLater:'Позже',effNever:'Не спрашивать',effThx:'Спасибо! Ваш ответ помогает делать сказки точнее.',effKid:'ваш ребёнок',
 mlShelfFor:'Сказка для {G}',mlCta:'Создать сказку',mlCtaN:'Создать сказку для {G}',mlFree:'Первые страницы бесплатно',mlSound:'Включить волшебство',mlSoundOff:'Выключить звук',
 mlKid:'ваш ребёнок',mlKidG:'вашего ребёнка',mlKidA:'вашего ребёнка',
 ml1Ey:'Персональные сказки, где главный герой ваш ребёнок',ml1H:'Мама, я в сказке!',
@@ -1857,7 +1860,7 @@ ml8Q:[['Безопасно ли загружать фото ребёнка?','Ф
 ml9H:'Сегодня вечером {N} может уснуть [[героем|героиней]] своей сказки',ml9Sub:'Без нотаций и уговоров. Просто история, в которой [[он|она]] справляется.',ml9Under:'Первые страницы бесплатно · Книга 990 ₸ по промокоду',
 mlFoot:'ИП TUMAR ACADEMY · Сказка поддерживает, но не заменяет специалиста.'
 });
-Object.assign(I.kk,{
+Object.assign(I.kk,{rateQ:'Ертегі ұнады ма?',rateLo:'мүлде жоқ',rateHi:'қатты ұнады!',rateThx:'Рақмет! Бұл ертегілерді жақсартуға көмектеседі.',effT:'«{T}» ертегісінен кейін бірнеше күн өтті',effQcope:'{N} ертегіден кейін қалай? Ертегідегі жағдай жеңілдеді ме?',effQgrow:'{N} ертегіден кейін қалай? Өзгеріс байқадыңыз ба?',effQmom:'Ертегіден кейін өзіңізге жеңілірек болды ма?',effLo:'өзгеріс жоқ',effHi:'айтарлықтай жақсы',effC:'Не өзгерді? Бір-екі сөз — қаласаңыз',effSend:'Жіберу',effLater:'Кейінірек',effNever:'Сұрамаңыз',effThx:'Рақмет! Жауабыңыз ертегілерді дәлірек етуге көмектеседі.',effKid:'балаңыз',
 mlShelfFor:'{N} үшін ертегі',mlCta:'Ертегі жасау',mlCtaN:'{N} үшін ертегі жасау',mlFree:'Алғашқы беттер тегін',mlSound:'Сиқырды қосу',mlSoundOff:'Дыбысты өшіру',
 mlKid:'балаңыз',mlKidG:'балаңыз',mlKidA:'балаңыз',
 ml1Ey:'Басты кейіпкері сіздің балаңыз болатын жеке ертегілер',ml1H:'Анашым, мен ертегідемін!',
@@ -1921,7 +1924,7 @@ ml8Q:[['Баланың суретін жүктеу қауіпсіз бе?','Су
 ml9H:'Бүгін кешке {N} өз ертегісінің кейіпкері болып ұйықтай алады',ml9Sub:'Ақыл айтусыз, көндірусіз. Жай ғана ол жеңетін оқиға.',ml9Under:'Алғашқы беттер тегін · Промокодпен кітап 990 ₸',
 mlFoot:'ЖК TUMAR ACADEMY · Ертегі қолдайды, бірақ маманның орнын баспайды.'
 });
-Object.assign(I.en,{
+Object.assign(I.en,{rateQ:'How did you like the story?',rateLo:'not at all',rateHi:'loved it!',rateThx:'Thank you! This helps us make better stories.',effT:'A few days have passed since the story “{T}”',effQcope:'How is {N} after the story? Has it become easier with what the story was about?',effQgrow:'How is {N} after the story? Have you noticed any changes?',effQmom:'Has it become easier for you after the story?',effLo:'no change',effHi:'clearly better',effC:'What has changed? A few words, if you like',effSend:'Send',effLater:'Later',effNever:'Don’t ask',effThx:'Thank you! Your answer helps us make stories more precise.',effKid:'your child',
 mlShelfFor:'A story for {N}',mlCta:'Create a story',mlCtaN:'Create a story for {N}',mlFree:'The first pages are free',mlSound:'Turn on the magic',mlSoundOff:'Turn the sound off',
 mlKid:'your child',mlKidG:'your child',mlKidA:'your child',
 ml1Ey:'Personal fairy tales where your child is the main hero',ml1H:'Mom, I’m in a fairy tale!',
@@ -2342,7 +2345,7 @@ async function describeThings(){
   if(st.thingsKey===key+lang&&st.thingsCache){f.thingsCards=st.thingsCache;return}
   try{
     const s=await session(true),h={'Content-Type':'application/json'};if(s)h.Authorization='Bearer '+s.at;
-    const r=await fetch('/api/things',{method:'POST',headers:h,body:JSON.stringify({items:list.map((x,i)=>({...imgB64(x.im,640,.8),caption:caps[i]})),vid:VID,lang})});
+    const r=await fetch('/api/things',{method:'POST',headers:h,body:JSON.stringify({items:list.map((x,i)=>({...imgB64(x.im,640,.8),caption:caps[i]})),vid:VID,lang,me:OWNER||undefined})});
     if(!r.ok)throw new Error('things '+r.status);
     const d=await r.json();
     f.thingsCards=list.map((x,i)=>{const c=(d.items||[])[i];return c&&!c.skip?{name:caps[i]||c.name,kind:c.kind,look:c.look,hint:c.hint}:caps[i]&&!c?.skip?{name:caps[i]}:null}).filter(Boolean);
@@ -2446,7 +2449,7 @@ async function ask(p,retried,o){
   // o.redo = id оплаченной сказки: полная переделка (3 на сказку, бесплатные сказки не тратит), o.wish — пожелание мамы.
   o=o||{};const f=st.f,userText=[f.name,f.nick,f.hero==='own'?f.heroOwn:'',f.sit,f.world,f.theme==='own'?f.ownTheme:'',...(f.thingsCards||[]).map(x=>x.name),o.wish].filter(Boolean).join('\n');
   const s=await session(true),h={'Content-Type':'application/json'};if(s)h.Authorization='Bearer '+s.at;
-  let r;try{r=await fetch('/api/story',{method:'POST',headers:h,body:JSON.stringify({prompt:p,userText,vid:VID,redo:o.redo||undefined})})}catch(e){throw new Error('net')}
+  let r;try{r=await fetch('/api/story',{method:'POST',headers:h,body:JSON.stringify({prompt:p,userText,vid:VID,redo:o.redo||undefined,sid:st.sid||undefined,me:OWNER||undefined})})}catch(e){throw new Error('net')}
   if(r.status===401&&!retried&&ACC.sess){ACC.sess.exp=0;return ask(p,true,o)}
   if(r.status===404||r.status===405||r.status===503)return null;
   if(r.status===429){const d=await r.json().catch(()=>({}));if(d.left!=null&&!o.redo)ACC.left=d.left;const e=new Error('limit');e.kind=d.error||'limit';throw e}
@@ -2507,15 +2510,15 @@ async function generate(){
     await makeSeed();
     let r=await ask(prompt());
     if(r===null){r=demoStory();st.demo=true}else st.demo=false;
-    if(r.refuse){amp('Story Generation Failed',{reason:'refused'});showErr(t(f.age==='mom'?'refuseMom':'refuse'));return}
+    if(r.refuse){amp('Story Generation Failed',Object.assign({reason:'refused'},ampTexts()));showErr(t(f.age==='mom'?'refuseMom':'refuse'));return}
     if(!r.pages||!r.pages.length)throw new Error('bad');
     const need=AGE_STEPS[f.age].length;r.pages=r.pages.slice(0,need);while(r.pages.length<need)r.pages.push({text:'…',scene:'sky'});
     if(st.photoAI&&st.img)r.photoAI=true; // запомнить: обложку рисовать по фото (нужно, если вкладку перезагрузят)
     if(!st.demo&&st.plot){r.seed=st.plot.seed;rememberPlot(r)}
     st.story=r;st.pics={};picsRun++;st.paid=false;st.regen=3;st.editing=-1;st.sid=null;st.savedJSON='';
     await document.fonts.load('900 40px Nunito');await document.fonts.load('600 20px Nunito');
-    show('res');renderRes();track('generated');const s1=st.story;saveStory().catch(()=>{}).then(()=>{if(st.story===s1)amp('Story Generated',ampStory({demo:!!st.demo,pages:r.pages.length}))});
-  }catch(e){amp('Story Generation Failed',{reason:e&&e.kind?e.kind:'error'});showErr(t(e&&e.kind==='busy'?'busyGen':e&&e.kind==='register'?'registerGen':e&&e.kind?'limitGen':'errGen'))}
+    show('res');renderRes();track('generated');const s1=st.story;saveStory().catch(()=>{}).then(()=>{if(st.story===s1)amp('Story Generated',ampStory(Object.assign({demo:!!st.demo,pages:r.pages.length},ampTexts())))});
+  }catch(e){amp('Story Generation Failed',Object.assign({reason:e&&e.kind?e.kind:'error'},ampTexts()));showErr(t(e&&e.kind==='busy'?'busyGen':e&&e.kind==='register'?'registerGen':e&&e.kind?'limitGen':'errGen'))}
 }
 function showErr(m){$('genLoad').hidden=true;$('genErr').hidden=false;$('genErrT').textContent=m}
 $('retryBtn').addEventListener('click',generate);
@@ -2523,7 +2526,7 @@ $('toWizBtn').addEventListener('click',()=>{show('wiz');renderStep()});
 
 /* ---------- result ---------- */
 function freeN(){return(st.f.age==='young'?1:2)+2}
-function renderRes(){
+function renderRes(){setTimeout(renderRate);
   const L=pageList(),s=st.story;
   $('resTitle').textContent=s.title;
   $('resSub').textContent=(st.paid?t('full'):t('preview'))+' · '+t('pagesN',{n:L.length});
@@ -2864,7 +2867,7 @@ function openReader(){
   $('reader').hidden=false;$('rClose').setAttribute('aria-label',t('rClose'));renderSound();rSet(0);startStars();$('rNext').focus();
   try{const fs=document.documentElement.requestFullscreen;if(fs&&innerWidth<900)document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}
 }
-function closeReader(){if(R.on){R.on=false;const n=R.pages.filter(x=>x!=='LOCK').length;amp('Story Reader Closed',ampStory({pages_available:n,max_page:Math.min(R.max+1,n),finished:R.max+1>=n}))}$('reader').hidden=true;cancelAnimationFrame(R.raf);try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}}
+function closeReader(){if(R.on){R.on=false;const n=R.pages.filter(x=>x!=='LOCK').length;amp('Story Reader Closed',ampStory({pages_available:n,max_page:Math.min(R.max+1,n),finished:R.max+1>=n}));if(R.max+1>=n)fbRead()}$('reader').hidden=true;cancelAnimationFrame(R.raf);try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}}
 function rNext(){
   if(R.busy||R.i>=R.pages.length-1)return;
   if(R.pages[R.i+1]==='LOCK'||RM){R.i++;rSet(R.i);magicSound();burst();return}
@@ -2940,8 +2943,30 @@ const dbP=cap('db'),userP=cap('user');
 function ampRun(fn){if(OWNER)return;const run=()=>{try{fn(window.amplitude)}catch(e){}};if(window.AMPON)run();else if(window.AMPQ)window.AMPQ.push(run)}
 function amp(name,props){const p=Object.assign({ui_lang:st.ui},props||{});for(const k in p)if(p[k]===undefined||p[k]==='')delete p[k];ampRun(A=>A.track(name,p))}
 function ampUser(uid){ampRun(A=>{if(uid)A.setUserId(uid)})}
+function ampTexts(){const f=st.f,c=(v,n)=>String(v||'').replace(/\s+/g,' ').trim().slice(0,n)||undefined; // что мамы вписали сами (решение Томирис 18.12.2026): чего не хватает в кнопках
+  return{own_theme:f.theme==='own'?c(f.ownTheme,100):undefined,hero_own:f.hero==='own'?c(f.heroOwn,100):undefined,situation:c(f.sit,300),child_world:c(f.world,300),things:c((st.things||[]).map(x=>x.cap).filter(Boolean).join('; '),150)}}
 function ampStory(x){const f=st.f,s=st.story||{},sd=s.seed||{},mom=f.age==='mom';
   return Object.assign({story_id:st.sid||undefined,age:f.age,goal:mom?'mom':f.goal,theme:f.theme,story_lang:f.lang,version:f.version,style:f.style,hero:mom?'mom':f.hero,paid:!!st.paid,plot_quest:sd.quest,plot_world:sd.world,plot_helper:sd.helper,ai_model:s.model},x||{})}
+/* ---------- отзывы мам (решение Томирис 18.12.2026): оценка сразу после чтения и эффект через 3 дня ---------- */
+// Хранится в браузере (skz-fb: id сказки → когда дочитали, «паспорт» сказки, ответы), ответы уходят в Amplitude.
+function fbAll(){try{return JSON.parse(localStorage.getItem('skz-fb')||'{}')}catch(e){return{}}}
+function fbSave(m){try{localStorage.setItem('skz-fb',JSON.stringify(m))}catch(e){}}
+function fbRead(){if(OWNER||!st.sid||st.demo||!st.story)return;const m=fbAll();if(!m[st.sid])m[st.sid]={t:Date.now(),title:String(st.story.title||'').slice(0,80),name:String(st.f.name||'').slice(0,40),goal:st.f.age==='mom'?'mom':st.f.goal,props:ampStory()};fbSave(m);renderRate()}
+function fbScale(id,lo,hi){return `<div class="fbrow" role="group">${[1,2,3,4,5].map(n=>`<button type="button" class="fbn" data-${id}="${n}" aria-pressed="false">${n}</button>`).join('')}</div><div class="fbcap"><span>1 — ${esc(t(lo))}</span><span>5 — ${esc(t(hi))}</span></div>`}
+function renderRate(){const b=$('rateBox');if(!b)return;const e=st.sid&&fbAll()[st.sid];if(!e||e.rate||$('res').hidden){b.hidden=true;return}
+  b.innerHTML=`<h3>${esc(t('rateQ'))}</h3>${fbScale('rate','rateLo','rateHi')}`;b.hidden=false;
+  b.querySelectorAll('[data-rate]').forEach(x=>x.onclick=()=>{const n=+x.dataset.rate,m=fbAll(),k=st.sid;if(!m[k])return;m[k].rate=n;fbSave(m);amp('Story Rated',Object.assign({},m[k].props,{rating:n}));b.innerHTML=`<p>${esc(t('rateThx'))}</p>`;setTimeout(()=>{b.hidden=true},2500)})}
+function renderEffect(){const b=$('effBox');if(!b||OWNER)return;const now=Date.now(),m=fbAll();
+  const k=Object.keys(m).filter(k=>{const e=m[k];return !e.eff&&!e.never&&now-e.t>=3*864e5&&now-e.t<=45*864e5&&!(e.snooze>now)}).sort((a,c)=>m[a].t-m[c].t)[0];
+  if(!k){b.hidden=true;return}const e=m[k],days=Math.floor((now-e.t)/864e5);
+  const q=t(e.goal==='mom'?'effQmom':e.goal==='grow'?'effQgrow':'effQcope',{N:e.name||t('effKid')});
+  b.innerHTML=`<h3>${esc(t('effT',{T:e.title}))}</h3><p>${esc(q)}</p>${fbScale('eff','effLo','effHi')}<textarea id="effC" maxlength="300" placeholder="${esc(t('effC'))}"></textarea><div class="fbrow"><button class="btn" type="button" id="effSend" disabled>${esc(t('effSend'))}</button><button class="btn ghost" type="button" id="effLater">${esc(t('effLater'))}</button><button class="btn ghost" type="button" id="effNever">${esc(t('effNever'))}</button></div>`;b.hidden=false;
+  let n=0;b.querySelectorAll('[data-eff]').forEach(x=>x.onclick=()=>{n=+x.dataset.eff;b.querySelectorAll('[data-eff]').forEach(y=>y.setAttribute('aria-pressed',y===x));$('effSend').disabled=false});
+  if(!e.shown){e.shown=1;fbSave(m);amp('Story Effect Asked',Object.assign({},e.props,{days_after:days}))}
+  $('effSend').onclick=()=>{const c=String($('effC').value||'').replace(/\s+/g,' ').trim().slice(0,300);const m2=fbAll();m2[k].eff=n;fbSave(m2);amp('Story Effect Rated',Object.assign({},e.props,{rating:n,days_after:days,comment:c||undefined}));b.innerHTML=`<p>${esc(t('effThx'))}</p>`;setTimeout(()=>{b.hidden=true},3000)};
+  $('effLater').onclick=()=>{const m2=fbAll();m2[k].snooze=Date.now()+2*864e5;fbSave(m2);amp('Story Effect Skipped',Object.assign({},e.props,{days_after:days,answer:'later'}));b.hidden=true};
+  $('effNever').onclick=()=>{const m2=fbAll();m2[k].never=1;fbSave(m2);amp('Story Effect Skipped',Object.assign({},e.props,{days_after:days,answer:'never'}));b.hidden=true}}
+setTimeout(renderEffect,1200); // мама вернулась через 3+ дня после сказки — спросить про эффект
 function track(name){if(OWNER)return;sbInsert('skazka_events',{visitor:VID,event:name,lang:st.ui,age:st.f.age||null,theme:st.f.theme||null}).catch(()=>{})}
 const FUN=[['visit','Открыли сайт'],['start','Начали анкету'],['generated','Получили сказку'],['read','Открыли читалку'],['unlock','Нажали «Открыть всю сказку»'],['pay','Оставили контакты при оплате (демо)'],['wait','Заявка на печатную книгу']];
 if(OWNER){fetch(SB.url+'/rest/v1/rpc/skazka_stats',{method:'POST',headers:{apikey:SB.key,Authorization:'Bearer '+SB.key,'Content-Type':'application/json'},body:'{}'}).then(r=>r.json()).then(rows=>{const m={};for(const r of rows||[])m[r.event]=r;const html=FUN.map(([k,l])=>`<tr><td>${esc(l)}</td><td>${(m[k]?.people)||0} чел. · ${(m[k]?.total)||0} раз</td></tr>`).join('');const box=$('stats');box.innerHTML=`<b>Статистика — видите только вы (ваши визиты не считаются)</b><table>${html}</table>`;box.hidden=false}).catch(()=>{})}

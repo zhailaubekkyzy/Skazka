@@ -3,6 +3,7 @@
 // и возвращает короткие карточки: что это, как выглядит (для художника) и идея, как вплести в сказку.
 // Фото нигде не сохраняются. Ключ: OPENAI_API_KEY. Модель: OPENAI_LOOK_MODEL (по умолчанию gpt-5.4-mini).
 const crypto = require('crypto');
+const AMP = require('./_amp'); // расходы на ИИ → Amplitude
 const SB_URL = 'https://uiyfgfltxnbquhhnltzg.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVpeWZnZmx0eG5icXVoaG5sdHpnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0MTYzOTksImV4cCI6MjExMjk5MjM5OX0.SzMRdNPGbpYBbyHDhuVhZtokQd9o8DomHOgId9XFv90';
 const MODEL = process.env.OPENAI_LOOK_MODEL || 'gpt-5.4-mini';
@@ -60,6 +61,8 @@ Return ONLY JSON: {"items":[...]}`;
     });
     if (!r.ok) throw new Error('openai ' + r.status + ' ' + (await r.text()).slice(0, 300));
     const d = await r.json();
+    const u = d.usage || {}, usage = { in: u.prompt_tokens || 0, cached: (u.prompt_tokens_details && u.prompt_tokens_details.cached_tokens) || 0, out: u.completion_tokens || 0 };
+    await AMP.track(req, b, 'AI Things Described', { model: d.model || MODEL, provider: 'openai', photos: items.length, input_tokens: usage.in, output_tokens: usage.out, cost_usd: AMP.cost(d.model || MODEL, usage) });
     const out = JSON.parse(d.choices[0].message.content || '{}');
     const list = (Array.isArray(out.items) ? out.items : []).slice(0, items.length).map(x => x && !x.skip ? {
       kind: ['pet', 'toy', 'clothing', 'place', 'object'].includes(x.kind) ? x.kind : 'object',
