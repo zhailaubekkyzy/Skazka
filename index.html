@@ -809,6 +809,56 @@ textarea.inp{min-height:80px;resize:vertical}
 @media(max-width:760px){.extra{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){.print{grid-template-columns:minmax(0,1fr)}.pages{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
 </style>
+<style>
+/* ожидание и страница сказки в стиле главной (18.12.2026) */
+#gen,#res{color:var(--milk);--cor2:#ff8fbf}
+#gen h2,#res h2,#res h3{font-family:Lora,Georgia,serif;font-weight:600;letter-spacing:-.2px;color:#fff}
+#gen h2{font-size:clamp(28px,5vw,40px)}
+#gen p{color:var(--mm)}
+#gen .panel{background:linear-gradient(180deg,rgba(255,246,229,.10),rgba(255,246,229,.04));border:1px solid rgba(245,200,107,.4);box-shadow:0 0 40px rgba(245,200,107,.12)}
+:is(#gen,#res) .btn:not(.ghost):not(.wa){position:relative;overflow:hidden;background:linear-gradient(180deg,#FFE3A1,#F5C86B 48%,#E0A93F);color:#14123A;box-shadow:0 0 0 1px rgba(255,230,170,.6),0 8px 24px rgba(245,200,107,.38);transition:transform .15s,box-shadow .25s}
+:is(#gen,#res) .btn:not(.ghost):not(.wa)::after{content:'';position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.8),transparent);transform:skewX(-18deg);animation:mlShine 4.5s ease-in-out infinite;pointer-events:none}
+:is(#gen,#res) .btn:not(.ghost):not(.wa):hover{box-shadow:0 0 0 1px rgba(255,230,170,.8),0 10px 30px rgba(245,200,107,.5)}
+:is(#gen,#res) .btn:active{transform:scale(.97)}
+:is(#gen,#res) .btn.ghost{border:1.5px solid rgba(255,246,229,.3);color:var(--milk);background:rgba(255,246,229,.04)}
+:is(#gen,#res) .btn.ghost:hover{border-color:rgba(245,200,107,.7)}
+#res .rhead h2{font-size:clamp(30px,5vw,46px);line-height:1.12}
+#res .rhead p{color:var(--mm)}
+#res .demo{background:rgba(245,200,107,.1);color:var(--milk);border:1px dashed rgba(245,200,107,.45)}
+#res .pnote{background:linear-gradient(180deg,rgba(255,246,229,.09),rgba(255,246,229,.03));border:1px solid rgba(245,200,107,.3);border-left:4px solid #F5C86B;border-radius:18px;box-shadow:0 0 30px rgba(245,200,107,.08)}
+#res .pnote b{color:var(--mg)}
+#res .pg canvas{border-radius:10px;box-shadow:0 0 0 1px rgba(245,200,107,.28),0 14px 34px rgba(0,0,0,.45),0 0 30px rgba(245,200,107,.1);transition:transform .3s,box-shadow .3s}
+@media(hover:hover){#res .pg:not(.lock) canvas:hover{transform:translateY(-4px);box-shadow:0 0 0 1px rgba(245,200,107,.6),0 18px 40px rgba(0,0,0,.5),0 0 40px rgba(245,200,107,.25)}}
+#res .pg.lock canvas{filter:blur(6px) saturate(.6) brightness(.62)}
+#res .pg .lk{text-shadow:0 1px 8px rgba(0,0,0,.8)}
+#res .pnum{color:var(--mg);letter-spacing:1px;text-transform:uppercase;font-size:12px}
+#res .pg .tools button{border:1.5px solid rgba(245,200,107,.3);background:rgba(255,246,229,.05);color:var(--milk)}
+#res .herobox{background:linear-gradient(180deg,rgba(255,246,229,.10),rgba(255,246,229,.04));border:1px solid rgba(245,200,107,.45);border-radius:24px;box-shadow:0 0 0 4px rgba(245,200,107,.05),0 0 44px rgba(245,200,107,.14);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#res .herobox h3{font-size:24px}
+#res .stagebox.done{border-color:#F5C86B}
+#res .chips button{border:1.5px solid rgba(245,200,107,.32);background:rgba(255,246,229,.05);color:var(--milk);border-radius:999px}
+#res .chips button[aria-pressed=true]{border-color:#FFE3A1;background:linear-gradient(180deg,#FFE3A1,#F5C86B 55%,#E0A93F);color:#14123A}
+#res .inp{border:1.5px solid rgba(245,200,107,.4);border-radius:14px;background:rgba(20,18,58,.6);color:#fff}
+#res .inp:focus{outline:0;border-color:#FFE3A1;box-shadow:0 0 0 4px rgba(245,200,107,.2)}
+#res .inp::placeholder{color:rgba(255,246,229,.45)}
+#res .fontbox>b{font-family:Lora,serif;font-weight:600}
+#res .unlock{position:relative;overflow:hidden;background:radial-gradient(80% 120% at 85% 50%,rgba(245,200,107,.22),transparent 60%),linear-gradient(135deg,#2A1F5C,#1b1546);border:1px solid rgba(245,200,107,.55);border-radius:28px;box-shadow:0 0 0 4px rgba(245,200,107,.06),0 0 50px rgba(245,200,107,.2)}
+#res .unlock::before{content:'';position:absolute;right:18px;top:14px;width:22px;height:22px;background:#FFE3A1;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);filter:drop-shadow(0 0 8px #F5C86B);animation:wTw 3s ease-in-out infinite}
+#res .unlock h3{color:var(--mg);font-size:clamp(22px,3.4vw,28px)}
+#res .unlock p{color:var(--mm)}
+#res .box{background:linear-gradient(180deg,rgba(255,246,229,.08),rgba(255,246,229,.03));border:1px solid rgba(245,200,107,.25);border-radius:22px}
+#res .extra .gift{border:1px solid rgba(245,200,107,.6);box-shadow:0 0 40px rgba(245,200,107,.12)}
+#res .quote{background:rgba(20,18,58,.6);border:1px solid rgba(255,246,229,.12)}
+#res .sheets img{border-color:rgba(245,200,107,.3)}
+#res .addr .linkb{color:#ff8fbf}
+#res .hardc .hprice span{color:var(--mg)}
+#res ol li::marker{color:var(--mg);font-weight:800}
+#res .note{color:var(--mm)}
+.mwbar{background:rgba(27,22,70,.94);border-color:rgba(245,200,107,.55);box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 30px rgba(245,200,107,.15)}
+#res .rhead,#res .pnote,#res .unlock,#res .herobox:not([hidden]){animation:wIn .6s cubic-bezier(.2,.7,.2,1) both}
+@keyframes wIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes wTw{0%,100%{opacity:.5;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+</style>
 <section id="res" hidden><div class="wrap">
   <div class="rhead">
     <div><h2 id="resTitle"></h2><p id="resSub"></p></div>
@@ -2092,7 +2142,8 @@ function mlScroll(){
   if(ML.still)$('home').classList.add('ml-still');
   // звук: кнопка в шапке
   ML.snd=true;
-  document.addEventListener('click',e=>{const w=e.target.closest('#wiz');if(!w)return;
+  document.addEventListener('click',e=>{const r=e.target.closest('#res,#gen');if(r){const c=e.target.closest('.chips button');if(c){mlNote(Math.random()*8|0);mlBurst(c,6);return}const bt=e.target.closest('.btn');if(bt){if(bt.id==='readBtn'||bt.id==='heroYes')mlArp();else mlDing();mlBurst(bt,8)}return}
+    const w=e.target.closest('#wiz');if(!w)return;
     const c=e.target.closest('.chips button,.styles button');if(c){mlNote(Math.random()*8|0);mlBurst(c,7);return}
     if(e.target.closest('#nextBtn')){mlRustle();mlBell(1318.51,.05,.12);mlBurst(e.target.closest('#nextBtn'),10);return}
     if(e.target.closest('#backBtn')){mlTuk();return}
