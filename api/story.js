@@ -1,6 +1,6 @@
 // Vercel serverless function: пишет сказку через OpenAI (ChatGPT). Ключ: OPENAI_API_KEY в Vercel (в код не класть).
 // С 18.12.2026 (решение Томирис) — сравнение моделей OpenAI: каждую новую сказку случайно пишет одна из STORY_MODELS
-// (по умолчанию gpt-5.5 и gpt-5.4 — вдвое дешевле). Список меняется без правки кода: STORY_MODELS через запятую,
+// (по умолчанию только gpt-5.5 — пока Томирис не выбрала, что сравнивать). Список меняется без правки кода: STORY_MODELS через запятую,
 // например «gpt-5.5,gpt-5.4,gpt-5.4-mini»; одна модель в списке — сравнения нет.
 // Переписывание страницы и план художника — OPENAI_MODEL (по умолчанию gpt-5.5), как раньше.
 // Выбранная модель не справилась — та же сказка уходит в OPENAI_MODEL. Какая модель написала — поле _model в ответе:
@@ -19,7 +19,7 @@ const crypto = require('crypto');
 const AMP = require('./_amp'); // расходы на ИИ → Amplitude
 
 const list = v => String(v || '').split(',').map(x => x.trim()).filter(Boolean);
-const STORY_MODELS = list(process.env.STORY_MODELS || MODEL + ',gpt-5.4');
+const STORY_MODELS = list(process.env.STORY_MODELS || MODEL); // пока одна модель: какие сравнивать — решает Томирис
 
 async function askOpenAI(model, prompt, maxTokens) {
   const isReasoning = /^(gpt-5|o\d)/.test(model);
