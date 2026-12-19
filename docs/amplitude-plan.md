@@ -62,6 +62,7 @@
 | Событие | Когда | Свойства |
 |---|---|---|
 | Story Reader Opened | открыли читалку | story_id, paid, pages_available, times_opened (какой раз читают эту сказку в этом браузере) |
+| Locked Page Tapped | мама нажала на закрытую (размытую) страницу пробника → открывается оплата | story_id, page |
 | Story Reader Closed | закрыли читалку | story_id, paid, max_page, pages_available, finished |
 
 ### Оплата

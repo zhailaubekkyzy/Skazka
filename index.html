@@ -866,8 +866,17 @@ textarea.inp{min-height:80px;resize:vertical}
 #res .pnote b{color:var(--mg)}
 #res .pg canvas{border-radius:10px;box-shadow:0 0 0 1px rgba(245,200,107,.28),0 14px 34px rgba(0,0,0,.45),0 0 30px rgba(245,200,107,.1);transition:transform .3s,box-shadow .3s}
 @media(hover:hover){#res .pg:not(.lock) canvas:hover{transform:translateY(-4px);box-shadow:0 0 0 1px rgba(245,200,107,.6),0 18px 40px rgba(0,0,0,.5),0 0 40px rgba(245,200,107,.25)}}
-#res .pg.lock canvas{filter:blur(6px) saturate(.6) brightness(.62)}
-#res .pg .lk{text-shadow:0 1px 8px rgba(0,0,0,.8)}
+#res .pg.lock{cursor:pointer;overflow:hidden}
+#res .pg.lock canvas{filter:blur(11px) saturate(1.15) brightness(.82);transform:scale(1.12)}
+#res .pg.lock::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,236,170,.28) 45%,transparent 60%);background-size:260% 100%;animation:lkShine 3.6s ease-in-out infinite;pointer-events:none}
+@keyframes lkShine{0%{background-position:120% 0}60%,100%{background-position:-60% 0}}
+#res .pg .lk{text-shadow:0 1px 8px rgba(0,0,0,.8);color:#fff6d8;font-size:15px}
+#res .pg .lkic{display:grid;place-items:center;width:66px;height:66px;margin:0 auto 8px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#ffd76a 45%,#c98a12);box-shadow:0 0 0 3px rgba(255,255,255,.35),0 0 26px 6px rgba(255,215,106,.55);animation:lkPulse 2.2s ease-in-out infinite}
+#res .pg .lkic svg{display:block;margin:0;fill:#5a3a00}
+@keyframes lkPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 3px rgba(255,255,255,.35),0 0 20px 4px rgba(255,215,106,.45)}50%{transform:scale(1.07);box-shadow:0 0 0 3px rgba(255,255,255,.5),0 0 34px 10px rgba(255,215,106,.7)}}
+#res .pg.peak{box-shadow:0 0 0 2px #ffd76a,0 0 24px rgba(255,215,106,.45)}
+#res .pg .peakT{position:absolute;top:8px;left:8px;max-width:calc(100% - 60px);background:linear-gradient(#ffe48f,#f2b93b);color:#2a1d00;font-weight:900;font-size:11.5px;line-height:1.2;border-radius:12px;padding:4px 9px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+@media (prefers-reduced-motion:reduce){#res .pg.lock::after,#res .pg .lkic{animation:none}}
 #res .pnum{color:var(--mg);letter-spacing:1px;text-transform:uppercase;font-size:12px}
 #res .pg .tools button{border:1.5px solid rgba(245,200,107,.3);background:rgba(255,246,229,.05);color:var(--milk)}
 #res .herobox{background:linear-gradient(180deg,rgba(255,246,229,.10),rgba(255,246,229,.04));border:1px solid rgba(245,200,107,.45);border-radius:24px;box-shadow:0 0 0 4px rgba(245,200,107,.05),0 0 44px rgba(245,200,107,.14);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
@@ -915,7 +924,7 @@ textarea.inp{min-height:80px;resize:vertical}
   <div class="pages" id="pages"></div>
   <div class="fontbox" id="fontBox"><b data-i="fontT">Шрифт</b><div id="fontNote"></div><div class="chips" id="fontChips"></div></div>
   <div class="unlock" id="unlockBox">
-    <div><h3 data-i="lockedT">Продолжение откроется после оплаты</h3><p data-i="lockedSub">Финал, страница мечты и PDF для печати.</p></div>
+    <div><h3 data-i="lockedT">Что было дальше?</h3><p data-i="lockedSub"></p></div>
     <button class="btn" type="button" id="unlockBtn" data-i="unlock">Открыть всю сказку</button>
     <button class="btn ghost" type="button" id="creditBtn" hidden></button>
     <p class="paystate" id="payState" hidden></p>
@@ -1168,7 +1177,7 @@ gen:'Пишем сказку…',genSub:'Обычно это занимает д
 refuse:'Эта ситуация требует бережной помощи специалиста: сказка не заменит разговор с детским психологом. Если ребёнку угрожает опасность, звоните 112. Телефон доверия для детей в Казахстане — 111.',
 demoNote:'Тестовая версия: пока показывается пробная сказка по шаблону.',
 preview:'Предпросмотр: открыты первые страницы',full:'Вся сказка открыта',pagesN:'{n} страниц',
-lockedT:'Продолжение откроется после оплаты',lockedSub:'Финал, страница мечты и PDF для печати.',unlock:'Открыть всю сказку',locked:'Закрыто',
+lockedT:'Что было дальше?',lockedSub:'Сказка уже написана целиком. Откройте её: все страницы с картинками, финал, страница мечты и PDF для печати.',lockTap:'Нажмите, чтобы открыть',peakT:'✨ Самое интересное место',heroQdP:'Посмотрите на открытую страницу {n} ниже. Если герой нравится — дорисуем следующую.',previewP:'Предпросмотр: открыты 2 страницы из середины',unlock:'Открыть всю сказку',locked:'Закрыто',
 redoT:'Не нравится сказка?',redoD:'Её можно переделать полностью — до 3 раз. ИИ напишет новую версию по той же анкете: новый сюжет, новые приключения. Обложка с героем останется.',redoBtn:'Переделать сказку полностью',redoWish:'Что изменить? (по желанию)',redoAsk:'Сказка будет написана заново. Текущий текст и картинки страниц пропадут, обложка останется. Переделать?',redoBusy:'Пишем новую версию…',redoNone:'Полные переделки закончились. Если что-то не так — напишите в службу заботы (кнопка вверху сайта).',redoErr:'Не получилось переделать. Попробуйте ещё раз — попытка не потрачена.',redoDone:'Готово! Это новая версия сказки. Проверьте текст.',payTerms:'Условия: каждую оплаченную сказку можно переделать полностью до 3 раз. За 1 сказку деньги не возвращаются. За сборник вернём деньги за неиспользованные сказки — по 1 990 ₸ за каждую; 2 подарочные сказки при возврате сгорают.',careBtn:'Служба заботы',careMsg:'Здравствуйте! Пишу в службу заботы «Мама, я в сказке!» ✨',careMsgS:'Сказка: «{s}»',careOrder:'Заказ: код {c}, {n} ₸ ({p}) — {s}',careHard:'Твёрдый переплёт: код {c} — {s}',careQ:'Мой вопрос: ',cs_new:'код ещё не отправила',cs_wait:'оплата проверяется',cs_ok:'оплачено',cs_auto:'оплачено',cs_no:'оплату не нашли',addrT:'📦 Куда доставить книгу?',addrWho:'Получатель: имя и фамилия',addrPhone:'Телефон получателя',addrCity:'Город',addrStreet:'Улица, дом, квартира',addrNote:'Комментарий для курьера (по желанию)',addrBtn:'Сохранить адрес',addrNeed:'Заполните получателя, телефон, город и адрес.',addrOk:'Адрес доставки сохранён:',addrEdit:'Изменить адрес',hardT:'📕 Твёрдый переплёт',hardName:'Твёрдый переплёт сборника',hardBtn:'Заказать переплёт',hardLock:'Твёрдый переплёт можно заказать только к сборнику из 7 сказок: в нём больше 50 страниц.',hardNeed:'Напишите имя и фамилию.',hardWait:'Оплата переплёта проверяется. Код заказа: {c}',hardPaid:'Переплёт оплачен. Напишем вам в WhatsApp про печать и доставку.',hardEarly:'Ранняя цена для первых заказов: книгу нужно подождать до 30 дней — за ожидание такая большая скидка.',hardP:'Только для сборника: в нём больше 50 страниц. Готовность до 30 дней: срок считаем с момента, когда готовы все 7 сказок, адрес доставки впишете здесь после оплаты.',hardOnly:'Твёрдый переплёт — только для сборника: в одной сказке слишком мало страниц.',payWaT:'2. После оплаты отправьте нам код заказа',payWaWait:'Кнопка появится, когда вы нажмёте «Оплатить в Kaspi».',payWaBtn:'Я оплатила',payWaHint:'Откроется WhatsApp с готовым сообщением — просто нажмите «Отправить». Мы сверим оплату и откроем сказку.',payWaAgain:'Написать в WhatsApp ещё раз',payWaMsg:'Здравствуйте! Я оплатила в Kaspi ✨\nКод заказа: {c}\nТариф: {p}\nСумма: {n} ₸\nИмя и фамилия: {w}\nСказка: «{s}»\nЗаказ создан: {t}',promoHave:'Есть промокод?',promoPh:'Промокод',promoApply:'Применить',promoOk:'Промокод применён: −{p}%. К оплате {n} ₸',promoFree:'Промокод применён: сказка откроется бесплатно',promoSet:'Промокод действует только на 1 сказку. Сборник и так со скидкой.',promoBad:'Такого промокода нет или он выключен',promoExpired:'Срок промокода закончился',promoFull:'Промокод уже использовали все, кому он был выдан',promoUsed:'Вы уже использовали этот промокод',payFree:'Открыть бесплатно',priceOne:'1 сказка',priceSet:'Сборник из 7 сказок',priceNote:'Оплата через Kaspi. Сказка откроется, как только мы увидим оплату.',close:'Закрыть',payGo:'Перейти к оплате',payStepT:'Оплатите в Kaspi',paySum:'Сумма: {n} ₸',payQR:'Отсканируйте QR в приложении Kaspi',payNum:'Или переведите по номеру {p}',payCode:'Код заказа — напишите его в комментарии к переводу',paySetNote:'Эта сказка откроется целиком, и ещё 6 новых сказок вы сможете открыть без оплаты.',paySent:'Я оплатила',payBack:'Назад',payWaitT:'Оплата проверяется',payWaitP:'Мы сверим оплату в Kaspi и откроем сказку сами — обычно в течение часа, с 9:00 до 22:00. Сайт можно закрыть: сказка ждёт в «Мои сказки». Код заказа: {c}',payNoT:'Оплату не нашли',payNoP:'Проверьте, что перевод прошёл, и нажмите «Открыть всю сказку» ещё раз.',payCredit:'Открыть из сборника · осталось {n}',payRcptT:'3. Вернитесь сюда и загрузите чек — сказка откроется сразу',payS1:'1. Нажмите кнопку и впишите в Kaspi сумму',payS2:'2. Сохраните чек: в Kaspi нажмите «Поделиться» → «Сохранить в Файлы» (скриншот Kaspi делать не даёт)',payLinkBtn:'Оплатить в Kaspi',payExact:'Впишите ровно {n} ₸ — так мы быстрее найдём вашу оплату.',payCopy:'Скопировать сумму',payCopied:'Скопировано ✓',payRcptBtn:'Загрузить чек',payRcptHint:'Выберите сохранённый PDF чека в «Файлах». Чек не сохраняется: мы только сверяем сумму, получателя и время.',payChecking:'Проверяем чек…',payManual:'Нет чека',payChkT:'Чек не подошёл автоматически',payChkP:'Ничего страшного: проверим оплату вручную и откроем сказку — обычно в течение часа, с 9:00 до 22:00. Можно загрузить другой чек. Код заказа: {c}',payBig:'Файл слишком большой. Загрузите PDF чека из Kaspi.',payTries:'Попытки проверки чека закончились — проверим оплату вручную.',payErr:'Не получилось. Проверьте интернет и попробуйте ещё раз.',payPhone:'Телефон, с которого будете платить в Kaspi',
 edit:'Изменить текст',save:'Сохранить',cancel:'Отмена',regen:'Переписать',left:'осталось {n}',regenBusy:'Переписываю…',noRegen:'Бесплатные перезаписи закончились',
 sheetsT:'Листы для печати',foldT:'Как сложить книжку',pdf:'Скачать PDF для печати',pdfBusy:'Готовлю PDF…',pdfNo:'Скачивание недоступно в этом окне. Сохраните листы выше как картинки.',pdfOk:'PDF сохранён.',pdfFail:'Не удалось сохранить файл.',
@@ -1193,7 +1202,7 @@ gen:'Ертегі жазылып жатыр…',genSub:'Әдетте бір ми
 refuse:'Бұл жағдайға маманның мұқият көмегі керек: ертегі балалар психологымен сөйлесуді алмастырмайды. Балаға қауіп төнсе, 112-ге қоңырау шалыңыз. Қазақстандағы балаларға арналған сенім телефоны — 111.',
 demoNote:'Тест нұсқасы: әзірге үлгі бойынша сынақ ертегі көрсетіледі.',
 preview:'Алдын ала қарау: алғашқы беттер ашық',full:'Ертегі толық ашық',pagesN:'{n} бет',
-lockedT:'Жалғасы төлемнен кейін ашылады',lockedSub:'Соңы, арман беті және басып шығаруға PDF.',unlock:'Бүкіл ертегіні ашу',locked:'Жабық',
+lockedT:'Әрі қарай не болды?',lockedSub:'Ертегі толық жазылып қойды. Оны ашыңыз: суреттері бар барлық беттер, соңы, арман беті және басып шығаруға PDF.',lockTap:'Ашу үшін басыңыз',peakT:'✨ Ең қызық жері',heroQdP:'Төмендегі ашық {n}-бетке қараңыз. Кейіпкер ұнаса, келесісін саламыз.',previewP:'Алдын ала қарау: ортасынан 2 бет ашық',unlock:'Бүкіл ертегіні ашу',locked:'Жабық',
 redoT:'Ертегі ұнамады ма?',redoD:'Оны толықтай қайта жазуға болады — 3 ретке дейін. ЖИ сол сауалнама бойынша жаңа нұсқа жазады: жаңа сюжет, жаңа шытырман оқиғалар. Кейіпкер бар мұқаба сақталады.',redoBtn:'Ертегіні толық қайта жазу',redoWish:'Не өзгерту керек? (қаласаңыз)',redoAsk:'Ертегі жаңадан жазылады. Қазіргі мәтін мен беттердің суреттері жойылады, мұқаба қалады. Қайта жазайық па?',redoBusy:'Жаңа нұсқа жазылып жатыр…',redoNone:'Толық қайта жазу мүмкіндігі бітті. Бірдеңе дұрыс болмаса — қамқорлық қызметіне жазыңыз (сайттың жоғарғы жағындағы түйме).',redoErr:'Қайта жазу шықпады. Тағы байқап көріңіз — мүмкіндік жұмсалған жоқ.',redoDone:'Дайын! Бұл ертегінің жаңа нұсқасы. Мәтінді тексеріңіз.',payTerms:'Шарттар: әр төленген ертегіні 3 ретке дейін толық қайта жазуға болады. 1 ертегі үшін ақша қайтарылмайды. Жинақ үшін пайдаланылмаған ертегілердің ақшасын қайтарамыз — әрқайсысы үшін 1 990 ₸; қайтарғанда 2 сыйлық ертегі күйіп кетеді.',careBtn:'Қамқорлық қызметі',careMsg:'Сәлеметсіз бе! «Анашым, мен ертегідемін!» қамқорлық қызметіне жазып отырмын ✨',careMsgS:'Ертегі: «{s}»',careOrder:'Тапсырыс: код {c}, {n} ₸ ({p}) — {s}',careHard:'Қатты мұқаба: код {c} — {s}',careQ:'Менің сұрағым: ',cs_new:'кодты әлі жібермедім',cs_wait:'төлем тексерілуде',cs_ok:'төленді',cs_auto:'төленді',cs_no:'төлем табылмады',addrT:'📦 Кітапты қайда жеткізу керек?',addrWho:'Алушы: аты-жөні',addrPhone:'Алушының телефоны',addrCity:'Қала',addrStreet:'Көше, үй, пәтер',addrNote:'Курьерге түсініктеме (қаласаңыз)',addrBtn:'Мекенжайды сақтау',addrNeed:'Алушыны, телефонды, қаланы және мекенжайды толтырыңыз.',addrOk:'Жеткізу мекенжайы сақталды:',addrEdit:'Мекенжайды өзгерту',hardT:'📕 Қатты мұқаба',hardName:'Жинақтың қатты мұқабасы',hardBtn:'Мұқабаға тапсырыс беру',hardLock:'Қатты мұқабаға тек 7 ертегілік жинаққа тапсырыс беруге болады: онда 50-ден көп бет бар.',hardNeed:'Аты-жөніңізді жазыңыз.',hardWait:'Мұқаба төлемі тексерілуде. Тапсырыс коды: {c}',hardPaid:'Мұқаба төленді. Басып шығару мен жеткізу туралы WhatsApp-қа жазамыз.',hardEarly:'Алғашқы тапсырыстарға ерте баға: кітапты 30 күнге дейін күту керек — күткеніңіз үшін үлкен жеңілдік.',hardP:'Тек жинаққа: онда 50-ден көп бет бар. Дайындық мерзімі 30 күнге дейін: мерзім 7 ертегі дайын болған сәттен есептеледі, жеткізу мекенжайын төлемнен кейін осында жазасыз.',hardOnly:'Қатты мұқаба — тек жинаққа: бір ертегіде бет тым аз.',payWaT:'2. Төлегеннен кейін тапсырыс кодын бізге жіберіңіз',payWaWait:'«Kaspi-де төлеу» түймесін басқанда түйме шығады.',payWaBtn:'Төледім',payWaHint:'WhatsApp дайын хабармен ашылады — тек «Жіберу» түймесін басыңыз. Төлемді тексеріп, ертегіні ашамыз.',payWaAgain:'WhatsApp-қа қайта жазу',payWaMsg:'Сәлеметсіз бе! Kaspi-де төледім ✨\nТапсырыс коды: {c}\nТариф: {p}\nСомасы: {n} ₸\nАты-жөні: {w}\nЕртегі: «{s}»\nТапсырыс жасалды: {t}',promoHave:'Промокод бар ма?',promoPh:'Промокод',promoApply:'Қолдану',promoOk:'Промокод қолданылды: −{p}%. Төлеуге {n} ₸',promoFree:'Промокод қолданылды: ертегі тегін ашылады',promoSet:'Промокод тек 1 ертегіге жарамды. Жинақ онсыз да жеңілдікпен.',promoBad:'Мұндай промокод жоқ немесе өшірілген',promoExpired:'Промокодтың мерзімі бітті',promoFull:'Промокодты берілгендердің бәрі пайдаланып қойды',promoUsed:'Сіз бұл промокодты пайдаланып қойдыңыз',payFree:'Тегін ашу',priceOne:'1 ертегі',priceSet:'7 ертегілік жинақ',priceNote:'Kaspi арқылы төлем. Төлемді көрген бойда ертегі ашылады.',close:'Жабу',payGo:'Төлемге өту',payStepT:'Kaspi-де төлеңіз',paySum:'Сомасы: {n} ₸',payQR:'Kaspi қосымшасында QR-ды сканерлеңіз',payNum:'Немесе {p} нөміріне аударыңыз',payCode:'Тапсырыс коды — аударымға пікірде жазыңыз',paySetNote:'Бұл ертегі толық ашылады, тағы 6 жаңа ертегіні төлемсіз аша аласыз.',paySent:'Төледім',payBack:'Артқа',payWaitT:'Төлем тексерілуде',payWaitP:'Kaspi-дегі төлемді тексеріп, ертегіні өзіміз ашамыз — әдетте бір сағат ішінде, 9:00-ден 22:00-ге дейін. Сайтты жаба беріңіз: ертегі «Менің ертегілерім» бөлімінде. Тапсырыс коды: {c}',payNoT:'Төлем табылмады',payNoP:'Аударым өткенін тексеріп, «Ертегіні толық ашу» түймесін қайта басыңыз.',payCredit:'Жинақтан ашу · қалды {n}',payRcptT:'3. Осында оралып, чекті жүктеңіз — ертегі бірден ашылады',payS1:'1. Түймені басып, Kaspi-ге соманы жазыңыз',payS2:'2. Чекті сақтаңыз: Kaspi-де «Бөлісу» → «Файлдарға сақтау» (Kaspi скриншот жасатпайды)',payLinkBtn:'Kaspi-де төлеу',payExact:'Дәл {n} ₸ жазыңыз — төлеміңізді тезірек табамыз.',payCopy:'Соманы көшіру',payCopied:'Көшірілді ✓',payRcptBtn:'Чекті жүктеу',payRcptHint:'«Файлдар» ішінен сақталған чектің PDF-ін таңдаңыз. Чек сақталмайды: тек сомасын, алушыны және уақытын тексереміз.',payChecking:'Чекті тексеріп жатырмыз…',payManual:'Чек жоқ',payChkT:'Чек автоматты түрде сәйкес келмеді',payChkP:'Ештеңе етпейді: төлемді қолмен тексеріп, ертегіні ашамыз — әдетте бір сағат ішінде, 9:00-ден 22:00-ге дейін. Басқа чек жүктеуге болады. Тапсырыс коды: {c}',payBig:'Файл тым үлкен. Kaspi-ден чектің PDF-ін жүктеңіз.',payTries:'Чекті тексеру мүмкіндігі таусылды — төлемді қолмен тексереміз.',payErr:'Болмады. Интернетті тексеріп, қайталап көріңіз.',payPhone:'Kaspi-де төлейтін телефон нөміріңіз',
 edit:'Мәтінді өзгерту',save:'Сақтау',cancel:'Болдырмау',regen:'Қайта жазу',left:'{n} қалды',regenBusy:'Қайта жазылуда…',noRegen:'Тегін қайта жазу таусылды',
 sheetsT:'Басып шығаратын парақтар',foldT:'Кітапшаны қалай бүктеу керек',pdf:'Басып шығаруға PDF жүктеу',pdfBusy:'PDF дайындалуда…',pdfNo:'Бұл терезеде жүктеу мүмкін емес. Жоғарыдағы парақтарды сурет ретінде сақтаңыз.',pdfOk:'PDF сақталды.',pdfFail:'Файлды сақтау мүмкін болмады.',
@@ -1218,7 +1227,7 @@ gen:'Writing the story…',genSub:'This usually takes up to a minute.',retry:'Tr
 refuse:"This situation needs careful help from a specialist: a story can't replace talking to a child psychologist. If a child is in danger, call 112. Kazakhstan's child helpline is 111.",
 demoNote:'Test version: a template sample story is shown for now.',
 preview:'Preview: the first pages are open',full:'The whole story is open',pagesN:'{n} pages',
-lockedT:'The rest unlocks after payment',lockedSub:'The ending, the dream page and a printable PDF.',unlock:'Unlock the whole story',locked:'Locked',
+lockedT:'What happened next?',lockedSub:'The whole story is already written. Unlock it: every page with pictures, the ending, the dream page and a printable PDF.',lockTap:'Tap to unlock',peakT:'✨ The most exciting part',heroQdP:'Look at the open page {n} below. If you like the hero, we will draw the next one.',previewP:'Preview: 2 pages from the middle are open',unlock:'Unlock the whole story',locked:'Locked',
 redoT:'Don’t like the story?',redoD:'You can have it rewritten completely, up to 3 times. The AI writes a new version from the same answers: a new plot and new adventures. The cover with the hero stays.',redoBtn:'Rewrite the whole story',redoWish:'What should change? (optional)',redoAsk:'The story will be written again. The current text and page pictures will be gone, the cover stays. Rewrite?',redoBusy:'Writing a new version…',redoNone:'No full rewrites left. If something is wrong, message our care team (button at the top).',redoErr:'Couldn’t rewrite. Please try again — the attempt was not used.',redoDone:'Done! This is a new version of the story. Please check the text.',payTerms:'Terms: each paid story can be fully rewritten up to 3 times. A single story is non-refundable. For the collection we refund unused stories at 1 990 ₸ each; the 2 gift stories are not refunded.',careBtn:'Care team',careMsg:'Hello! I’m writing to the “Mom, I’m in a fairy tale!” care team ✨',careMsgS:'Story: “{s}”',careOrder:'Order: code {c}, {n} ₸ ({p}) — {s}',careHard:'Hardcover: code {c} — {s}',careQ:'My question: ',cs_new:'code not sent yet',cs_wait:'payment being checked',cs_ok:'paid',cs_auto:'paid',cs_no:'payment not found',addrT:'📦 Where should we deliver the book?',addrWho:'Recipient: full name',addrPhone:'Recipient’s phone',addrCity:'City',addrStreet:'Street, building, flat',addrNote:'Note for the courier (optional)',addrBtn:'Save the address',addrNeed:'Please fill in the recipient, phone, city and address.',addrOk:'Delivery address saved:',addrEdit:'Change the address',hardT:'📕 Hardcover',hardName:'Hardcover for the collection',hardBtn:'Order the hardcover',hardLock:'The hardcover can only be ordered for the 7-story collection: it has more than 50 pages.',hardNeed:'Enter your first and last name.',hardWait:'Checking the hardcover payment. Order code: {c}',hardPaid:'Hardcover paid. We will message you in WhatsApp about printing and delivery.',hardEarly:'Early price for the first orders: the book takes up to 30 days, and that wait is why the discount is so big.',hardP:'Collection only: it has more than 50 pages. Ready in up to 30 days, counted once all 7 stories are ready; you enter the delivery address here after paying.',hardOnly:'Hardcover is for the collection only: one story has too few pages.',payWaT:'2. After paying, send us the order code',payWaWait:'The button appears once you tap "Pay in Kaspi".',payWaBtn:"I've paid",payWaHint:'WhatsApp opens with a ready message: just tap Send. We will check the payment and open the story.',payWaAgain:'Write in WhatsApp again',payWaMsg:'Hello! I paid in Kaspi ✨\nOrder code: {c}\nPlan: {p}\nAmount: {n} ₸\nFull name: {w}\nStory: “{s}”\nOrder created: {t}',promoHave:'Have a promo code?',promoPh:'Promo code',promoApply:'Apply',promoOk:'Promo code applied: −{p}%. To pay: {n} ₸',promoFree:'Promo code applied: the story opens for free',promoSet:'Promo codes work for 1 story only. The collection is already discounted.',promoBad:'This promo code does not exist or is switched off',promoExpired:'This promo code has expired',promoFull:'This promo code has been used up',promoUsed:'You have already used this promo code',payFree:'Open for free',priceOne:'1 story',priceSet:'7-story collection',priceNote:'Payment via Kaspi. The story opens as soon as we see the payment.',close:'Close',payGo:'Go to payment',payStepT:'Pay in Kaspi',paySum:'Amount: {n} ₸',payQR:'Scan the QR code in the Kaspi app',payNum:'Or transfer to {p}',payCode:'Order code: write it in the transfer comment',paySetNote:'This story opens in full, and you can open 6 more new stories without paying.',paySent:"I've paid",payBack:'Back',payWaitT:'Checking your payment',payWaitP:'We will check the payment in Kaspi and open the story for you, usually within an hour, 9:00 to 22:00. You can close the site: the story waits in "My stories". Order code: {c}',payNoT:'Payment not found',payNoP:'Check that the transfer went through and tap "Unlock the whole story" again.',payCredit:'Open from your collection · {n} left',payRcptT:'3. Come back here and upload the receipt: the story opens right away',payS1:'1. Tap the button and enter the amount in Kaspi',payS2:'2. Save the receipt: in Kaspi tap "Share" → "Save to Files" (Kaspi does not allow screenshots)',payLinkBtn:'Pay in Kaspi',payExact:'Enter exactly {n} ₸ so we can find your payment faster.',payCopy:'Copy amount',payCopied:'Copied ✓',payRcptBtn:'Upload receipt',payRcptHint:'Choose the saved receipt PDF in Files. The receipt is not stored: we only check the amount, recipient and time.',payChecking:'Checking the receipt…',payManual:'No receipt',payChkT:"The receipt didn't pass the automatic check",payChkP:'No problem: we will check the payment by hand and open the story, usually within an hour, 9:00 to 22:00. You can upload another receipt. Order code: {c}',payBig:'The file is too large. Please upload the receipt PDF from Kaspi.',payTries:'No more receipt checks left: we will check the payment by hand.',payErr:'Something went wrong. Check your connection and try again.',payPhone:'The phone you will pay from in Kaspi',
 edit:'Edit text',save:'Save',cancel:'Cancel',regen:'Rewrite',left:'{n} left',regenBusy:'Rewriting…',noRegen:'No free rewrites left',
 sheetsT:'Print sheets',foldT:'How to fold the booklet',pdf:'Download printable PDF',pdfBusy:'Preparing PDF…',pdfNo:"Downloads aren't available in this window. Save the sheets above as images.",pdfOk:'PDF saved.',pdfFail:"Couldn't save the file.",
@@ -1354,7 +1363,8 @@ function hqWant(k){return st.paid&&['build','done'].includes(stage())&&(st.story
 function wantedPics(){
   if(!st.story||picsOff)return[];
   const L=pageList(),out=[];
-  L.forEach((pg,idx)=>{const k=picKey(pg);if(k&&(k==='cover'||heroOk())&&(idx<freeN()||st.paid&&['build','done'].includes(stage()))&&(!st.pics[k]||hqWant(k))&&!picsBusy.has(busyKey(k)))out.push({k,pg})});
+  L.forEach((pg,idx)=>{const k=picKey(pg);if(!k)return;const tc=teaser()&&st.paid&&k==='cover';
+    if((k===leadKey()||heroOk()||tc)&&(isFree(idx)||tc||st.paid&&['build','done'].includes(stage()))&&(!st.pics[k]||hqWant(k))&&!picsBusy.has(busyKey(k)))out.push({k,pg})});
   return out;
 }
 function picsBusyFor(story){const id=storyIds.get(story);return!!id&&[...picsBusy].some(x=>x.startsWith(id+':'))}
@@ -1377,10 +1387,10 @@ async function drawPics(){
     st.pics[k]=im;refreshPage(k);storePic(k,im,story0);
   }finally{picsBusy.delete(bk)}};
   try{
-    const cov=todo.find(x=>x.k==='cover');
-    if(cov)await one(cov);
+    const first=todo.filter(x=>x.k===leadKey()||x.k==='cover'); // сначала главная картинка героя (обложка или первая бесплатная страница)
+    for(const x of first){await one(x);if(st.story!==story0)break}
     if(st.story!==story0){todo.forEach(x=>picsBusy.delete(busyKey(x.k,story0)));return}
-    const rest=todo.filter(x=>x.k!=='cover');
+    const rest=todo.filter(x=>!first.includes(x));
     for(let i=0;i<rest.length;i+=3)await Promise.all(rest.slice(i,i+3).map(x=>one(x).catch(e=>{if(e.limit||e.message==='off')throw e;picErrLog(e)})));
     if(!picsBusyFor(story0))picStatus('');renderHero();
     if(st.story===story0&&st.paid&&story0.stage==='build'&&allDrawn()){story0.stage='done';amp('Story Book Completed',ampStory());persist();renderRes();$('stageBox').scrollIntoView({behavior:'smooth',block:'center'})}
@@ -1390,10 +1400,13 @@ async function drawPics(){
 async function reqPic(k,story0,extra){
   const f=st.f,pg=pageList().find(x=>picKey(x)===k),p=pg&&pg.k==='story'?story0.pages[pg.i]:null,sh=SHEETS[k],plan=story0.plan||{};
   const art=sh?(k==='sheetHero'?plan.heroSheet||'joyful front view; curious three-quarter view; calm and sleepy side view':(plan.cast||[]).map(c=>`${c.name}: ${c.look}`).join('; ')):p?(p.art||p.text):(story0.heroLook||story0.title);
-  const body={kind:sh?'sheet':k==='cover'?'cover':'page',sheet:sh||undefined,style:f.style,hero:f.hero,heroOwn:f.hero==='own'?(f.heroOwn||'').slice(0,120):undefined,gender:f.gender,age:f.age,title:story0.title,heroLook:story0.heroLook||'',art,vid:VID,sid:st.sid||undefined,me:OWNER||undefined,...(extra||{})};
-  if(st.img&&st.photoAI&&(k==='cover'||k==='sheetHero'))body.photo=imgB64(st.img,768,.85);
-  // Образцы героя: обложка; при полной сборке ещё листы героя и вещей.
-  if(k!=='cover'){const refs=['cover',...(sh?[]:['sheetHero','sheetThings'])].filter(x=>st.pics[x]).map(x=>imgB64(st.pics[x],768,.8));if(refs.length)body.refs=refs}
+  const idx=pageList().findIndex(x=>picKey(x)===k),show=!st.paid&&teaser()&&isFree(idx);
+  const body={kind:sh?'sheet':k==='cover'?'cover':'page',sheet:sh||undefined,show:show||undefined,cast:k==='sheetHero'&&(plan.cast||[]).length?(plan.cast||[]).map(c=>`${c.name}: ${c.look}`).join('; ').slice(0,600):undefined,style:f.style,hero:f.hero,heroOwn:f.hero==='own'?(f.heroOwn||'').slice(0,120):undefined,gender:f.gender,age:f.age,title:story0.title,heroLook:story0.heroLook||'',art,vid:VID,sid:st.sid||undefined,me:OWNER||undefined,...(extra||{})};
+  if(st.img&&st.photoAI&&(k==='cover'||k==='sheetHero'||k===leadKey()))body.photo=imgB64(st.img,768,.85);
+  // Образцы героя: обложка (у пробника до оплаты — первая бесплатная страница); при полной сборке ещё лист героя.
+  // С 19.12.2026 образцы уменьшены до 512 px: художник берёт за них деньги как за картинки на входе.
+  const m=k!=='cover'&&st.pics.cover?'cover':teaser()&&k!==leadKey()&&st.pics[leadKey()]?leadKey():null;
+  {const refs=[m,...(sh?[]:['sheetHero','sheetThings'])].filter(x=>x&&x!==k&&st.pics[x]).map(x=>imgB64(st.pics[x],512,.8));if(refs.length)body.refs=refs}
   const s=await session(false),h={'Content-Type':'application/json'};if(s)h.Authorization='Bearer '+s.at;
   // Один повтор: Safari обрывает запросы, если вкладку свернули; сервер мог быть занят.
   let r;for(let i=0;i<2;i++){try{r=await fetch('/api/image',{method:'POST',headers:h,body:JSON.stringify(body)})}catch(e){r=null;if(i)throw new Error('net')}
@@ -1434,9 +1447,9 @@ addEventListener('beforeunload',e=>{if(mwBusy()||!$('gen').hidden&&!$('genLoad')
 // Перерисовка: мама выбирает причины и/или пишет своё; художник получает прошлую картинку и правит её. 5 перерисовок на сказку.
 const FIX_EN=['The main character does not look enough like the child: match the photo or reference more closely (face, hair, ears, skin tone).','The facial expression and mood should match the scene better.','Remove extra objects or characters that are not in the scene description.','Change the clothes or colours as the parent asks.','Make it softer, calmer and not scary at all.','Remove all letters, words and text from the picture.'];
 const FIX_MAX=5;
-function heroOk(){const s=st.story;return!!(s&&(s.heroOk||Object.keys(st.pics||{}).some(k=>k!=='cover')||Object.keys(s.pics||{}).some(k=>k!=='cover')))}
+function heroOk(){const s=st.story,L=leadKey(),o=k=>k!=='cover'&&k!==L;return!!(s&&(s.heroOk||Object.keys(st.pics||{}).some(o)||Object.keys(s.pics||{}).some(o)))}
 function fixesLeft(){return st.story?Math.max(0,FIX_MAX-(st.story.fixes||0)):0}
-function renderHero(){const b=$('heroBox');if(!b)return;b.hidden=!(st.story&&st.pics&&st.pics.cover&&!heroOk()&&!picsOff)}
+function renderHero(){const b=$('heroBox');if(!b)return;b.hidden=!(st.story&&st.pics&&st.pics[leadKey()]&&!heroOk()&&!picsOff);if(!b.hidden)b.querySelector('[data-i=heroQd]').textContent=teaser()?t('heroQdP',{n:freeIdx()[0]+1}):t('heroQd')}
 function fixPanel(k,host){
   const cast=!!SHEETS[k],FR=cast?t('castR'):t('fixR'),FE=cast?CAST_EN:FIX_EN,left=cast?castLeft:fixesLeft;
   if(host.querySelector('.fixp')){host.querySelector('.fixp').remove();return}
@@ -1482,7 +1495,7 @@ function allDrawn(){const P=(st.story&&st.story.pics)||{};return pageList().ever
 function stage(){if(!st.story||!st.paid)return'free';return st.story.stage||(allDrawn()?'done':'text')}
 function regenLeft(){const s=st.story;return s?(s.regenLeft==null?REGEN_MAX:s.regenLeft):0}
 function castLeft(){return st.story?Math.max(0,CAST_MAX-(st.story.castFixes||0)):0}
-function castKeys(){const pl=(st.story&&st.story.plan)||{};return['sheetHero',...((pl.cast||[]).length?['sheetThings']:[])]}
+function castKeys(){return['sheetHero']} // с 19.12.2026 один лист: герой в 3 позах + спутники и вещи (раньше было два листа)
 function artPrompt(){
   const f=st.f,s=st.story,bi=f.lang==='kkru',things=(f.thingsCards||[]).filter(x=>x&&x.name);
   return `Plan the illustrations for a personalized bedtime fairy tale picture book. You are the art director: the pictures are the heart of the product, every page must look magical, rich, glowing and cosy, like the best picture books.
@@ -1532,7 +1545,7 @@ function renderStage(){
     b.querySelectorAll('figure').forEach(fg=>{const k=fg.dataset.k,im=st.pics[k];if(!im)return;fg.querySelector('img').src=im.src;
       const fb=document.createElement('button');fb.type='button';fb.className='btn ghost';fb.style.marginTop='8px';fb.textContent='🖌 '+t('castFix');fb.addEventListener('click',()=>fixPanel(k,fg));fg.appendChild(fb)});
     if($('stRetry'))$('stRetry').addEventListener('click',()=>{st.castErr='';drawCast()});
-    $('stOk2').addEventListener('click',()=>{const s=st.story;amp('Story Cast Approved',{story_id:st.sid||undefined});s.stage='build';s.heroOk=true;if(!s.hqTodo&&!s.hqDone)s.hqTodo=pageList().map((pg,i)=>i<freeN()?picKey(pg):'').filter(k=>k&&k!=='cover'&&st.pics[k]);persist();renderRes()});
+    $('stOk2').addEventListener('click',()=>{const s=st.story;amp('Story Cast Approved',{story_id:st.sid||undefined});s.stage='build';s.heroOk=true;if(!s.hqTodo&&!s.hqDone)s.hqTodo=teaser()?[]:pageList().map((pg,i)=>i<freeN()?picKey(pg):'').filter(k=>k&&k!=='cover'&&st.pics[k]);persist();renderRes()});
     if(!ready&&!castRun&&!st.castErr)drawCast();
     return}
   // build
@@ -1575,7 +1588,7 @@ async function redoStory(wish){
   }finally{st.redoing=false}
 }
 $('heroYes').addEventListener('click',()=>{if(!st.story)return;if(!st.story.heroOk)amp('Hero Approved',{story_id:st.sid||undefined});st.story.heroOk=true;persist();renderHero();$('heroFix').innerHTML='';drawPics()});
-$('heroNo').addEventListener('click',()=>fixPanel('cover',$('heroFix')));
+$('heroNo').addEventListener('click',()=>fixPanel(leadKey(),$('heroFix')));
 /* ---------- шрифты под сегмент ---------- */
 // Автоматически по возрасту, кто читает и теме; внизу сказки мама может выбрать другой. Все шрифты с казахскими буквами.
 // 5 непохожих шрифтов (все с казахскими буквами). 5-е поле — во сколько раз крупнее писать (у рукописного мелкие буквы).
@@ -1600,8 +1613,9 @@ function addFixBtn(d,k){if(d.querySelector('.fixb'))return;const b=document.crea
 function refreshPage(k){
   const L=pageList(),idx=L.findIndex(pg=>picKey(pg)===k);if(idx<0)return;
   const d=$('pages').children[idx],cv=d&&d.querySelector('canvas');
-  if(d&&st.pics[k]&&!st.paid&&idx<freeN())addFixBtn(d,k);
-  if(cv)render(cv,L[idx],idx+1,{textless:!st.paid&&idx>=freeN(),wm:!st.paid&&idx<freeN()});
+  if(d&&st.pics[k]&&!st.paid&&isFree(idx))addFixBtn(d,k);
+  if(cv)render(cv,L[idx],idx+1,lockOpt(idx));
+  if(!st.paid&&isFree(idx))[...$('pages').children].forEach((dd,i)=>{const c2=dd.querySelector('canvas');if(c2&&!isFree(i))render(c2,L[i],i+1,lockOpt(i))}); // закрытые страницы «одеваются» в новую картинку
   if(st.paid&&stage()==='done')drawSheets();
   if(st.paid&&stage()==='build')renderStage();
 }
@@ -1733,31 +1747,33 @@ function fitCap(c,paras,x,y,w,h,max,weight){
   if(!col){c.shadowColor='transparent';c.lineWidth=1.2;c.strokeStyle='#f2c14e';c.strokeText(ch,x,yy+size*LH)}c.restore();
   for(const [l,p,ind] of L){if(p){c.font=`${p.it?'italic ':''}${weight} ${size}px ${FF()}`;c.fillStyle=p.cl||'#24182f';c.fillText(l,x+(ind?capW:0),yy)}yy+=size*LH}
 }
+// Картинка-«призрак» для закрытой страницы: та же бесплатная картинка, но отражённая и приближённая — под размытием кажется другой.
+function ghostDraw(c,im,opt){if(!opt.ghost){cover(c,im,0,0,600,848);return}c.save();if(opt.flip){c.translate(600,0);c.scale(-1,1)}cover(c,im,-90,-60,780,1100);c.restore()}
 function render(cv,pg,n,opt={}){
   const W=cv.width,c=cv.getContext('2d'),P=PAL[st.f.style]||PAL.cartoon3d,col=st.f.style==='coloring',s=st.story,L=sl();
   c.setTransform(W/600,0,0,W/600,0,0);c.clearRect(0,0,600,848);c.fillStyle='#fff';c.fillRect(0,0,600,848);
   const base=st.f.age==='young'?27:st.f.age==='mid'?23:20,mx=base+(st.f.reader==='child'?3:0);
   if(pg.k==='cover'){
-    if(st.pics&&st.pics.cover){cover(c,st.pics.cover,0,0,600,848);const g=c.createLinearGradient(0,600,0,848);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.45)');c.fillStyle=g;c.fillRect(0,600,600,248)}
+    const cp=st.pics&&st.pics.cover||opt.ghost;if(cp){ghostDraw(c,cp,opt);const g=c.createLinearGradient(0,600,0,848);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.45)');c.fillStyle=g;c.fillRect(0,600,600,248)}
     else{scene(c,'night',P,col,7,848,true);if(/^(kazakh|kz_)/.test(st.f.style))orn(c,P,col,826);
     hero(c,300,470,150,P,col)}
     banner(c,s.title);
     c.font='800 18px Nunito';c.fillStyle=col?'#222':'#fff';c.textAlign='center';c.fillText(L.brand,300,800);
   }else if(pg.k==='intro'){
     scene(c,'sky',P,col,11,848,false);if(/^(kazakh|kz_)/.test(st.f.style))orn(c,P,col,30);
-    if(st.pics&&st.pics.cover){c.save();c.beginPath();c.arc(300,330,178,0,7);c.fillStyle='#fff';c.fill();c.beginPath();c.arc(300,330,170,0,7);c.clip();cover(c,st.pics.cover,130,160,340,340*848/600);c.restore()}
+    const ip=st.pics&&st.pics.cover||opt.ghost;if(ip){c.save();c.beginPath();c.arc(300,330,178,0,7);c.fillStyle='#fff';c.fill();c.beginPath();c.arc(300,330,170,0,7);c.clip();cover(c,ip,130,160,340,340*848/600);c.restore()}
     else hero(c,300,330,170,P,col);
     paper(c,50,560,500,180,.95);
     fit(c,[{t:L.belongs.replace('{name}',st.f.name||'?'),cl:'#24182f'}],80,575,440,150,40,'center',900);
   }else if(pg.k==='story'){
-    const p=s.pages[pg.i],sc=SCENES.includes(p.scene)?p.scene:'sky',pic=st.pics&&st.pics['p'+pg.i],S=paperOf();
-    const paras=[{t:p.text,cl:'#24182f'}];if(p.text2)paras.push({t:p.text2,cl:'#7a5a8c',it:1});
+    const p=s.pages[pg.i],sc=SCENES.includes(p.scene)?p.scene:'sky',own=st.pics&&st.pics['p'+pg.i],pic=own||opt.ghost,S=paperOf();
+    const paras=[{t:opt.cut?cutText(p.text,s.cut):p.text,cl:'#24182f'}];if(p.text2)paras.push({t:opt.cut?cutText(p.text2):p.text2,cl:'#7a5a8c',it:1});
     const size=Math.round(mx*FS()),need=textHeight(c,paras,488,size),ph=Math.max(210,Math.min(400,Math.round(need+size*1.32+104))),py=848-14-ph;
     if(pic){const iw=pic.naturalWidth||pic.width,ih=pic.naturalHeight||pic.height;
       if(iw>ih*1.05){ // старая широкая картинка: целиком сверху, без обрезки по бокам, мягко переходит в бумагу
         c.fillStyle=`rgb(${S.bg})`;c.fillRect(0,0,600,848);const hh=Math.min(py+60,600*ih/iw);cover(c,pic,0,0,600,hh);
         const g=c.createLinearGradient(0,hh-90,0,hh);g.addColorStop(0,`rgba(${S.bg},0)`);g.addColorStop(1,`rgba(${S.bg},1)`);c.fillStyle=g;c.fillRect(0,hh-90,600,90);
-      }else cover(c,pic,0,0,600,848)}
+      }else if(own)cover(c,pic,0,0,600,848);else ghostDraw(c,pic,opt)}
     else{scene(c,sc,P,col,pg.i*3+5,848,sc==='night');if(/^(kazakh|kz_)/.test(st.f.style))orn(c,P,col,24);
     const left=pg.i%2===0;hero(c,left?140:460,py-90,70,P,col)}
     paper(c,26,py,548,ph);
@@ -2454,7 +2470,7 @@ ${steps.map((s,i)=>`${i+1}. ${s}`).join('\n')}
 ${rules()}
 If the text describes abuse, violence, sexual content, self-harm, thoughts of suicide or not wanting to live, or a trauma that needs a specialist, return only {"refuse":true}.
 Write in ${langName[f.lang]}${bi?'; "text2" and "question2" are faithful Russian versions of "text" and "question"':''}. Plain text, no markdown.
-Return ONLY JSON: {"title":string (includes the hero's name, max 7 words),"heroLook":string (in English, max 30 words: the hero's consistent look for the illustrator: what kind of character, approximate age, hair, clothing colours; use looks the parent mentioned, otherwise invent simple cosy ones; for a toy or animal hero describe the toy or animal),"pages":[{"text":string${bi?',"text2":string':''},"scene":one of ${SCENES.join('|')},"art":string (in English, max 40 words: what the illustration for this page shows: the hero's action, setting, other characters, mood; no text in the picture)}],"question":string (one open question to the child about the topic, like "What would you do...")${bi?',"question2":string':''},"parentNote":string (2 short sentences in the same language for the parent: what this story teaches the child and one question to talk about after reading),"dreamHint":string (max 8 words, gentle prompt for the dream drawing, linked to the child's dream if the parent mentioned one)}`;
+Return ONLY JSON: {"title":string (includes the hero's name, max 7 words),"heroLook":string (in English, max 30 words: the hero's consistent look for the illustrator: what kind of character, approximate age, hair, clothing colours; use looks the parent mentioned, otherwise invent simple cosy ones; for a toy or animal hero describe the toy or animal),"pages":[{"text":string${bi?',"text2":string':''},"scene":one of ${SCENES.join('|')},"art":string (in English, max 40 words: what the illustration for this page shows: the hero's action, setting, other characters, mood; no text in the picture)}],"peak":integer (the number of the most exciting, suspenseful page counted from 1: the moment of highest tension or the big mystery, NOT the first two pages and NOT the last two),"cut":string (the beginning of that peak page's text, copied word for word and stopped exactly at the most suspenseful moment, so the reader desperately wants to know what happens next; about half of the page),"question":string (one open question to the child about the topic, like "What would you do...")${bi?',"question2":string':''},"parentNote":string (2 short sentences in the same language for the parent: what this story teaches the child and one question to talk about after reading),"dreamHint":string (max 8 words, gentle prompt for the dream drawing, linked to the child's dream if the parent mentioned one)}`;
 }
 function parseJSON(r){if(r&&typeof r==='object')return r;const s=String(r?.text??r);const a=s.indexOf('{'),b=s.lastIndexOf('}');return JSON.parse(s.slice(a,b+1))}
 async function ask(p,retried,o){
@@ -2526,6 +2542,7 @@ async function generate(){
     if(r.refuse){amp('Story Generation Failed',Object.assign({reason:'refused'},ampTexts()));showErr(t(f.age==='mom'?'refuseMom':'refuse'));return}
     if(!r.pages||!r.pages.length)throw new Error('bad');
     const need=AGE_STEPS[f.age].length;r.pages=r.pages.slice(0,need);while(r.pages.length<need)r.pages.push({text:'…',scene:'sky'});
+    if(!st.demo){r.peak=peakOf(r);r.cut=String(r.cut||'').slice(0,600)}
     if(st.photoAI&&st.img)r.photoAI=true; // запомнить: обложку рисовать по фото (нужно, если вкладку перезагрузят)
     if(!st.demo&&st.plot){r.seed=st.plot.seed;rememberPlot(r)}
     st.story=r;st.pics={};picsRun++;st.paid=false;st.regen=3;st.editing=-1;st.sid=null;st.savedJSON='';
@@ -2539,20 +2556,36 @@ $('toWizBtn').addEventListener('click',()=>{show('wiz');renderStep()});
 
 /* ---------- result ---------- */
 function freeN(){return(st.f.age==='young'?1:2)+2}
+// Пробник с интригой (с 19.12.2026, решение Томирис): у новых сказок бесплатны страница перед кульминацией и сама кульминация,
+// текст кульминации обрывается на самом интересном месте; обложка рисуется после оплаты. Старые сказки (без peak) — как раньше.
+function teaser(){const s=st.story;return!!(s&&s.peak!=null&&!st.demo)}
+function storyOff(){return st.f.age!=='young'?2:1} // индекс первой страницы сказки в pageList (обложка, вступление)
+function freeIdx(){if(!teaser())return[...Array(freeN()).keys()];const o=storyOff()+st.story.peak;return[o-1,o]}
+function isFree(idx){return freeIdx().includes(idx)}
+function peakIdx(){return teaser()?storyOff()+st.story.peak:-1}
+function leadKey(){return teaser()?'p'+(st.story.peak-1):'cover'} // первая картинка: по ней мама утверждает героя
+function peakOf(r){const n=r.pages.length,p=parseInt(r.peak,10);return Math.max(1,Math.min(n-2,Number.isFinite(p)?p-1:Math.round(n*.6)))}
+function cutText(t0,c){t0=String(t0||'');if(c){const a=String(c).replace(/[….\s]+$/,'');if(a.length>=12&&a.length<t0.length*.9&&t0.startsWith(a.slice(0,12)))return a+'…'}
+  const w=t0.split(/\s+/),n=Math.max(4,Math.round(w.length*.55));return w.slice(0,n).join(' ').replace(/[,.;:!?—–-]+$/,'')+'…'}
+// Закрытые страницы выглядят готовыми: под сильным размытием — уже нарисованные бесплатные картинки (по очереди, отражённые).
+function ghostPic(idx){const ks=freeIdx().map(i=>picKey(pageList()[i]||{})).concat('cover').filter(k=>k&&st.pics[k]);return ks.length?st.pics[ks[idx%ks.length]]:null}
+function lockOpt(idx){const lock=!st.paid&&!isFree(idx);return{textless:false,ghost:lock?ghostPic(idx):null,flip:idx%2===1,cut:!st.paid&&idx===peakIdx(),wm:!st.paid&&!lock}}
 function renderRes(){setTimeout(renderRate);
   const L=pageList(),s=st.story;
   $('resTitle').textContent=s.title;
-  $('resSub').textContent=(st.paid?t('full'):t('preview'))+' · '+t('pagesN',{n:L.length})+(OWNER&&s.model?' · ✍️ '+({'claude-sonnet-5-5':'Claude Sonnet 5.5','claude-opus-5-5':'Claude Opus 5.5','gpt-5.5':'GPT-5.5'}[s.model]||s.model):'');
+  $('resSub').textContent=(st.paid?t('full'):t(teaser()?'previewP':'preview'))+' · '+t('pagesN',{n:L.length})+(OWNER&&s.model?' · ✍️ '+({'claude-sonnet-5-5':'Claude Sonnet 5.5','claude-opus-5-5':'Claude Opus 5.5','gpt-5.5':'GPT-5.5'}[s.model]||s.model):'');
   $('demoNote').hidden=!st.demo;$('demoNote').textContent=t('demoNote');
   $('pNote').hidden=!s.parentNote;$('pNote').querySelector('b').textContent=t(st.f.age==='mom'?'pnoteMom':'pnoteT');$('pNoteT').textContent=s.parentNote||'';
   const done=st.paid&&stage()==='done';
   $('unlockBox').hidden=st.paid;$('printBox').hidden=!done;
   const box=$('pages');box.innerHTML='';
   L.forEach((pg,idx)=>{
-    const lock=!st.paid&&idx>=freeN(),d=document.createElement('div');d.className='pg'+(lock?' lock':'');
+    const lock=!st.paid&&!isFree(idx),d=document.createElement('div');d.className='pg'+(lock?' lock':'')+(!st.paid&&idx===peakIdx()?' peak':'');
     const cv=document.createElement('canvas');cv.width=600;cv.height=848;d.appendChild(cv);
-    render(cv,pg,idx+1,{textless:lock,wm:!st.paid&&!lock});
-    if(lock)d.insertAdjacentHTML('beforeend',`<div class="lk"><div><svg width="34" height="34" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1v11H6V10zm2 0h6V7a3 3 0 0 0-6 0z"/></svg>${esc(t('locked'))}</div></div>`);
+    render(cv,pg,idx+1,lockOpt(idx));
+    if(lock){d.insertAdjacentHTML('beforeend',`<div class="lk"><div><span class="lkic"><svg width="38" height="38" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1v11H6V10zm2 0h6V7a3 3 0 0 0-6 0z"/></svg></span>${esc(t('lockTap'))}</div></div>`);
+      d.addEventListener('click',()=>{amp('Locked Page Tapped',{story_id:st.sid||undefined,page:idx+1});const u=$('unlockBtn');if(u&&!u.hidden)u.click();else $('unlockBox').scrollIntoView({behavior:'smooth',block:'center'})})}
+    if(!st.paid&&idx===peakIdx())d.insertAdjacentHTML('beforeend',`<div class="peakT">${esc(t('peakT'))}</div>`);
     const num=document.createElement('div');num.className='pnum';num.textContent=idx===0?t('cover'):t('page',{n:idx+1});d.appendChild(num);
     if(st.paid&&(pg.k==='story'||pg.k==='question'))d.appendChild(tools(pg,cv,idx));
     const pk=picKey(pg);if(pk&&!lock&&!st.paid&&st.pics[pk])addFixBtn(d,pk);
@@ -2863,7 +2896,7 @@ $('pdfBtn').addEventListener('click',async()=>{
 /* ---------- online reader ---------- */
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const R={pages:[],i:0,busy:false,raf:0,parts:[],bg:[]};
-function pageImg(pg,n){const cv=document.createElement('canvas');cv.width=900;cv.height=1272;render(cv,pg,n,{wm:!st.paid});return cv.toDataURL('image/jpeg',.9)}
+function pageImg(pg,n,o){const cv=document.createElement('canvas');cv.width=900;cv.height=1272;render(cv,pg,n,{wm:!st.paid,...(o||{})});return cv.toDataURL('image/jpeg',.9)}
 function rSet(i){if(i>(R.max||0))R.max=i;
   const p=R.pages[i],lock=p==='LOCK';
   $('rLockBox').hidden=!lock;$('rTop').hidden=lock;
@@ -2874,8 +2907,8 @@ function rSet(i){if(i>(R.max||0))R.max=i;
   if(!lock)alive();
 }
 function openReader(){
-  const L=pageList(),lim=st.paid?L.length:freeN();
-  R.pages=L.slice(0,lim).map((pg,i)=>pageImg(pg,i+1));if(!st.paid)R.pages.push('LOCK');
+  const L=pageList();
+  R.pages=L.map((pg,i)=>[pg,i]).filter(([pg,i])=>st.paid||isFree(i)).map(([pg,i])=>pageImg(pg,i+1,{cut:!st.paid&&i===peakIdx()}));if(!st.paid)R.pages.push('LOCK');
   R.i=0;R.max=0;R.on=true;{const n=R.pages.filter(x=>x!=='LOCK').length;let c=1;try{const m=JSON.parse(localStorage.getItem('skz-reads')||'{}'),k=st.sid||'-';c=m[k]=(m[k]||0)+1;localStorage.setItem('skz-reads',JSON.stringify(m))}catch(e){}amp('Story Reader Opened',ampStory({pages_available:n,times_opened:c}))}
   $('reader').hidden=false;$('rClose').setAttribute('aria-label',t('rClose'));renderSound();rSet(0);startStars();$('rNext').focus();
   try{const fs=document.documentElement.requestFullscreen;if(fs&&innerWidth<900)document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}

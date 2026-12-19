@@ -150,6 +150,7 @@ module.exports = async function handler(req, res) {
   const b = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
   const kind = b.kind === 'cover' ? 'cover' : b.kind === 'sheet' ? 'sheet' : 'page';
   const sheet = b.sheet === 'things' ? 'things' : 'hero'; // лист героя (позы и эмоции) или лист вещей и спутников
+  const castLine = sheet === 'hero' ? cut(b.cast, 600) : ''; // с 19.12.2026 один лист: к герою добавляются спутники и вещи
   const style = STYLE[b.style] ? b.style : 'cartoon3d';
   const vid = cut(b.vid || 'anon', 64);
   const photo = okImg(b.photo) ? b.photo : null; // фото ребёнка: только если мама поставила галочку
@@ -174,7 +175,8 @@ module.exports = async function handler(req, res) {
   if (gate.status === 'auth') return res.status(401).json({ error: 'auth' });
   if (gate.status !== 'ok') return res.status(429).json({ error: gate.status });
 
-  const quality = (await paidP) ? OAI_QUALITY_PAID : kind === 'cover' ? OAI_QUALITY_COVER : OAI_QUALITY;
+  // Пробник с интригой: 2 бесплатные страницы — витрина, рисуются как обложка (show). Обложку у новых сказок рисуем после оплаты.
+  const quality = (await paidP) ? OAI_QUALITY_PAID : kind === 'cover' || (kind === 'page' && b.show) ? OAI_QUALITY_COVER : OAI_QUALITY;
   const look = cut(b.heroLook, 300);
   const heroOwn = String(b.heroOwn || '').replace(/[\r\n"]/g, ' ').slice(0, 120).trim();
   const heroKind = { child: 'a child', toy: "a child's favourite toy (the child may appear beside it)", animal: 'a friendly animal character', own: heroOwn ? `a character described by the parent: ${heroOwn}` : 'a child' }[b.hero] || 'a child';
@@ -184,14 +186,14 @@ module.exports = async function handler(req, res) {
     SAFE,
     `Main character: ${who}${look ? '. Look: ' + look : ''}.`,
     kind === 'sheet' && sheet === 'hero'
-      ? `This is a CHARACTER SHEET for the illustrator, not a story scene: the main character shown 3 times side by side, full body, the same design, face, hair and clothes each time, on a plain softly glowing light background with no scenery. Poses and emotions (from the story): ${scene}`
+      ? `This is a CHARACTER SHEET for the illustrator, not a story scene: the main character shown 3 times side by side, full body, the same design, face, hair and clothes each time, on a plain softly glowing light background with no scenery. Poses and emotions (from the story): ${scene}${castLine ? `. To the RIGHT of the three poses, on the same sheet, also draw each of these companions and important objects once, clearly separated, smaller than the character: ${castLine}` : ''}`
       : kind === 'sheet'
       ? `This is a PROPS AND COMPANIONS SHEET for the illustrator, not a story scene: draw each of these once, side by side, clearly separated, on a plain softly glowing light background with no scenery and without the main character: ${scene}`
       : kind === 'cover'
       ? `This is the book cover: the main character in the centre, large and close (about half of the picture height), inviting magical night-time atmosphere, leave the top fifth of the picture calm and simple (sky, soft light) because a title ribbon will be placed there (but do not write any title). Story: ${cut(b.title, 120)}. Scene: ${scene}`
       : `Scene: ${scene} The main character is clearly visible and recognisable. Vertical full-page composition: keep the main character, faces and the action in the upper 60% of the picture; the bottom 35% must be calm and simple (ground, grass, floor, water, sky or soft shadow) with no faces and no important details, because the page text will be placed there.`,
     photo ? 'Use the attached photo only as a likeness reference for the main character, redrawn fully in the illustration style. LIKENESS IS THE TOP PRIORITY: keep face shape, eye shape, eyebrows, nose, smile, ears, hairstyle, hair colour and skin tone, and every distinctive mark; never make the child look older, thinner or like a different child. Do not copy the photo background or clothing if the scene needs different ones.' : '',
-    refs.length === 1 ? `The attached cover illustration shows how the main character looks: keep the same character design, face, hair, clothing${style === 'coloring' ? '' : ' and colours'}, and the same art style. Do not copy its composition or background: draw the new scene.` : '',
+    refs.length === 1 ? `The attached illustration from this same book (the cover or an earlier page) shows how the main character looks: keep the same character design, face, hair, clothing${style === 'coloring' ? '' : ' and colours'}, and the same art style. Do not copy its composition or background: draw the new scene.` : '',
     refs.length > 1 ? `The attached reference images are the book cover and character sheets: they show exactly how the main character, the companions and the important objects look. Keep every design, face, hair, clothing${style === 'coloring' ? '' : ' and colours'} exactly the same, and the same art style. If an object or companion looks different on different references, follow the props and companions sheet. Do not copy their composition or background: draw the new scene.` : '',
     photo || ref ? LIKENESS[style] : '',
     (photo || ref) && style !== 'coloring' && style !== 'faceless' ? STYLISE : '',
