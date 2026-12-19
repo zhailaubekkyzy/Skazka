@@ -1,0 +1,7 @@
+-- «Деньги и цели» в /admin.html (19.12.2026). Применено миграцией skazka_money.
+--   skazka_costs(at, kind, model, usd, kzt, me) — расходы на ИИ; пишет сервер: skazka_cost_add(secret, kind, model, usd, kzt, me),
+--     секрет — RECEIPT_SECRET в Vercel (в skazka_server только хэш). Деньги Томирис (me) тоже считаются: это настоящие расходы.
+--   skazka_money(day, cat, amount, note) — то, что вписывается вручную: ads, hard, sub, other, tax (налог заплачен), in (другой доход).
+--   skazka_admin_money(key) — выручка по месяцам (skazka_pay ok/auto), возвраты, ИИ по месяцам, записи, настройки (skazka_settings.money_cfg).
+--   skazka_admin_money_add / _del / _cfg — запись, удаление, настройки (цели, проценты, налог). Без пароля — denied.
+-- Таблицы с RLS без политик: доступ только через эти функции. Полный текст — в миграции (Supabase → Database → Migrations).

@@ -47,6 +47,59 @@ input{width:100%;font:600 18px Nunito,system-ui,sans-serif;padding:12px 14px;bor
 .addr{margin:8px 0 0;background:#eef8f1;border-radius:12px;padding:8px 12px;font-size:15px}.refund{margin:8px 0 0;background:#fff6e0;border-radius:12px;padding:8px 12px;font-size:14px}
 .find input{background:#fff;margin:0 0 4px}.find .meta{color:#cfd6f6;margin:0 0 10px}.warn{margin:8px 0 0;background:#fde7ee;color:#8a1035;border-radius:12px;padding:8px 12px;font-size:14px}.since{margin:8px 0 0;font-size:14px;color:#1f5f3a}
 .hint{background:rgba(255,255,255,.08);color:#dfe5fb;border-radius:16px;padding:12px 14px;font-size:14px}
+/* ===== 💰 Деньги и цели (19.12.2026) ===== */
+#money{margin:0 0 18px}
+.mo{background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.04));border:1px solid rgba(255,215,106,.45);border-radius:22px;padding:14px;color:#eef1ff;margin-bottom:12px}
+.mo h3{margin:0 0 8px;color:#ffd76a;font-size:18px}
+.mo .mm{color:#cfd6f6;font-size:14px}
+.mo b.g{color:#ffd76a}
+.moTabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.moTabs button{background:rgba(255,255,255,.10);color:#fff;padding:7px 12px;font-size:14px}
+.moTabs button.on{background:#ffd76a;color:#2a1d00}
+.jarBox{display:flex;gap:6px;align-items:flex-start}
+.jarBox svg{flex:0 0 auto}
+.jarSide{flex:1;min-width:0}
+.big{font-size:30px;font-weight:900;color:#ffd76a;line-height:1.1}
+.nextG{margin-top:10px;background:rgba(255,215,106,.12);border-radius:14px;padding:10px 12px;font-size:14px}
+.nextG .row3{display:flex;gap:6px;margin-top:6px}.nextG .row3 div{flex:1;background:rgba(0,0,0,.18);border-radius:10px;padding:6px;text-align:center;font-size:12px}.nextG .row3 b{display:block;font-size:17px;color:#fff}
+.ttt{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.tc{position:relative;background:rgba(10,14,50,.55);border:1.5px solid rgba(255,215,106,.35);border-radius:16px;padding:8px 6px 9px;text-align:center;min-height:128px;overflow:hidden}
+.tc .e{font-size:30px;line-height:1.15}
+.tc .n{font-size:12.5px;font-weight:800;line-height:1.2;margin:3px 0 2px}
+.tc .s{font-size:13px;font-weight:900;color:#ffd76a}
+.tc .w{font-size:11px;color:#cfd6f6}
+.tc .t{display:inline-block;font-size:10.5px;border-radius:999px;padding:1px 7px;margin-top:3px;background:rgba(255,255,255,.12)}
+.tc .t.once{background:rgba(255,215,106,.22)}.tc .t.year{background:rgba(127,209,161,.25)}.tc .t.month{background:rgba(143,170,255,.25)}.tc .t.safe{background:rgba(255,140,180,.25)}
+.tc .pb{position:absolute;left:0;bottom:0;height:4px;background:linear-gradient(90deg,#ffd76a,#fff2b8)}
+.tc.done{border-color:#ffd76a;box-shadow:0 0 18px rgba(255,215,106,.45) inset}
+.tc.done>*:not(svg){opacity:.55}
+.tc svg.x{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px);pointer-events:none}
+.tc svg.x line{stroke:#ffd76a;stroke-width:9;stroke-linecap:round;filter:drop-shadow(0 0 4px rgba(255,215,106,.9))}
+.tc svg.x.anim line{stroke-dasharray:150;stroke-dashoffset:150;animation:xdraw .5s ease-out forwards}.tc svg.x.anim line+line{animation-delay:.45s}
+@keyframes xdraw{to{stroke-dashoffset:0}}
+.tttL{position:absolute;inset:0;pointer-events:none}
+.tttL line{stroke:#fff6c8;stroke-width:.07;stroke-linecap:round;filter:drop-shadow(0 0 .08px #ffd76a)}
+.lines{margin-top:8px;font-size:14px;color:#cfd6f6}
+.flow{display:flex;height:22px;border-radius:999px;overflow:hidden;margin:8px 0 10px;background:rgba(255,255,255,.08)}
+.flow i{display:block;height:100%}
+.fl{display:grid;grid-template-columns:auto 1fr auto;gap:4px 8px;font-size:14px;align-items:center}
+.fl .d{width:12px;height:12px;border-radius:4px}
+.fl .v{font-weight:900;text-align:right}
+.fl .sep{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.15);margin:3px 0}
+.todo{margin-top:10px;background:rgba(127,209,161,.14);border-radius:14px;padding:10px 12px;font-size:14px}
+.bad{background:rgba(255,120,150,.16);border-radius:12px;padding:8px 12px;font-size:14px;margin-top:8px}
+.mo select,.mo input{width:100%;font:600 16px Nunito,system-ui,sans-serif;padding:10px 12px;border-radius:12px;border:2px solid rgba(255,215,106,.35);background:rgba(10,14,50,.55);color:#fff;margin:4px 0}
+.mo .two{display:flex;gap:8px}.mo .two>*{flex:1;min-width:0}
+.mo .gold{background:linear-gradient(#ffe48f,#f2b93b);color:#2a1d00;width:100%;margin-top:6px}
+.mi{display:flex;justify-content:space-between;gap:8px;border-top:1px solid rgba(255,255,255,.1);padding:7px 0;font-size:14px}
+.mi button{background:none;color:#ff9bb5;padding:0 4px;font-size:18px}
+.mo details summary{cursor:pointer;font-weight:900;color:#ffd76a}
+.gEd{border-top:1px solid rgba(255,255,255,.12);padding:8px 0}
+.coinF{position:fixed;z-index:50;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6c8,#ffd76a 45%,#c98a12);box-shadow:0 0 8px rgba(255,215,106,.8);pointer-events:none;animation:cfall 1.1s cubic-bezier(.5,0,.8,.6) forwards}
+@keyframes cfall{from{transform:translateY(-120px) rotate(0)}to{transform:translateY(var(--dy)) rotate(540deg);opacity:.2}}
+.conf{position:fixed;z-index:60;width:8px;height:12px;pointer-events:none;animation:conf 2.2s ease-out forwards}
+@keyframes conf{to{transform:translate(var(--x),var(--y)) rotate(720deg);opacity:0}}
+.toast{position:fixed;left:50%;top:22px;transform:translateX(-50%);z-index:70;background:linear-gradient(#ffe48f,#f2b93b);color:#2a1d00;font-weight:900;border-radius:999px;padding:10px 18px;box-shadow:0 6px 24px rgba(0,0,0,.35);text-align:center;max-width:92vw}
 </style>
 <link rel="icon" type="image/png" sizes="32x32" href="img/logo/logo-32.png"><link rel="icon" type="image/png" sizes="64x64" href="img/logo/logo-64.png"><link rel="apple-touch-icon" href="img/logo/logo-apple.png">
 </head>
@@ -55,6 +108,7 @@ input{width:100%;font:600 18px Nunito,system-ui,sans-serif;padding:12px 14px;bor
   <div class="top"><h1>Оплаты</h1><button class="small" id="outBtn" hidden>Выйти</button></div>
   <p class="sub">Мама, я в сказке! · видите только вы</p>
   <div id="links" hidden></div>
+  <div id="money" hidden></div>
   <div class="find" id="find" hidden><input id="q" type="search" inputmode="search" placeholder="🔎 Найти заказ по коду из WhatsApp" autocomplete="off"><p class="meta" id="qInfo"></p></div>
   <div id="app"></div>
   <div id="promo" hidden></div>
@@ -91,7 +145,7 @@ async function load(first){
   let r;try{r=await rpc('skazka_admin_list',{p_key:KEY})}catch(e){if(!first)app.insertAdjacentHTML('afterbegin','<p class="hint">Нет связи с базой. Обновим через минуту.</p>');schedule();return false}
   if(r.status!=='ok'){KEY='';try{localStorage.removeItem('skz-admin')}catch(e){}if(!first)start();return false}
   try{localStorage.setItem('skz-admin',KEY);localStorage.setItem('skz-owner','1')}catch(e){} // вошла в админку: это устройство Томирис, в статистику и Amplitude не идёт
-  items=r.items||[];render();schedule();if($('promo').hidden){promoInit();shopInit();linksInit()}return true;
+  items=r.items||[];render();schedule();if($('promo').hidden){promoInit();shopInit();linksInit();moneyInit()}return true;
 }
 function schedule(){clearTimeout(timer);timer=setTimeout(()=>{if(KEY)load()},30000)}
 function card(x){
@@ -151,10 +205,10 @@ app.addEventListener('click',async e=>{
   if(!confirm(q))return;
   b.disabled=true;
   try{const r=await rpc('skazka_admin_decide',{p_key:KEY,p_id:x.id,p_ok:ok});if(r.status!=='ok')throw 0}catch(e){alert('Не получилось. Проверьте интернет и попробуйте ещё раз.');b.disabled=false;return}
-  load();
+  load();if(!$('money').hidden)moneyInit();
 });
 $('q').oninput=()=>render();
-$('outBtn').onclick=()=>{KEY='';$('find').hidden=true;$('q').value='';$('promo').hidden=true;$('shop').hidden=true;$('links').hidden=true;try{localStorage.removeItem('skz-admin')}catch(e){}clearTimeout(timer);$('outBtn').hidden=true;start()};
+$('outBtn').onclick=()=>{KEY='';$('find').hidden=true;$('q').value='';$('promo').hidden=true;$('shop').hidden=true;$('links').hidden=true;$('money').hidden=true;try{localStorage.removeItem('skz-admin')}catch(e){}clearTimeout(timer);$('outBtn').hidden=true;start()};
 // Промокоды: только для 1 сказки (сборник без скидок). Цена считается от 1 990 ₸ и округляется до 10 ₸.
 const pPrice=p=>Math.round(1990*(100-p)/1000)*10;
 function promoInit(){
@@ -243,6 +297,154 @@ async function linksInit(){
       else if(x.status!=='ok')throw 0;else{m.style.color='#2e9d5b';m.textContent='Сохранено ✓ Мамы уже видят новые ссылки.';linksInit().then(()=>{const d=el.querySelector('details');if(d)d.open=true;const mm=$('lkMsg');if(mm){mm.style.color='#2e9d5b';mm.textContent='Сохранено ✓ Мамы уже видят новые ссылки.'}})}}
     catch(e){m.textContent='Не получилось. Проверьте интернет.'}finally{b.disabled=false}};
 }
+// ===== 💰 Деньги и цели (19.12.2026, по просьбе Томирис): копилка-банка с золотыми монетками и крестики-нолики из 9 целей.
+// Выручка — сама из оплат («Деньги пришли»), расходы на ИИ — сами (сервер пишет в skazka_costs), остальное вписывается вручную.
+// Деление прибыли: 30% рост и реклама / 10% подушка / 60% «банка» на жизнь и цели. Цели закрываются по очереди, пока банка наполняется.
+const MO_DEF={tax:4,grow:30,safe:10,me:60,already:0,safeAlready:0,
+  goals:[
+    {e:'🏠',n:'Жизнь в Таразе',w:'январь – июль 2027',s:2900000,t:'month'},
+    {e:'⚖️',n:'Юрист',w:'июнь 2027',s:3000000,t:'once'},
+    {e:'🎓',n:'НИШ, 1-й год',w:'август 2027',s:5500000,t:'year'},
+    {e:'🏡',n:'Жизнь в Таразе',w:'авг 2027 – июль 2028',s:8400000,t:'month'},
+    {e:'🛡️',n:'Подушка',w:'3 месяца жизни',s:2100000,t:'safe'},
+    {e:'🎓',n:'НИШ, 2-й год',w:'август 2028',s:5500000,t:'year'},
+    {e:'🚗',n:'Машина',w:'после НИШ',s:5000000,t:'once'},
+    {e:'🔑',n:'Первый взнос',w:'ипотека, 2028',s:12500000,t:'once'},
+    {e:'🗽',n:'США',w:'виза и магистратура',s:10000000,t:'once'}]};
+const MO_T={once:'💎 один раз',year:'📅 каждый год',month:'🔁 каждый месяц',safe:'🛡 из 10%'};
+// Прибыль с одной продажи после себестоимости и налога (оценка из расчётов 19.12.2026).
+const MO_UNIT={one:1000,set:5000,pair:13000};
+const MO_CAT={ads:['📣 Реклама','#ff8fb1'],hard:['📦 Переплёт: печать, коробки, доставка','#9fd0ff'],sub:['💳 Подписки и сервисы','#c7a6ff'],other:['🧾 Прочие расходы','#b8c0d8'],tax:['🏛 Налог заплачен','#ffb36b'],in:['➕ Другой доход бизнеса','#7fd1a1']};
+let MO={d:null,cfg:null,per:'all'};
+const mShort=n=>{n=Math.round(n||0);const a=Math.abs(n);return a>=1e6?(n/1e6).toLocaleString('ru-RU',{maximumFractionDigits:a>=1e7?1:2})+' млн ₸':a>=1e4?Math.round(n/1e3).toLocaleString('ru-RU')+' тыс. ₸':n.toLocaleString('ru-RU')+' ₸'};
+const MONTHS=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+const mName=m=>{const[y,mm]=m.split('-');return MONTHS[+mm-1]+' '+y};
+
+async function moneyInit(){
+  const el=$('money');let r;try{r=await rpc('skazka_admin_money',{p_key:KEY})}catch(e){return}if(r.status!=='ok')return;
+  MO.d=r;let c=null;try{c=r.cfg?JSON.parse(r.cfg):null}catch(e){}
+  MO.cfg=Object.assign({},MO_DEF,c||{});if(!Array.isArray(MO.cfg.goals)||MO.cfg.goals.length!==9)MO.cfg.goals=MO_DEF.goals.map(g=>({...g}));
+  el.hidden=false;moRender();
+}
+// Деньги за период (m = 'YYYY-MM' или 'all').
+function moCalc(m){
+  const d=MO.d,c=MO.cfg,inP=x=>m==='all'||x===m;
+  const by={one:0,set:0,hard:0},cnt={one:0,set:0,hard:0};
+  d.sales.forEach(s=>{if(inP(s.m)){by[s.plan]=(by[s.plan]||0)+ +s.sum;cnt[s.plan]=(cnt[s.plan]||0)+ +s.n}});
+  const refund=d.refunds.reduce((a,x)=>a+(inP(x.m)?+x.sum:0),0);
+  const man={};Object.keys(MO_CAT).forEach(k=>man[k]=0);
+  d.items.forEach(x=>{if(inP(String(x.day).slice(0,7)))man[x.cat]+= +x.amount});
+  const ai=d.ai.reduce((a,x)=>a+(inP(x.m)?+x.kzt:0),0);
+  const rev=by.one+by.set+by.hard-refund+man.in;
+  const tax=Math.max(0,rev)*c.tax/100;
+  const profit=rev-ai-man.hard-man.sub-man.other-tax;
+  const p=Math.max(0,profit);
+  const grow=p*c.grow/100,safe=p*c.safe/100,me=p*c.me/100;
+  return {by,cnt,refund,man,ai,rev,tax,profit,grow,safe,me,growLeft:grow-man.ads};
+}
+// Банка: всё, что пришло в долю «вам» (60%) за всё время + то, что уже было накоплено.
+function moState(){
+  const a=moCalc('all'),c=MO.cfg;
+  const jar=a.me+(+c.already||0),safe=a.safe+(+c.safeAlready||0);
+  let acc=0;const goals=c.goals.map((g,i)=>{const o={...g,i};if(g.t==='safe'){o.have=Math.min(g.s,safe);o.done=safe>=g.s}else{o.from=acc;acc+= +g.s;o.to=acc;o.have=Math.max(0,Math.min(g.s,jar-o.from));o.done=jar>=o.to}return o});
+  return {a,jar,safe,total:acc,goals};
+}
+const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+function moRender(){
+  const el=$('money'),c=MO.cfg,S=moState(),months=[...new Set([...MO.d.sales.map(s=>s.m),...MO.d.ai.map(s=>s.m),...MO.d.items.map(x=>String(x.day).slice(0,7))])].sort().reverse();
+  const now=new Date(Date.now()+5*3600e3).toISOString().slice(0,7);if(!months.includes(now))months.unshift(now);
+  const per=MO.per,P=moCalc(per);
+  const next=S.goals.filter(g=>g.t!=='safe'&&!g.done)[0];
+  const doneIdx=S.goals.filter(g=>g.done).map(g=>g.i),lines=LINES.filter(l=>l.every(i=>doneIdx.includes(i)));
+  let seen={};try{seen=JSON.parse(localStorage.getItem('skz-mo-seen')||'{}')}catch(e){}
+  const newDone=doneIdx.filter(i=>!(seen.done||[]).includes(i)),newLines=lines.filter(l=>!(seen.lines||[]).includes(l.join(''))).length;
+  const pct=S.total?S.jar/S.total:0;
+  const left=next?next.to-S.jar:0,needP=left/(c.me/100);
+  el.innerHTML=`<h2>💰 Деньги и цели</h2>
+  <div class="mo"><div class="jarBox">${jarSVG(S)}<div class="jarSide">
+    <div class="mm">В банке на жизнь и цели</div><div class="big">${mShort(S.jar)}</div>
+    <div class="mm">из ${mShort(S.total)} · <b class="g">${(pct*100).toLocaleString('ru-RU',{maximumFractionDigits:1})}%</b></div>
+    <div class="mm" style="margin-top:8px">🛡 Подушка: <b class="g">${mShort(S.safe)}</b></div>
+    <div class="mm">🏛 Налог отложить: <b class="g">${mShort(S.a.tax-S.a.man.tax)}</b></div>
+    <div class="mm">📣 На рекламу осталось: <b class="g">${mShort(S.a.growLeft)}</b></div>
+  </div></div>
+  ${next?`<div class="nextG">Следующая цель: <b>${next.e} ${esc(next.n)}</b> (${esc(next.w)}) — осталось <b class="g">${mShort(left)}</b>. Это примерно:
+    <div class="row3"><div><b>${Math.ceil(needP/MO_UNIT.one).toLocaleString('ru-RU')}</b>сказок</div><div><b>${Math.ceil(needP/MO_UNIT.set).toLocaleString('ru-RU')}</b>сборников</div><div><b>${Math.ceil(needP/MO_UNIT.pair).toLocaleString('ru-RU')}</b>сборник + переплёт</div></div>
+    <div class="mm" style="margin-top:6px">Или любое сочетание. Каждая продажа — монетки в банку.</div></div>`:'<div class="nextG">🎉 Все цели банки достигнуты!</div>'}</div>
+
+  <div class="mo"><h3>❌⭕ Крестики-нолики целей</h3><p class="mm" style="margin:-4px 0 10px">Цель достигнута — она зачёркивается. Соберите линию из трёх!</p>
+    <div class="ttt" id="ttt">${S.goals.map(g=>`<div class="tc ${g.done?'done':''}"><div class="e">${g.e}</div><div class="n">${esc(g.n)}</div><div class="s">${mShort(g.s)}</div><div class="w">${esc(g.w)}</div><span class="t ${g.t}">${MO_T[g.t]}</span>
+      ${g.done?'':`<i class="pb" style="width:${Math.round(g.have/g.s*100)}%"></i>`}${g.done?`<svg class="x ${newDone.includes(g.i)?'anim':''}" viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="14" y1="14" x2="86" y2="86"/><line x1="86" y1="14" x2="14" y2="86"/></svg>`:''}</div>`).join('')}
+      <svg class="tttL" viewBox="0 0 3 3" preserveAspectRatio="none">${lines.map(l=>{const p=i=>[i%3+.5,Math.floor(i/3)+.5],a=p(l[0]),b=p(l[2]);return`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`}).join('')}</svg></div>
+    <div class="lines">Зачёркнуто: <b class="g">${doneIdx.length} из 9</b> · линий: <b class="g">${lines.length} из 8</b>${doneIdx.length<9&&!lines.length?' · до первой линии: '+(3-Math.max(...LINES.map(l=>l.filter(i=>doneIdx.includes(i)).length)))+' цели':''}</div></div>
+
+  <div class="mo"><h3>🧭 Куда ушли деньги</h3>
+    <div class="moTabs">${['all',...months].slice(0,7).map(m=>`<button data-per="${m}" class="${m===per?'on':''}">${m==='all'?'Всё время':mName(m)}</button>`).join('')}</div>
+    ${flowHTML(P)}
+    ${per!=='all'&&P.profit>0?`<div class="todo">✅ <b>Что сделать за ${mName(per)}:</b><br>• отложить на налог <b>${mShort(P.tax-P.man.tax)}</b><br>• перевести на депозит «Подушка» <b>${mShort(P.safe)}</b><br>• перевести на цели и жизнь <b>${mShort(P.me)}</b><br>• на рекламу можно потратить <b>${mShort(P.grow)}</b>${P.man.ads?' (уже потрачено '+mShort(P.man.ads)+')':''}</div>`:''}
+    ${P.growLeft<0?`<div class="bad">⚠️ На рекламу потрачено больше 30% прибыли (на ${mShort(-P.growLeft)}). Это не ошибка, но проверьте, окупается ли реклама.</div>`:''}
+    ${P.profit<0?`<div class="bad">Пока расходы больше доходов на ${mShort(-P.profit)} — банка за этот период не пополняется.</div>`:''}</div>
+
+  <div class="mo"><h3>✍️ Вписать расход или доход</h3><p class="mm" style="margin:-4px 0 8px">Оплаты сказок и расходы на ИИ считаются сами. Сюда — то, что сайт не видит.</p>
+    <select id="moCat">${Object.entries(MO_CAT).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}</select>
+    <div class="two"><input id="moSum" type="number" inputmode="numeric" min="1" placeholder="Сумма, ₸"><input id="moDay" type="date" value="${new Date(Date.now()+5*3600e3).toISOString().slice(0,10)}"></div>
+    <input id="moNote" placeholder="На что (по желанию): блогер, коробки, Higgsfield…">
+    <button class="gold" id="moAdd" type="button">Записать</button><p class="msg" id="moMsg"></p>
+    <details><summary>Записи (${MO.d.items.length})</summary>${MO.d.items.slice(0,60).map(x=>`<div class="mi"><span>${esc(String(x.day).slice(8,10)+'.'+String(x.day).slice(5,7))} · ${MO_CAT[x.cat][0]}${x.note?' · '+esc(x.note):''}</span><span><b>${x.cat==='in'?'+':'−'}${mShort(x.amount)}</b><button data-del="${x.id}" title="Удалить">×</button></span></div>`).join('')||'<p class="mm">Пока пусто.</p>'}</details></div>
+
+  <div class="mo"><details><summary>⚙️ Цели, проценты и налог</summary>
+    <div class="two" style="margin-top:8px"><label class="mm">Налог, %<input id="cTax" type="number" step="0.1" value="${c.tax}"></label><label class="mm">Рост и реклама, %<input id="cGrow" type="number" value="${c.grow}"></label></div>
+    <div class="two"><label class="mm">Подушка, %<input id="cSafe" type="number" value="${c.safe}"></label><label class="mm">Вам на цели, %<input id="cMe" type="number" value="${c.me}"></label></div>
+    <div class="two"><label class="mm">Уже накоплено на цели, ₸<input id="cAl" type="number" value="${c.already||0}"></label><label class="mm">Уже в подушке, ₸<input id="cSa" type="number" value="${c.safeAlready||0}"></label></div>
+    <p class="mm">Ставку налога уточните у бухгалтера. Цели закрываются сверху вниз, по очереди. Подушка копится отдельно из своих процентов.</p>
+    ${c.goals.map((g,i)=>`<div class="gEd"><div class="two"><input data-g="${i}" data-f="e" value="${esc(g.e)}" style="flex:0 0 58px;text-align:center"><input data-g="${i}" data-f="n" value="${esc(g.n)}"></div>
+      <div class="two"><input data-g="${i}" data-f="s" type="number" value="${g.s}"><input data-g="${i}" data-f="w" value="${esc(g.w)}"></div>
+      <select data-g="${i}" data-f="t">${Object.entries(MO_T).map(([k,v])=>`<option value="${k}" ${g.t===k?'selected':''}>${v}</option>`).join('')}</select></div>`).join('')}
+    <button class="gold" id="moCfg" type="button">Сохранить</button><p class="msg" id="cfgMsg"></p></details></div>`;
+  // события
+  el.querySelectorAll('[data-per]').forEach(b=>b.onclick=()=>{MO.per=b.dataset.per;moRender()});
+  $('moAdd').onclick=async()=>{const m=$('moMsg'),a=Math.round(+$('moSum').value);m.style.color='';if(!(a>0))return m.textContent='Впишите сумму.';
+    $('moAdd').disabled=true;try{const r=await rpc('skazka_admin_money_add',{p_key:KEY,p_cat:$('moCat').value,p_amount:a,p_note:$('moNote').value,p_day:$('moDay').value||null});if(r.status!=='ok')throw 0;await moneyInit();const mm=$('moMsg');if(mm){mm.style.color='#7fd1a1';mm.textContent='Записано ✓'}}
+    catch(e){m.textContent='Не получилось. Проверьте интернет.';$('moAdd').disabled=false}};
+  el.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!confirm('Удалить эту запись?'))return;try{await rpc('skazka_admin_money_del',{p_key:KEY,p_id:+b.dataset.del})}catch(e){}moneyInit()});
+  $('moCfg').onclick=async()=>{const m=$('cfgMsg'),n=v=>+v||0,cfg={tax:n($('cTax').value),grow:n($('cGrow').value),safe:n($('cSafe').value),me:n($('cMe').value),already:n($('cAl').value),safeAlready:n($('cSa').value),goals:c.goals.map(g=>({...g}))};
+    el.querySelectorAll('[data-g]').forEach(x=>{const g=cfg.goals[+x.dataset.g];g[x.dataset.f]=x.dataset.f==='s'?n(x.value):x.value.trim()});
+    m.style.color='';if(cfg.grow+cfg.safe+cfg.me!==100)return m.textContent=`Проценты в сумме должны давать 100 (сейчас ${cfg.grow+cfg.safe+cfg.me}).`;
+    try{const r=await rpc('skazka_admin_money_cfg',{p_key:KEY,p_cfg:cfg});if(r.status!=='ok')throw 0;MO.cfg=cfg;moRender();const d=el.querySelector('#cfgMsg');d.closest('details').open=true;d.style.color='#7fd1a1';d.textContent='Сохранено ✓'}catch(e){m.textContent='Не получилось. Проверьте интернет.'}};
+  // игра: монетки, если банка выросла; зачёркивание и салют, если появилась цель
+  const grew=seen.jar!=null&&S.jar>seen.jar+1;
+  if(grew)coinRain(Math.min(24,4+Math.round((S.jar-seen.jar)/50000)),'+'+mShort(S.jar-seen.jar)+' в банку!');
+  if(seen.jar!=null&&newDone.length){setTimeout(()=>{confetti();chime(true);toast(newLines?'Линия! 🎉 Цель достигнута: '+S.goals[newDone[0]].n:'Цель достигнута: '+S.goals[newDone[0]].e+' '+S.goals[newDone[0]].n+' ✨')},grew?1300:200)}
+  try{localStorage.setItem('skz-mo-seen',JSON.stringify({jar:S.jar,done:doneIdx,lines:lines.map(l=>l.join(''))}))}catch(e){}
+}
+function flowHTML(P){
+  const parts=[['🤖 ИИ (текст и картинки)',P.ai,'#8fb3ff'],[MO_CAT.hard[0],P.man.hard,MO_CAT.hard[1]],[MO_CAT.sub[0],P.man.sub,MO_CAT.sub[1]],[MO_CAT.other[0],P.man.other,MO_CAT.other[1]],['🏛 Налог (отложить)',P.tax,'#ffb36b'],['📣 Реклама потрачено',Math.min(P.man.ads,P.grow),'#ff8fb1'],['🌱 Ещё можно на рекламу',Math.max(0,P.growLeft),'#ffc9d9'],['🛡 Подушка',P.safe,'#ff6f9f'],['🪙 В банку: жизнь и цели',P.me,'#ffd76a']];
+  const tot=parts.reduce((a,x)=>a+Math.max(0,x[1]),0)||1;
+  const s=P.cnt;
+  return `<div class="fl"><span></span><span>Пришло денег${P.refund?' (за вычетом возвратов)':''}</span><span class="v">${mShort(P.rev)}</span>
+    <span></span><span class="mm">1 сказка: ${s.one||0} · сборник: ${s.set||0} · переплёт: ${s.hard||0}${P.man.in?' · другой доход: '+mShort(P.man.in):''}</span><span></span></div>
+    <div class="flow">${parts.map(x=>x[1]>0?`<i style="width:${x[1]/tot*100}%;background:${x[2]}"></i>`:'').join('')}</div>
+    <div class="fl">${parts.map(x=>`<i class="d" style="background:${x[2]}"></i><span>${x[0]}</span><span class="v">${mShort(x[1])}</span>`).join('')}
+    <div class="sep"></div><span></span><span><b>Чистая прибыль</b> <span class="mm">(до рекламы)</span></span><span class="v" style="color:${P.profit<0?'#ff9bb5':'#ffd76a'}">${mShort(P.profit)}</span></div>`;
+}
+// Банка: монетки заполняют её снизу; у каждой цели — своя отметка с картинкой. Шкала — корень, чтобы первые цели не слипались внизу.
+function jarSVG(S){
+  const W=170,H=300,top=62,bot=280,L=30,R=140,h=v=>bot-(bot-top)*Math.sqrt(Math.max(0,Math.min(1,v/S.total)));
+  const lvl=h(S.jar);let coins='',seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+  for(let y=bot-5,row=0;y>lvl-2&&y>top;y-=6,row++)for(let x=L+10+(row%2?6:0);x<R-8;x+=13){const dx=(rnd()-.5)*4;coins+=`<ellipse cx="${x+dx}" cy="${y}" rx="7.5" ry="3.6" fill="url(#cg)" stroke="#b07a10" stroke-width=".6"/>`}
+  const marks=S.goals.filter(g=>g.t!=='safe').map(g=>{const y=h(g.to);return`<line x1="${R-4}" y1="${y}" x2="${R+6}" y2="${y}" stroke="${g.done?'#ffd76a':'rgba(255,255,255,.5)'}" stroke-width="2"/><text x="${R+9}" y="${y+6}" font-size="17" opacity="${g.done?1:.55}">${g.e}</text>${g.done?`<text x="${R+22}" y="${y-3}" font-size="10" fill="#ffd76a">✓</text>`:''}`}).join('');
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W+20} ${H}" id="jarSvg"><defs><radialGradient id="cg" cx=".35" cy=".35" r=".8"><stop offset="0" stop-color="#fff6c8"/><stop offset=".45" stop-color="#ffd76a"/><stop offset="1" stop-color="#c98a12"/></radialGradient>
+    <clipPath id="jc"><path d="M${L+8} 52 Q${L} 70 ${L} 100 L${L} 262 Q${L} 284 ${L+22} 284 L${R-22} 284 Q${R} 284 ${R} 262 L${R} 100 Q${R} 70 ${R-8} 52 Z"/></clipPath></defs>
+    <rect x="${L+12}" y="30" width="${R-L-24}" height="18" rx="6" fill="#c98a12" stroke="#ffd76a" stroke-width="2"/><rect x="${L+4}" y="44" width="${R-L-8}" height="10" rx="5" fill="#8a5a08"/>
+    <g clip-path="url(#jc)"><rect x="${L}" y="40" width="${R-L}" height="250" fill="rgba(255,255,255,.06)"/>${coins}</g>
+    <path d="M${L+8} 52 Q${L} 70 ${L} 100 L${L} 262 Q${L} 284 ${L+22} 284 L${R-22} 284 Q${R} 284 ${R} 262 L${R} 100 Q${R} 70 ${R-8} 52" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="3"/>
+    <path d="M${L+10} 110 L${L+10} 250" stroke="rgba(255,255,255,.35)" stroke-width="5" stroke-linecap="round"/>${marks}</svg>`;
+}
+// Звук монеток и фанфары — синтез в браузере, без файлов.
+let AC=null;function chime(win){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t0=AC.currentTime;(win?[784,988,1175,1568]:[2093,2637]).forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t0+i*.09);g.gain.linearRampToValueAtTime(.16,t0+i*.09+.01);g.gain.exponentialRampToValueAtTime(.001,t0+i*.09+.5);o.connect(g).connect(AC.destination);o.start(t0+i*.09);o.stop(t0+i*.09+.55)})}catch(e){}}
+function coinRain(n,msg){const j=$('jarSvg');if(!j)return;const r=j.getBoundingClientRect();for(let i=0;i<n;i++)setTimeout(()=>{const c=document.createElement('i');c.className='coinF';c.style.left=(r.left+r.width*.3+Math.random()*r.width*.35)+'px';c.style.top=(r.top+30)+'px';c.style.setProperty('--dy',(r.height*.6)+'px');document.body.appendChild(c);chime();setTimeout(()=>c.remove(),1200)},i*90);toast(msg)}
+function confetti(){const cs=['#ffd76a','#ff8fb1','#7fd1a1','#8fb3ff','#fff'];for(let i=0;i<70;i++){const c=document.createElement('i');c.className='conf';c.style.left='50vw';c.style.top='40vh';c.style.background=cs[i%5];c.style.setProperty('--x',(Math.random()*90-45)+'vw');c.style.setProperty('--y',(Math.random()*70-45)+'vh');document.body.appendChild(c);setTimeout(()=>c.remove(),2300)}}
+function toast(t){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
 start();
 </script>
 </body>

@@ -60,7 +60,26 @@ function who(req, vid) {
 
 // Отправить событие. me = устройство Томирис → не шлём. Ждём отправки, чтобы функция не закрылась раньше.
 // Ошибка Amplitude никогда не ломает сказку.
+// Расход на ИИ → своя база (раздел «Деньги и цели» в /admin.html). Считаем и Томирис: это настоящие деньги.
+// Пишет только сервер: RECEIPT_SECRET (в базе его хэш). Ошибка никогда не ломает сказку.
+const SB_URL = 'https://uiyfgfltxnbquhhnltzg.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVpeWZnZmx0eG5icXVoaG5sdHpnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0MTYzOTksImV4cCI6MjExMjk5MjM5OX0.SzMRdNPGbpYBbyHDhuVhZtokQd9o8DomHOgId9XFv90';
+const KINDS = { 'AI Text Generated': 'text', 'AI Image Generated': 'image', 'AI Things Described': 'things' };
+async function book(body, name, p) {
+  try {
+    if (!process.env.RECEIPT_SECRET || p.cost_usd == null || !(p.cost_usd > 0)) return;
+    const k = await usdKzt();
+    await fetch(SB_URL + '/rest/v1/rpc/skazka_cost_add', {
+      method: 'POST', signal: AbortSignal.timeout(3000),
+      headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_secret: process.env.RECEIPT_SECRET, p_kind: KINDS[name] || name, p_model: p.model || '',
+        p_usd: p.cost_usd, p_kzt: k ? Math.round(p.cost_usd * k * 100) / 100 : null, p_me: !!(body && body.me) }),
+    });
+  } catch (e) { console.error('cost book', String(e).slice(0, 120)); }
+}
+
 async function track(req, body, name, props) {
+  await book(body, name, props || {});
   try {
     if (!KEY || (body && body.me)) return;
     const id = who(req, body && body.vid);
