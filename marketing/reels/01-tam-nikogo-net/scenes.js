@@ -1,4 +1,7 @@
 // ===== Сценарий: время, камера, сцены, субтитры, звуки =====
+// Картинки этого рилса: [ключ для IMG, путь от папки рилса]
+const ASSETS = [['cov','../_engine/img/bb-cover-b.jpg'],['p1','../_engine/img/bb-p1-b.jpg'],['p2','../_engine/img/bb-p2-b.jpg'],['p3','../_engine/img/bb-p3-b.jpg'],['p4','../_engine/img/bb-p4-b.jpg'],
+  ['st1','../_engine/img/cartoon3d.jpg'],['st2','../_engine/img/watercolor.jpg'],['st3','../_engine/img/kz_felt.jpg']];
 const DUR = 117.0, FLIP0 = 63.2, FLIP1 = 64.0;
 const CAM_SHEET2_START = { x: 540, y: 790, z: 1, r: 0, sheet: 2 };
 

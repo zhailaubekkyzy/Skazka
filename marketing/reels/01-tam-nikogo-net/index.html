@@ -1,11 +1,12 @@
-<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="fonts.css"></head><body>
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../_engine/fonts.css"></head><body>
 <canvas id="c" width="1080" height="1920"></canvas>
-<script src="engine.js"></script><script src="chars.js"></script><script src="scenes.js"></script><script src="main.js"></script>
+<!-- Общая страница рилса. Копируется в папку рилса как index.html; сцены — в scenes.js рядом. -->
+<script src="../_engine/engine.js"></script><script src="../_engine/chars.js"></script><script src="scenes.js"></script><script src="../_engine/main.js"></script>
 <script>
 window.init=async(noTrack)=>{
  for(const f of ["700 40px Caveat","40px Pangolin","40px Neucha","40px 'PT Mono'"]) await document.fonts.load(f,'Аб1₸«»—…');
- await Promise.all([['cov','img/bb-cover-b.jpg'],['p1','img/bb-p1-b.jpg'],['p2','img/bb-p2-b.jpg'],['p3','img/bb-p3-b.jpg'],['p4','img/bb-p4-b.jpg'],
-  ['st1','img/cartoon3d.jpg'],['st2','img/watercolor.jpg'],['st3','img/kz_felt.jpg'],['hand','img/hand.png'],['handsh','img/hand_shadow.png']].map(([k,s])=>loadImg(k,s)));
+ const base=[['hand','../_engine/img/hand.png'],['handsh','../_engine/img/hand_shadow.png']];
+ await Promise.all(base.concat(typeof ASSETS!=='undefined'?ASSETS:[]).map(([k,s])=>loadImg(k,s)));
  makePaper();
  window.NF=Math.round(DURV*FPS);
  const t0=performance.now(); if(!noTrack) buildHandTrack(NF); return {nf:NF, ms:performance.now()-t0};
