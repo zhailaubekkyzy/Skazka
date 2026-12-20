@@ -87,6 +87,8 @@ input{width:100%;font:600 18px Nunito,system-ui,sans-serif;padding:12px 14px;bor
 .tc .w{font-size:11px;color:#cfd6f6}
 .tc .t{display:inline-block;font-size:10.5px;border-radius:999px;padding:1px 7px;margin-top:3px;background:rgba(255,255,255,.12)}
 .tc .t.once{background:rgba(255,215,106,.22)}.tc .t.year{background:rgba(127,209,161,.25)}.tc .t.month{background:rgba(143,170,255,.25)}.tc .t.safe{background:rgba(255,140,180,.25)}
+.md{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;margin-top:4px}.md i{width:15px;height:15px;border-radius:50%;font:800 8.5px/15px Nunito,sans-serif;font-style:normal;text-align:center;color:#cfd6f6;border:1px solid rgba(255,215,106,.5);background:rgba(255,255,255,.05)}.md i.on{background:radial-gradient(circle at 35% 35%,#fff6c8,#ffd76a 45%,#c98a12);color:#4a3000;border-color:#ffd76a}
+.gt .md{justify-content:flex-start;margin:4px 0}.gt .md i{width:22px;height:22px;font-size:11px;line-height:22px}
 .tc .pb{position:absolute;left:0;bottom:0;height:4px;background:linear-gradient(90deg,#ffd76a,#fff2b8)}
 .tc.done{border-color:#ffd76a;box-shadow:0 0 18px rgba(255,215,106,.45) inset}
 .tc.done>*:not(svg){opacity:.55}
@@ -343,13 +345,13 @@ async function linksInit(){
 const MO_DEF={v:3,tax:4,grow:30,safe:10,me:60,already:0,safeAlready:0,start:'2027-01',plan:0,planFrom:'2027-03',
   goals:[
     {e:'🎓',n:'НИШ или РФМШ',w:'август 2027',s:6000000,q:1000000},
-    {e:'🏠',n:'Жизнь в Таразе или Астане',w:'март – декабрь 2027, по 1 млн; сюда входят машина и лицо и тело',s:10000000,q:1000000},
-    {e:'🚗',n:'Машина',w:'взнос 450 тыс., потом 200 тыс. в месяц',s:0,q:0,inc:true},
+    {e:'🏠',n:'Жизнь в Таразе или Астане',w:'каждый месяц, март – декабрь 2027; сюда входят машина и лицо и тело',month:true,s:10000000,q:1000000},
+    {e:'🚗',n:'Машина',w:'взнос 450 тыс. + 200 тыс. каждый месяц',sub:'взнос 450 тыс.<br>+ 200 тыс. каждый месяц',s:0,q:0,inc:true},
     {e:'⚖️',n:'Юрист',w:'до августа 2027',s:3000000,q:500000},
-    {e:'🔑',n:'Дом: первый взнос',w:'до конца 2027 (дом 50 млн)',s:13000000,q:1500000},
+    {e:'🔑',n:'Дом',w:'первый взнос до конца 2027 (дом 50 млн)',sub:'первый взнос',s:13000000,q:1500000},
     {e:'🗽',n:'Виза талантов',w:'',s:5000000,q:0},
     {e:'🚀',n:'Y Combinator + компания в США',w:'',s:2000000,q:0},
-    {e:'💆‍♀️',n:'Лицо и тело',w:'100 тыс. в месяц',s:0,q:0,inc:true},
+    {e:'💆‍♀️',n:'Лицо и тело',w:'100 тыс. каждый месяц',sub:'100 тыс. каждый месяц',s:0,q:0,inc:true},
     {e:'👗',n:'Гардероб',w:'',s:2000000,q:0}]};
 // Прибыль с одной продажи после себестоимости, налога и пробников (оценка 20.12.2026, если покупает 1 из 10).
 const MO_UNIT={one:300,set:4400,pair:12700};
@@ -409,6 +411,8 @@ function moState(){
   return {all,G,saved,paid,bought,months,free,goals,total:acc,jar:goals.reduce((a,g)=>a+Math.min(g.saved,g.s),0),safe:all.safe+(+c.safeAlready||0)};
 }
 // Сколько продаж нужно, чтобы на цели пришло X ₸ (цели получают свою долю прибыли c.me%).
+// «Жизнь»: ряд кружков-месяцев, каждый — 1 млн; закрашен, когда месяц оплачен.
+const monDots=g=>{const n=Math.round(g.s/g.q),f=Math.floor((g.saved+1)/g.q),st=MO.cfg.planFrom||'2027-03';return`<div class="md">${Array.from({length:n},(_,i)=>`<i class="${i<f?'on':''}" title="${mName(ymAdd(st,i))}">${MONTHS[+ymAdd(st,i).slice(5)-1][0].toUpperCase()}</i>`).join('')}</div>`};
 const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 const moSales=(x,share)=>{const u=k=>Math.ceil(x/(MO_UNIT[k]*share)).toLocaleString('ru-RU');return{pair:u('pair'),set:u('set'),one:u('one')}};
 const salesRow=(x,share)=>{const q=moSales(x,share);return`<div class="row3"><div><b>${q.pair}</b>сборник + переплёт</div><div><b>${q.set}</b>сборников</div><div><b>${q.one}</b>сказок</div></div>`};
@@ -428,7 +432,7 @@ function moRender(){
   const lineXY=L=>{const p=i=>[(i%3)+.5,Math.floor(i/3)+.5],a=p(L[0]),b=p(L[2]);return`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`};
   el.innerHTML=`
   <div class="mo"><h3>❌⭕ Мои цели</h3><p class="mm" style="margin:-4px 0 10px">Нажмите на клетку: ✕, ещё раз — ◯, ещё раз — пусто. Накопленная цель зачёркивается сама. Три одинаковых в ряд — красная линия!</p>
-    <div class="ttt" id="ttt">${cells.map(g=>{const m=mk(g),an=newG.includes(g.k)||MO.anim===g.n?' anim':'';return`<div class="tc ${m?'done':''}" data-cell="${esc(g.n)}" role="button"><div class="e">${g.e}</div><div class="n">${esc(g.n)}</div><div class="s">${+g.s?mShort(g.s):g.inc?'в «Жизни»':'бесплатно'}</div>${m?'':`<i class="pb" style="width:${Math.min(100,g.saved/(g.s||1)*100)}%"></i>`}${m==='x'?`<svg class="x${an}" viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="14" y1="14" x2="86" y2="86"/><line x1="86" y1="14" x2="14" y2="86"/></svg>`:m==='o'?`<svg class="x o${an}" viewBox="0 0 100 100" preserveAspectRatio="none"><ellipse cx="50" cy="50" rx="36" ry="36"/></svg>`:''}</div>`}).join('')}
+    <div class="ttt" id="ttt">${cells.map(g=>{const m=mk(g),an=newG.includes(g.k)||MO.anim===g.n?' anim':'';return`<div class="tc ${m?'done':''}" data-cell="${esc(g.n)}" role="button"><div class="e">${g.e}</div><div class="n">${esc(g.n)}</div>${g.sub?`<div class="w">${esc(g.sub).replace(/&lt;br&gt;/g,'<br>')}</div>`:''}<div class="s">${g.month&&+g.q?mShort(g.q)+' × '+Math.round(g.s/g.q)+' мес.':+g.s?mShort(g.s):g.inc?'в «Жизни»':'бесплатно'}</div>${g.month&&+g.q?monDots(g):''}${m?'':`<i class="pb" style="width:${Math.min(100,g.saved/(g.s||1)*100)}%"></i>`}${m==='x'?`<svg class="x${an}" viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="14" y1="14" x2="86" y2="86"/><line x1="86" y1="14" x2="14" y2="86"/></svg>`:m==='o'?`<svg class="x o${an}" viewBox="0 0 100 100" preserveAspectRatio="none"><ellipse cx="50" cy="50" rx="36" ry="36"/></svg>`:''}</div>`}).join('')}
       <svg class="tttL" viewBox="0 0 3 3" preserveAspectRatio="none">${lines.map(lineXY).join('')}</svg></div>
     <div class="lines">Отмечено: <b class="g">${cells.filter(mk).length} из ${cells.length}</b> · линий: <b class="g">${lines.length}</b></div></div>
 
@@ -451,7 +455,7 @@ function moRender(){
 
   <div class="mo"><h3>🎯 Сколько продаж на каждую цель</h3><p class="mm" style="margin:-4px 0 6px">Деньги идут сверху вниз, в вашей очерёдности. Продажи — <b>или</b> одно, <b>или</b> другое.</p>
     <div class="gl">${S.goals.map(g=>{const l=Math.max(0,g.s-g.saved),q=moSales(l,me);return`<div class="gi ${g.done?'done':''}"><span class="ge">${g.e}</span><div class="gt"><b>${esc(g.n)} · ${+g.s?mShort(g.s):g.inc?'входит в «Жизнь»':'бесплатно'}</b><span class="mm">${g.w?esc(g.w):''}${g.q?(g.w?' · ':'')+'в месяц '+mShort(g.q):''}${g.after?' · только из остатка':''}${+g.pm?` · потом <b class="g">${mShort(g.pm)} в месяц</b>${S.bought(g.k)?' — уже в плане, заплачено '+mShort(S.paid[g.k]):' — добавится в план, когда цель будет достигнута'}`:''}</span>
-      <div class="mbar s"><i style="width:${Math.min(100,g.saved/(g.s||1)*100)}%"></i></div><span class="mm">${!+g.s?(g.inc?'Деньги — из «Жизни в Таразе или Астане». Нажмите на клетку, когда будет ✨':'Денег не нужно — нажмите на клетку, когда получится ✨'):g.done?'✅ Накоплено!':`есть ${mShort(g.saved)} · осталось <b class="g">${mShort(l)}</b> ≈ ${q.pair} сборн.+перепл. · или ${q.set} сборников · или ${q.one} сказок`}</span></div></div>`}).join('')}</div></div>
+      ${g.month&&+g.q?`<div class="mm">${mShort(g.q)} каждый месяц — оплачено месяцев: <b class="g">${Math.floor((g.saved+1)/g.q)} из ${Math.round(g.s/g.q)}</b></div>`+monDots(g):''}<div class="mbar s"><i style="width:${Math.min(100,g.saved/(g.s||1)*100)}%"></i></div><span class="mm">${!+g.s?(g.inc?'Деньги — из «Жизни в Таразе или Астане». Нажмите на клетку, когда будет ✨':'Денег не нужно — нажмите на клетку, когда получится ✨'):g.done?'✅ Накоплено!':`есть ${mShort(g.saved)} · осталось <b class="g">${mShort(l)}</b> ≈ ${q.pair} сборн.+перепл. · или ${q.set} сборников · или ${q.one} сказок`}</span></div></div>`}).join('')}</div></div>
 
   <div class="mo"><h3>🧭 Куда ушли деньги</h3>
     <div class="moTabs">${['all',...months].slice(0,7).map(m=>`<button data-per="${m}" class="${m===per?'on':''}">${m==='all'?'Всё время':mName(m)}</button>`).join('')}</div>
