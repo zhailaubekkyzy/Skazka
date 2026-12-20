@@ -123,24 +123,36 @@ function buildHandTrack(nFrames) {
 }
 
 // ---------- субтитры ----------
+// Слова появляются в такт голосу: время каждого слова — из WORDS ([[начало, конец, 'слово'], ...] из out/words.json,
+// копируется в scenes.js). Без WORDS слова распределяются по фразе равномерно.
+// Ещё не сказанные слова видны бледно (бумажка не прыгает), сказанное «выпрыгивает» чёрным,
+// *слова в звёздочках* — крупнее, под ними жёлтый маркер протягивается слева направо.
+const SUBW = new Map();
+function subWordTimes(cur) {
+  let r = SUBW.get(cur); if (r) return r;
+  const ws = cur[2].split(' ').filter(Boolean), n = ws.length;
+  const VW = (typeof WORDS !== 'undefined' ? WORDS : []).filter(w => w[0] >= cur[0] - .25 && w[0] < cur[1] - .05);
+  if (VW.length) r = ws.map((_, i) => Math.max(cur[0], VW[Math.min(VW.length - 1, Math.floor(i * VW.length / n))][0] - .04));
+  else { const span = Math.max(.3, (cur[1] - cur[0]) * .8); r = ws.map((_, i) => cur[0] + span * i / n); }
+  SUBW.set(cur, r); return r;
+}
 function drawSubs(t) {
   if (DRY) return;
   let cur = null; for (const s of SUBT_V) if (t >= s[0] && t < s[1]) cur = s;
   if (!cur) return;
-  const k = eo(seg(t, cur[0], cur[0] + .18)), out = seg(t, cur[1] - .1, cur[1]);
-  const txt = cur[2]; const size = 52;
+  const k = eo(seg(t, cur[0] - .12, cur[0] + .1)), out = seg(t, cur[1] - .1, cur[1]);
+  const txt = cur[2]; const size = 52; const wt0 = subWordTimes(cur); const KIN = typeof SUB_KINETIC === 'undefined' || SUB_KINETIC;
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.font = `400 ${size}px 'Pangolin', 'Caveat'`;
-  // перенос
-  const words = txt.split(' '); const lines = []; let ln = '';
+  const words = txt.split(' ').filter(Boolean); const lines = []; let ln = [];
   const mw = s => ctx.measureText(s.replace(/\*/g, '')).width;
-  for (const w of words) { const tst = ln ? ln + ' ' + w : w; if (mw(tst) > 800 && ln) { lines.push(ln); ln = w; } else ln = tst; }
+  words.forEach((w, i) => { const tst = ln.concat([w]).join(' '); if (mw(tst) > 800 && ln.length) { lines.push(ln); ln = [w]; } else ln.push(w); });
   lines.push(ln);
-  const lh = size * 1.22, bw = Math.max(...lines.map(mw)) + 56, bh = lines.length * lh + 30;
+  const lineStr = l => l.join(' ');
+  const lh = size * 1.22, bw = Math.max(...lines.map(l => mw(lineStr(l)))) + 56, bh = lines.length * lh + 30;
   const cx = 510, cy = 1452 - (lines.length - 1) * lh * .5;
   const rot = (strSeed(txt) % 2 ? 1 : -1) * .012;
   ctx.translate(cx, cy + (1 - k) * 18); ctx.rotate(rot); ctx.globalAlpha = k * (1 - out);
-  // подложка-бумажка
   ctx.save(); ctx.filter = 'blur(10px)'; ctx.fillStyle = 'rgba(60,40,20,.25)'; ctx.fillRect(-bw / 2 + 6, -bh / 2 + 10, bw, bh); ctx.restore();
   ctx.fillStyle = 'rgba(255,253,246,.96)'; ctx.beginPath(); const sd = strSeed(txt);
   const pts = 20; for (let i = 0; i < pts; i++) { const tt = i / pts; let px, py;
@@ -148,16 +160,73 @@ function drawSubs(t) {
     ctx.lineTo(px + nz(sd + i) * 3, py + nz(sd + 30 + i) * 3); }
   ctx.closePath(); ctx.fill();
   ctx.strokeStyle = 'rgba(123,75,201,.35)'; ctx.lineWidth = 2; ctx.stroke();
-  // текст, слова в *звёздочках* подсвечены маркером
-  ctx.textBaseline = 'middle';
+  ctx.textBaseline = 'middle'; let wi = 0; const sp = ctx.measureText(' ').width; const A0 = ctx.globalAlpha;
   lines.forEach((l, li) => {
-    const y = -bh / 2 + 15 + lh * (li + .5); let x = -mw(l) / 2;
-    for (const w of l.split(' ')) {
+    const y = -bh / 2 + 15 + lh * (li + .5); let x = -mw(lineStr(l)) / 2;
+    for (const w of l) {
       const hl = /\*/.test(w); const ww = w.replace(/\*/g, ''); const wd = ctx.measureText(ww).width;
-      if (hl) { ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = 'rgba(255,201,40,.75)'; ctx.fillRect(x - 4, y - size * .28, wd + 8, size * .62); ctx.restore(); }
-      ctx.fillStyle = INK; ctx.fillText(ww, x, y + 2); x += wd + ctx.measureText(' ').width;
+      const kw = KIN ? seg(t, wt0[wi], wt0[wi] + .16) : 1; const pk = KIN ? seg(t, wt0[wi], wt0[wi] + .3) : 1;
+      if (hl && kw > 0) { const sw = eo(seg(t, wt0[wi] + .05, wt0[wi] + .4)); ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = 'rgba(255,201,40,.8)'; ctx.fillRect(x - 5, y - size * .3, (wd + 10) * sw, size * .64); ctx.restore(); }
+      const sc = KIN ? 1 + (hl ? .12 : .06) * Math.sin(Math.PI * pk) * (1 - pk * .3) : 1;
+      ctx.save(); ctx.translate(x + wd / 2, y + 2 - (KIN ? (1 - eo(kw)) * 8 : 0)); ctx.scale(sc, sc);
+      ctx.globalAlpha = A0 * (.22 + .78 * kw); ctx.fillStyle = kw < 1 && kw <= 0 ? '#8d8796' : INK;
+      ctx.textAlign = 'center'; ctx.fillText(ww, 0, 0); ctx.restore();
+      x += wd + sp; wi++;
     }
   });
+  ctx.restore();
+}
+
+// ---------- крупные слова поверх кадра (PUNCH) ----------
+// PUNCH = [[время голоса, 'ТЕКСТ', {x, y, size, col, rot, dur, under}], ...] — 1–3 раза за ролик, на самых сильных словах.
+function drawPunch(t) {
+  if (DRY || typeof PUNCH === 'undefined') return;
+  for (const [t0, str, o0] of PUNCH) {
+    const o = Object.assign({ x: 540, y: 560, size: 150, col: VIO, rot: -.05, dur: 1.4, under: YEL }, o0 || {});
+    if (t < t0 || t > t0 + o.dur + .25) continue;
+    const kin = seg(t, t0, t0 + .32), kout = seg(t, t0 + o.dur, t0 + o.dur + .25);
+    const s = (kin < 1 ? back(kin) : 1) * (1 + .03 * Math.sin((t - t0) * 6)) * (1 + kout * .15);
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.translate(o.x, o.y); ctx.rotate(o.rot + nz(t0 * 7) * .03); ctx.scale(s, s);
+    ctx.globalAlpha = clamp(kin * 3) * (1 - kout);
+    ctx.font = `700 ${o.size}px 'Caveat'`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const w = ctx.measureText(str).width;
+    if (o.under) { const u = eo(seg(t, t0 + .15, t0 + .55)); ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.strokeStyle = o.under; ctx.globalAlpha *= .8; ctx.lineCap = 'round'; ctx.lineWidth = o.size * .22; ctx.beginPath(); ctx.moveTo(-w / 2, o.size * .3); ctx.lineTo(-w / 2 + w * u, o.size * .3 + 4); ctx.stroke(); ctx.restore(); }
+    ctx.lineJoin = 'round'; ctx.strokeStyle = '#fffaf0'; ctx.lineWidth = o.size * .14; ctx.strokeText(str, 0, 0);
+    ctx.fillStyle = o.col; ctx.fillText(str, 0, 0);
+    ctx.restore();
+  }
+}
+
+// ---------- глубина: зерно плёнки, пылинки, тёплый свет ----------
+// LOOK в scenes.js может выключить что-то: const LOOK = { grain: false }
+let GRAIN = null;
+function makeGrain() {
+  GRAIN = [];
+  for (let k = 0; k < 6; k++) {
+    const g = document.createElement('canvas'); g.width = 540; g.height = 960; const gc = g.getContext('2d');
+    const id = gc.createImageData(540, 960); const d = id.data;
+    for (let i = 0; i < d.length; i += 4) { const v = 128 + (Math.random() + Math.random() + Math.random() - 1.5) * 90; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; }
+    gc.putImageData(id, 0, 0); GRAIN.push(g);
+  }
+}
+const DUST = Array.from({ length: 26 }, (_, i) => ({ x: hash(i * 3.1) * 1400, y: hash(i * 7.7) * 2400, r: 2 + hash(i * 1.9) * 7, a: .05 + hash(i * 5.3) * .1, p: .25 + hash(i * 2.2) * .5 }));
+function drawLook(t, cam) {
+  if (DRY) return;
+  const L = Object.assign({ grain: true, dust: true, leak: true }, typeof LOOK !== 'undefined' ? LOOK : {});
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (L.leak) { // мягкий тёплый свет медленно гуляет по краю
+    const lx = W * (.85 + .15 * nz(t * .07)), ly = H * (.15 + .2 * nz(t * .05 + 4));
+    const g = ctx.createRadialGradient(lx, ly, 0, lx, ly, 900); g.addColorStop(0, 'rgba(255,190,120,.10)'); g.addColorStop(1, 'rgba(255,190,120,0)');
+    ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'source-over';
+  }
+  if (L.dust && cam) { // пылинки ближе к камере — двигаются быстрее листа (параллакс)
+    for (const d of DUST) {
+      const x = ((d.x - cam.x * d.p * cam.z + nz(t * .2 + d.r) * 30) % 1400 + 1400) % 1400 - 160, y = ((d.y - cam.y * d.p * cam.z - t * 6 * d.p) % 2400 + 2400) % 2400 - 240;
+      const g = ctx.createRadialGradient(x, y, 0, x, y, d.r * 3); g.addColorStop(0, `rgba(255,250,235,${d.a * 2.2})`); g.addColorStop(1, 'rgba(255,250,235,0)');
+      ctx.fillStyle = g; ctx.fillRect(x - d.r * 3, y - d.r * 3, d.r * 6, d.r * 6);
+    }
+  }
+  if (L.grain) { if (!GRAIN) makeGrain(); ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = .07; ctx.drawImage(GRAIN[Math.floor(t * 12) % GRAIN.length], 0, 0, W, H); }
   ctx.restore();
 }
 
@@ -169,17 +238,21 @@ function worldFrame() {
   const cam = camAt(t);
   drawSheet(ctx, cam.sheet, t, cam);
 }
+let QA = false; // проверка (qa.js): кадр без руки, субтитров и зерна
 function frame(f) {
   setTime(wt(f / FPS)); PENS = [];
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
   worldFrame();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   if (!(T >= FLIP0 && T < FLIP1)) ctx.drawImage(VIGN, 0, 0);
+  if (QA) { drawPunch(f / FPS); return; }
   const h = HT && HT[f];
   if (h && h.vis && !(T >= FLIP0 && T < FLIP1)) {
     const cam = camAt(T); const zz = Math.pow(cam.z, .35);
     const ang = .78 + (h.x - 540) / 1080 * .22 + nz(T * 1.3) * .03;
     drawHand(ctx, h.x, h.y, ang, h.col || INK, h.lift, zz, h.kind);
   }
+  drawLook(T, (T >= FLIP0 && T < FLIP1) ? null : camAt(T));
+  drawPunch(f / FPS);
   drawSubs(f / FPS);
 }

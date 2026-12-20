@@ -163,6 +163,27 @@ def S(type_, v):
         for m in [65, 69, 72, 77, 81, 84]: add(y, 0, bell(nn(m), 3.2, .09))
         for k, m in enumerate([89, 93, 96, 101]): add(y, .15 + k * .08, bell(nn(m), 1.5, .07))
         return y
+    if type_ == 'sparkle':  # искорки: 3 тихих высоких колокольчика
+        y = np.zeros(int(1.0 * SR))
+        for k in range(3): add(y, k * .06 + rng.uniform(0, .03), bell(nn(rng.choice([96, 98, 100, 103, 105])), .8, .05))
+        return y * v
+    if type_ == 'swish':  # короткий взмах — крупное слово влетает
+        n = int(.28 * SR); t = np.arange(n) / n
+        return bandnoise(n, 900, 6000) * np.sin(np.pi * t) ** 3 * .25 * v
+    if type_ == 'paper':  # лист бумаги скользит по столу
+        n = int(.5 * SR); t = np.arange(n) / n
+        return bandnoise(n, 400, 5000) * np.sin(np.pi * t) ** 1.5 * (.6 + .4 * rng.random(n)) * .16 * v
+    if type_ == 'heartbeat':
+        y = np.zeros(int(1.0 * SR))
+        for k in (0, .22): add(y, k, tone(55, .25, ((1, 1), (2, .25)), decay=.07) * (.5 if k == 0 else .35))
+        return y * v
+    if type_ == 'click':
+        n = int(.03 * SR); return bandnoise(n, 2000, 9000) * env_adsr(n, a=.0003, d=.004) * .35 * v
+    if type_ == 'tick':  # галочка в чек-листе
+        y = tone(1320, .12, ((1, 1), (2, .2)), decay=.05) * .12; add(y, .05, tone(1760, .12, decay=.05) * .1); return y * v
+    if type_ == 'grow':  # столбик/шкала растёт
+        n = int(.9 * SR); t = np.arange(n) / SR
+        return np.sin(2 * np.pi * np.cumsum(300 + 500 * t / .9) / SR) * env_adsr(n, a=.05, d=.6, s=.3, r=.15) * .07 * v
     return np.zeros(10)
 
 for t, ty, v in cues['sfx']:
@@ -199,20 +220,31 @@ def chords_section(t0, t1, prog, style, g=1.0):
 D, F, Bb, C, A_, G = 50, 53, 46, 48, 45, 43
 WP = cues.get('warp') or [[0, 0], [DUR, DUR]]
 def V(t): return float(np.interp(t, [p[1] for p in WP], [p[0] for p in WP]))
-# A: загадочно
-add(mus, 0, pad([nn(38), nn(45), nn(50)], V(9.6), .1))
-for k, m in enumerate([62, 65, 69, 68, 62, 65, 69, 70]): add(mus, V(.3 + k * 1.1), pluck(nn(m), .9, .5) * .06)
-chords_section(V(9.2), V(27.4), [(D, 'm'), (Bb, 'M'), (F, 'M'), (C, 'M')], 'pluck', .8)
-chords_section(V(27.4), V(43.6), [(F, 'M'), (C, 'M'), (D, 'm'), (Bb, 'M')], 'play', 1.0)
-# D: дыхание — медитативно
-add(mus, V(43.6), pad([nn(41), nn(57), nn(60), nn(65)], V(49.6) - V(43.6), .12))
-for k, t in enumerate([43.6, 44.3, 45.4, 46.0, 47.1, 47.6]):
-    add(mus, V(t), bell(nn([77, 81, 77, 84, 81, 89][k]), 2.0, .05))
-chords_section(V(49.2), V(63.2), [(F, 'M'), (C, 'M'), (D, 'm'), (Bb, 'M')], 'pluck', .9)
-chords_section(V(63.2), V(85.0), [(Bb, 'M'), (F, 'M'), (C, 'M'), (D, 'm')], 'cel', 1.0)
-chords_section(V(85.0), V(96.0), [(Bb, 'M'), (F, 'M'), (G, 'm'), (C, 'M')], 'pad', .8)
-chords_section(V(96.0), V(112.4), [(F, 'M'), (D, 'm'), (Bb, 'M'), (C, 'M')], 'up', 1.0)
-add(mus, V(112.4), pad([nn(41), nn(57), nn(60), nn(65), nn(69)], DUR - V(112.4) + .5, .12))
+# Разделы музыки: MUSIC в scenes.js = [[время сцены, стиль, громкость], ...]. Стили:
+# mystery — загадочно (начало, проблема), pluck — спокойный перебор, play — игриво (решение, приём),
+# calm — медитативно (дыхание, тишина), cel — волшебные колокольчики (сказка, книга), pad — мягкий фон,
+# up — светло и бодро (призыв, концовка), end — финальный аккорд до конца ролика.
+PROG = {'pluck': [(D, 'm'), (Bb, 'M'), (F, 'M'), (C, 'M')], 'play': [(F, 'M'), (C, 'M'), (D, 'm'), (Bb, 'M')],
+        'cel': [(Bb, 'M'), (F, 'M'), (C, 'M'), (D, 'm')], 'pad': [(Bb, 'M'), (F, 'M'), (G, 'm'), (C, 'M')], 'up': [(F, 'M'), (D, 'm'), (Bb, 'M'), (C, 'M')]}
+MUS = cues.get('music')
+if not MUS:  # без разметки: загадочно → перебор → игриво → колокольчики → бодро → финал
+    W1 = WP[-1][1]; MUS = [[0, 'mystery'], [W1 * .12, 'pluck', .8], [W1 * .3, 'play'], [W1 * .55, 'cel'], [W1 * .78, 'up'], [W1 - 3.2, 'end']]
+for i, sec in enumerate(MUS):
+    w0, st = sec[0], sec[1]; g = sec[2] if len(sec) > 2 else 1.0
+    w1 = MUS[i + 1][0] if i + 1 < len(MUS) else WP[-1][1]
+    t0, t1 = V(w0), V(w1) if i + 1 < len(MUS) else DUR
+    if st == 'mystery':
+        add(mus, t0, pad([nn(38), nn(45), nn(50)], t1 - t0 + .4, .1 * g))
+        k = 0
+        while w0 + .3 + k * 1.1 < w1 - .3: add(mus, V(w0 + .3 + k * 1.1), pluck(nn([62, 65, 69, 68, 62, 65, 69, 70][k % 8]), .9, .5) * .06 * g); k += 1
+    elif st == 'calm':
+        add(mus, t0, pad([nn(41), nn(57), nn(60), nn(65)], t1 - t0 + .4, .12 * g))
+        for k, dt in enumerate([0, .7, 1.8, 2.4, 3.5, 4.0, 5.1, 5.6]):
+            if w0 + dt < w1 - .3: add(mus, V(w0 + dt), bell(nn([77, 81, 77, 84, 81, 89, 84, 81][k]), 2.0, .05 * g))
+    elif st == 'end':
+        add(mus, t0, pad([nn(41), nn(57), nn(60), nn(65), nn(69)], DUR - t0 + .5, .12 * g))
+    else:
+        chords_section(t0, t1, PROG.get(st, PROG['pad']), st, g)
 mus = reverb(mus, 1.6, .3)
 fade = np.clip((DUR - np.arange(N) / SR) / 3.0, 0, 1); mus *= fade
 sfx = reverb(sfx, .7, .12)

@@ -22,4 +22,6 @@ fi
 ffmpeg -y -loglevel error -i "$R/out/video_only.mp4" -i "$R/out/final_mix.wav" -map 0:v -map 1:a -c:v libx264 -preset slow -crf 19 -maxrate 14M -bufsize 28M -pix_fmt yuv420p -profile:v high -c:a aac -b:a 256k -ar 48000 -shortest -movflags +faststart "$R/media/reel-$R.mp4"
 cp "$R/out/final_mix.wav" "$R/out/music.wav" "$R/out/sfx.wav" "$R/media/"
 ffprobe -v error -show_entries format=duration -of csv=p=0 "$R/media/reel-$R.mp4"
+node _engine/cover.js "$R" >/dev/null && echo "обложка: $R/media/cover.jpg"
 echo "готово: $R/media/reel-$R.mp4"
+echo "--- проверка ---"; python3 _engine/qa.py "$R"

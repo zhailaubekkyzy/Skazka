@@ -1,7 +1,10 @@
 // ===== Шаблон рилса. Скопируйте папку _template в NN-короткое-имя и замените сцены. =====
 // Время везде — по голосу (секунды от начала записи). Сцены пишутся сразу в этом времени, поэтому WARP — прямая линия.
 // Готовые детали: engine.js (stroke, fill, write, arrow, dotted, star, heart, sparkle, photo, card, tape, hilite, tenge…),
-// chars.js (drawKid, drawMom, drawBubuka, drawMonster). Полный пример — ../01-tam-nikogo-net/scenes.js.
+// chars.js (drawKid, drawMom, drawBubuka, drawMonster), chars2.js (drawDad, drawBaby, kidExtras — девочка/рюкзак, drawBird, drawNest,
+// drawHedgehog, drawSun, drawPhone, drawTV, drawNotebook, drawBridge, drawCrystal, thought), blocks.js (ctaEnding — концовка с ценником,
+// beforeAfter, checklist, scaleBar, compareBars, quoteCard, callout). Все сразу видно в ../_gallery (витрина).
+// Полный пример рилса — ../01-tam-nikogo-net/scenes.js. Время слов голоса (WORDS) лежит в words.js — его пишет voice.py.
 
 // Картинки рилса: [ключ для IMG, путь от папки рилса]. Рука с карандашом грузится сама.
 const ASSETS = [['cov', '../_engine/img/bb-cover-g.jpg']];
@@ -50,12 +53,17 @@ function S1(c) {
   write(c, 'ЗАГОЛОВОК', 540, 420, A(0.2, 1.4), { size: 120, col: INK });
   drawBubuka(c, 540, 900, 1.6, { p: A(1.5, 2.6), mood: 'happy' });
 }
-function S2(c) {
-  write(c, 'НАПИШИ', 540, 380, A(5.2, 5.8), { size: 96 });
-  write(c, '«СЛОВО»', 540, 560, A(6.2, 7.0), { size: 150, col: VIO });
-}
+function S2(c) { ctaEnding(c, 5.2, { word: 'ИСТОРИЯ', old: '1990', price: '1590', off: 20, gender: 'girl', slow: .5 }); }
+ctaSfx(5.2, { slow: .5 });   // звуки концовки (slow — темп: 1 = как в рилсе 1, ≈16 с)
 const SCN = [
   { sheet: 1, ox: 0, oy: 0, t0: 0, fn: S1 },
   { sheet: 1, ox: 0, oy: 1700, t0: 4.8, fn: S2 },
 ];
 sfx(6.2, 'pop');
+
+// ---------- крупные слова поверх кадра — 1–3 раза за ролик, на самых сильных словах (звук «swish» добавится сам) ----------
+const PUNCH = [[2.0, 'ВАЖНО!', { y: 520 }]];
+// ---------- музыка по разделам: [время, стиль, громкость] — mystery / pluck / play / calm / cel / pad / up / end ----------
+const MUSIC = [[0, 'mystery'], [4.8, 'up'], [DURV - 3.2, 'end']];
+// ---------- обложка: момент ролика для «полароида», заголовок (2 строки), подзаголовок, кусок кадра ----------
+const COVER = { t: 2.5, title: ['Заголовок', 'обложки'], sub: 'подзаголовок', crop: [130, 300, 820, 820] };
