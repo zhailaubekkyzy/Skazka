@@ -1,0 +1,17 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../_engine/fonts.css"></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<!-- Общая страница рилса. Копируется в папку рилса как index.html; сцены — в scenes.js рядом. -->
+<script src="../_engine/engine.js"></script><script src="../_engine/chars.js"></script><script src="scenes.js"></script><script src="../_engine/main.js"></script>
+<script>
+window.init=async(noTrack)=>{
+ for(const f of ["700 40px Caveat","40px Pangolin","40px Neucha","40px 'PT Mono'"]) await document.fonts.load(f,'Аб1₸«»—…');
+ const base=[['hand','../_engine/img/hand.png'],['handsh','../_engine/img/hand_shadow.png']];
+ await Promise.all(base.concat(typeof ASSETS!=='undefined'?ASSETS:[]).map(([k,s])=>loadImg(k,s)));
+ makePaper();
+ window.NF=Math.round(DURV*FPS);
+ const t0=performance.now(); if(!noTrack) buildHandTrack(NF); return {nf:NF, ms:performance.now()-t0};
+};
+window.go=async(f)=>{ if(!window.NF) await init(); frame(f); };
+window.jpg=(f)=>{ frame(f); return cv.toDataURL('image/jpeg',.93).slice(23); };
+window.cues=()=>({sfx:SFX.map(([t,ty,v])=>[vt(t),ty,v]), pens:RAWP, subs:SUBT_V, dur:DURV, warp:WARP});
+</script></body></html>
