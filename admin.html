@@ -340,7 +340,7 @@ async function linksInit(){
 // Деньги «вам» (60% прибыли) каждый месяц идут по целям в её очерёдности: сначала месячные суммы (школа 1 млн, жизнь 1 млн,
 // юрист 500 тыс., дом 1,5 млн), машина — только из остатка, всё лишнее — на цели по порядку.
 // У каждой цели: сколько всего и сколько осталось продаж (сборник+переплёт / сборник / сказка). План: 4 млн прибыли в месяц с марта 2027.
-const MO_DEF={v:3,tax:4,grow:30,safe:10,me:60,already:0,safeAlready:0,start:'2027-01',plan:4000000,planFrom:'2027-03',
+const MO_DEF={v:3,tax:4,grow:30,safe:10,me:60,already:0,safeAlready:0,start:'2027-01',plan:0,planFrom:'2027-03',
   goals:[
     {e:'🎓',n:'НИШ или РФМШ',w:'август 2027',s:6000000,q:1000000},
     {e:'🏠',n:'Жизнь в Таразе или Астане',w:'март – декабрь 2027, по 1 млн',s:10000000,q:1000000},
@@ -411,8 +411,9 @@ const salesRow=(x,share)=>{const q=moSales(x,share);return`<div class="row3"><di
 function moRender(){
   const el=$('money'),c=MO.cfg,S=moState(),G=S.G,per=MO.per,P=moCalc(per),now=nowYM(),me=c.me/100;
   const months=[...new Set([...MO.d.sales.map(s=>s.m),...MO.d.ai.map(s=>s.m),...MO.d.items.map(x=>String(x.day).slice(0,7)),now])].sort().reverse();
-  const plan=+c.plan||0,pm=moCalc(now),inPlan=now>=(c.planFrom||'2027-03');
   const qSum=G.filter(g=>!g.after).reduce((a,g)=>a+(+g.q||0),0);
+  // План прибыли: если Томирис не вписала свой — сам, чтобы 60% «вам» закрывали все месячные суммы целей.
+  const planAuto=!(+c.plan>0),plan=planAuto?Math.ceil(qSum/me/1e4)*1e4:+c.plan,pm=moCalc(now),inPlan=now>=(c.planFrom||'2027-03');
   let seen={};try{seen=JSON.parse(localStorage.getItem('skz-mo-seen3')||'{}')}catch(e){}
   const cells=S.goals.slice(0,9),doneG=cells.filter(g=>g.done).map(g=>g.k),newG=doneG.filter(k=>!(seen.g||[]).includes(k));
   // Отметка в клетке: то, что поставила сама Томирис (нажатием: ✕ → ◯ → пусто), иначе ✕, если цель накоплена.
@@ -442,7 +443,7 @@ function moRender(){
     <div class="mbar"><i style="width:${plan?Math.min(100,Math.max(0,pm.profit)/plan*100):0}%"></i></div>
     <div class="nextG">Чтобы заработать ${mShort(plan)} за месяц, нужно — <b>или</b> одно, <b>или</b> другое, <b>или</b> любое сочетание:${salesRow(plan,1)}
       <div class="mm" style="margin-top:6px">Считаю прибыль с одной продажи: сборник + переплёт ≈ ${mShort(MO_UNIT.pair)}, сборник ≈ ${mShort(MO_UNIT.set)}, сказка ≈ ${mShort(MO_UNIT.one)} (уже за вычетом себестоимости, налога и бесплатных пробников).</div></div>
-    <div class="mm" style="margin-top:8px">ℹ️ Из ${mShort(plan)} прибыли на цели идёт ${c.me}% = <b class="g">${mShort(plan*me)}</b>, остальное — реклама (${c.grow}%) и подушка (${c.safe}%). Месячные суммы целей вместе: ${mShort(qSum)}${qSum>plan*me?` — чтобы закрывать их полностью, нужно ${mShort(qSum/me)} прибыли или поменять проценты в ⚙️`:''}.</div></div>
+    <div class="mm" style="margin-top:8px">ℹ️ Из ${mShort(plan)} прибыли на цели идёт ${c.me}% = <b class="g">${mShort(plan*me)}</b>, остальное — реклама (${c.grow}%) и подушка (${c.safe}%). Месячные суммы целей вместе: ${mShort(qSum)}${qSum>plan*me+1?` — чтобы закрывать их полностью, нужно ${mShort(qSum/me)} прибыли или поменять проценты в ⚙️`:' — план их закрывает полностью ✓'}${planAuto?' План считается сам из целей: поменяете суммы — поменяется и он.':''}</div></div></div>
 
   <div class="mo"><h3>🎯 Сколько продаж на каждую цель</h3><p class="mm" style="margin:-4px 0 6px">Деньги идут сверху вниз, в вашей очерёдности. Продажи — <b>или</b> одно, <b>или</b> другое.</p>
     <div class="gl">${S.goals.map(g=>{const l=Math.max(0,g.s-g.saved),q=moSales(l,me);return`<div class="gi ${g.done?'done':''}"><span class="ge">${g.e}</span><div class="gt"><b>${esc(g.n)} · ${+g.s?mShort(g.s):'бесплатно'}</b><span class="mm">${g.w?esc(g.w):''}${g.q?(g.w?' · ':'')+'в месяц '+mShort(g.q):''}${g.after?' · только из остатка':''}</span>
@@ -466,7 +467,7 @@ function moRender(){
     <div class="two" style="margin-top:8px"><label class="mm">Налог, %<input id="cTax" type="number" step="0.1" value="${c.tax}"></label><label class="mm">Рост и реклама, %<input id="cGrow" type="number" value="${c.grow}"></label></div>
     <div class="two"><label class="mm">Подушка, %<input id="cSafe" type="number" value="${c.safe}"></label><label class="mm">Вам на цели, %<input id="cMe" type="number" value="${c.me}"></label></div>
     <div class="two"><label class="mm">Уже накоплено на цели, ₸<input id="cAl" type="number" value="${c.already||0}"></label><label class="mm">Уже в подушке, ₸<input id="cSa" type="number" value="${c.safeAlready||0}"></label></div>
-    <div class="two"><label class="mm">План прибыли в месяц, ₸<input id="cPlan" type="number" value="${+c.plan||0}"></label><label class="mm">План с месяца<input id="cPlanF" type="month" value="${esc(c.planFrom||'2027-03')}"></label></div>
+    <div class="two"><label class="mm">План прибыли в месяц, ₸ (пусто — сам)<input id="cPlan" type="number" placeholder="авто: ${mShort(Math.ceil(qSum/me/1e4)*1e4)}" value="${+c.plan>0?+c.plan:''}"></label><label class="mm">План с месяца<input id="cPlanF" type="month" value="${esc(c.planFrom||'2027-03')}"></label></div>
     <label class="mm">Считать деньги на цели с месяца<input id="cStart" type="month" value="${esc(c.start||'2027-01')}"></label>
     <p class="mm">Первые 9 целей — клетки крестиков-ноликов. Деньги идут сверху вниз: сначала «в месяц» каждой цели по порядку, потом всё лишнее — первой незакрытой цели. «Только из остатка» — цель получает деньги последней. Ставку налога уточните у бухгалтера.</p>
     <div id="gEds">${G.map((g,i)=>gEd(g,i)).join('')}</div>
