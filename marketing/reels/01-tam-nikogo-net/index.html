@@ -1,0 +1,16 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="fonts.css"></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script><script src="chars.js"></script><script src="scenes.js"></script><script src="main.js"></script>
+<script>
+window.init=async(noTrack)=>{
+ for(const f of ["700 40px Caveat","40px Pangolin","40px Neucha","40px 'PT Mono'"]) await document.fonts.load(f,'Аб1₸«»—…');
+ await Promise.all([['cov','img/bb-cover-b.jpg'],['p1','img/bb-p1-b.jpg'],['p2','img/bb-p2-b.jpg'],['p3','img/bb-p3-b.jpg'],['p4','img/bb-p4-b.jpg'],
+  ['st1','img/cartoon3d.jpg'],['st2','img/watercolor.jpg'],['st3','img/kz_felt.jpg'],['hand','img/hand.png'],['handsh','img/hand_shadow.png']].map(([k,s])=>loadImg(k,s)));
+ makePaper();
+ window.NF=Math.round(DUR*FPS);
+ const t0=performance.now(); if(!noTrack) buildHandTrack(NF); return {nf:NF, ms:performance.now()-t0};
+};
+window.go=async(f)=>{ if(!window.NF) await init(); frame(f); };
+window.jpg=(f)=>{ frame(f); return cv.toDataURL('image/jpeg',.93).slice(23); };
+window.cues=()=>({sfx:SFX, pens:RAWP, subs:SUBT, dur:DUR});
+</script></body></html>
