@@ -343,13 +343,13 @@ async function linksInit(){
 const MO_DEF={v:3,tax:4,grow:30,safe:10,me:60,already:0,safeAlready:0,start:'2027-01',plan:0,planFrom:'2027-03',
   goals:[
     {e:'🎓',n:'НИШ или РФМШ',w:'август 2027',s:6000000,q:1000000},
-    {e:'🏠',n:'Жизнь в Таразе или Астане',w:'март – декабрь 2027, по 1 млн',s:10000000,q:1000000},
-    {e:'🚗',n:'Машина',w:'после стабильного дохода',s:450000,q:450000,pm:200000,after:true},
+    {e:'🏠',n:'Жизнь в Таразе или Астане',w:'март – декабрь 2027, по 1 млн; сюда входят машина и лицо и тело',s:10000000,q:1000000},
+    {e:'🚗',n:'Машина',w:'взнос 450 тыс., потом 200 тыс. в месяц',s:0,q:0,inc:true},
     {e:'⚖️',n:'Юрист',w:'до августа 2027',s:3000000,q:500000},
     {e:'🔑',n:'Дом: первый взнос',w:'до конца 2027 (дом 50 млн)',s:13000000,q:1500000},
     {e:'🗽',n:'Виза талантов',w:'',s:5000000,q:0},
     {e:'🚀',n:'Y Combinator + компания в США',w:'',s:2000000,q:0},
-    {e:'💆‍♀️',n:'Лицо и тело',w:'март – декабрь 2027, по 100 тыс.',s:1000000,q:100000},
+    {e:'💆‍♀️',n:'Лицо и тело',w:'100 тыс. в месяц',s:0,q:0,inc:true},
     {e:'👗',n:'Гардероб',w:'',s:2000000,q:0}]};
 // Прибыль с одной продажи после себестоимости, налога и пробников (оценка 20.12.2026, если покупает 1 из 10).
 const MO_UNIT={one:300,set:4400,pair:12700};
@@ -428,7 +428,7 @@ function moRender(){
   const lineXY=L=>{const p=i=>[(i%3)+.5,Math.floor(i/3)+.5],a=p(L[0]),b=p(L[2]);return`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`};
   el.innerHTML=`
   <div class="mo"><h3>❌⭕ Мои цели</h3><p class="mm" style="margin:-4px 0 10px">Нажмите на клетку: ✕, ещё раз — ◯, ещё раз — пусто. Накопленная цель зачёркивается сама. Три одинаковых в ряд — красная линия!</p>
-    <div class="ttt" id="ttt">${cells.map(g=>{const m=mk(g),an=newG.includes(g.k)||MO.anim===g.n?' anim':'';return`<div class="tc ${m?'done':''}" data-cell="${esc(g.n)}" role="button"><div class="e">${g.e}</div><div class="n">${esc(g.n)}</div><div class="s">${+g.s?mShort(g.s):'бесплатно'}</div>${m?'':`<i class="pb" style="width:${Math.min(100,g.saved/(g.s||1)*100)}%"></i>`}${m==='x'?`<svg class="x${an}" viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="14" y1="14" x2="86" y2="86"/><line x1="86" y1="14" x2="14" y2="86"/></svg>`:m==='o'?`<svg class="x o${an}" viewBox="0 0 100 100" preserveAspectRatio="none"><ellipse cx="50" cy="50" rx="36" ry="36"/></svg>`:''}</div>`}).join('')}
+    <div class="ttt" id="ttt">${cells.map(g=>{const m=mk(g),an=newG.includes(g.k)||MO.anim===g.n?' anim':'';return`<div class="tc ${m?'done':''}" data-cell="${esc(g.n)}" role="button"><div class="e">${g.e}</div><div class="n">${esc(g.n)}</div><div class="s">${+g.s?mShort(g.s):g.inc?'в «Жизни»':'бесплатно'}</div>${m?'':`<i class="pb" style="width:${Math.min(100,g.saved/(g.s||1)*100)}%"></i>`}${m==='x'?`<svg class="x${an}" viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="14" y1="14" x2="86" y2="86"/><line x1="86" y1="14" x2="14" y2="86"/></svg>`:m==='o'?`<svg class="x o${an}" viewBox="0 0 100 100" preserveAspectRatio="none"><ellipse cx="50" cy="50" rx="36" ry="36"/></svg>`:''}</div>`}).join('')}
       <svg class="tttL" viewBox="0 0 3 3" preserveAspectRatio="none">${lines.map(lineXY).join('')}</svg></div>
     <div class="lines">Отмечено: <b class="g">${cells.filter(mk).length} из ${cells.length}</b> · линий: <b class="g">${lines.length}</b></div></div>
 
@@ -450,8 +450,8 @@ function moRender(){
     <div class="mm" style="margin-top:8px">ℹ️ Из ${mShort(plan)} прибыли на цели идёт ${c.me}% = <b class="g">${mShort(plan*me)}</b>, остальное — реклама (${c.grow}%) и подушка (${c.safe}%). Месячные суммы целей вместе: ${mShort(qSum)}${qSum>plan*me+1?` — чтобы закрывать их полностью, нужно ${mShort(qSum/me)} прибыли или поменять проценты в ⚙️`:' — план их закрывает полностью ✓'}${planAuto?' План считается сам из целей: поменяете суммы — поменяется и он.':''}</div></div></div>
 
   <div class="mo"><h3>🎯 Сколько продаж на каждую цель</h3><p class="mm" style="margin:-4px 0 6px">Деньги идут сверху вниз, в вашей очерёдности. Продажи — <b>или</b> одно, <b>или</b> другое.</p>
-    <div class="gl">${S.goals.map(g=>{const l=Math.max(0,g.s-g.saved),q=moSales(l,me);return`<div class="gi ${g.done?'done':''}"><span class="ge">${g.e}</span><div class="gt"><b>${esc(g.n)} · ${+g.s?mShort(g.s):'бесплатно'}</b><span class="mm">${g.w?esc(g.w):''}${g.q?(g.w?' · ':'')+'в месяц '+mShort(g.q):''}${g.after?' · только из остатка':''}${+g.pm?` · потом <b class="g">${mShort(g.pm)} в месяц</b>${S.bought(g.k)?' — уже в плане, заплачено '+mShort(S.paid[g.k]):' — добавится в план, когда цель будет достигнута'}`:''}</span>
-      <div class="mbar s"><i style="width:${Math.min(100,g.saved/(g.s||1)*100)}%"></i></div><span class="mm">${!+g.s?'Денег не нужно — нажмите на клетку, когда получится ✨':g.done?'✅ Накоплено!':`есть ${mShort(g.saved)} · осталось <b class="g">${mShort(l)}</b> ≈ ${q.pair} сборн.+перепл. · или ${q.set} сборников · или ${q.one} сказок`}</span></div></div>`}).join('')}</div></div>
+    <div class="gl">${S.goals.map(g=>{const l=Math.max(0,g.s-g.saved),q=moSales(l,me);return`<div class="gi ${g.done?'done':''}"><span class="ge">${g.e}</span><div class="gt"><b>${esc(g.n)} · ${+g.s?mShort(g.s):g.inc?'входит в «Жизнь»':'бесплатно'}</b><span class="mm">${g.w?esc(g.w):''}${g.q?(g.w?' · ':'')+'в месяц '+mShort(g.q):''}${g.after?' · только из остатка':''}${+g.pm?` · потом <b class="g">${mShort(g.pm)} в месяц</b>${S.bought(g.k)?' — уже в плане, заплачено '+mShort(S.paid[g.k]):' — добавится в план, когда цель будет достигнута'}`:''}</span>
+      <div class="mbar s"><i style="width:${Math.min(100,g.saved/(g.s||1)*100)}%"></i></div><span class="mm">${!+g.s?(g.inc?'Деньги — из «Жизни в Таразе или Астане». Нажмите на клетку, когда будет ✨':'Денег не нужно — нажмите на клетку, когда получится ✨'):g.done?'✅ Накоплено!':`есть ${mShort(g.saved)} · осталось <b class="g">${mShort(l)}</b> ≈ ${q.pair} сборн.+перепл. · или ${q.set} сборников · или ${q.one} сказок`}</span></div></div>`}).join('')}</div></div>
 
   <div class="mo"><h3>🧭 Куда ушли деньги</h3>
     <div class="moTabs">${['all',...months].slice(0,7).map(m=>`<button data-per="${m}" class="${m===per?'on':''}">${m==='all'?'Всё время':mName(m)}</button>`).join('')}</div>
@@ -504,9 +504,10 @@ function gEd(g,i){return`<div class="gEd" data-gi="${i}"><div class="two"><input
   <div class="two"><label class="mm">Сколько всего, ₸ (0 — бесплатно)<input data-f="s" type="number" value="${+g.s||0}"></label><label class="mm">В месяц, ₸ (0 — из лишнего)<input data-f="q" type="number" value="${+g.q||0}"></label></div>
   <label class="mm">После того как цель достигнута — платить каждый месяц, ₸ (кредит, рассрочка)<input data-f="pm" type="number" value="${+g.pm||0}"></label>
   <input data-f="w" value="${esc(g.w||'')}" placeholder="Когда: август 2027">
-  <label class="mm" style="display:flex;gap:6px;align-items:center"><input data-f="after" type="checkbox" style="width:20px;height:20px" ${g.after?'checked':''}> только из остатка (как машина)</label>
+  <label class="mm" style="display:flex;gap:6px;align-items:center"><input data-f="after" type="checkbox" style="width:20px;height:20px" ${g.after?'checked':''}> только из остатка</label>
+  <label class="mm" style="display:flex;gap:6px;align-items:center"><input data-f="inc" type="checkbox" style="width:20px;height:20px" ${g.inc?'checked':''}> входит в «Жизнь» (своих денег нет, отмечается нажатием)</label>
   <div class="btns" style="margin-top:4px"><button class="no small" type="button" data-mv="up" data-i="${i}">↑ выше</button><button class="no small" type="button" data-mv="down" data-i="${i}">↓ ниже</button><button class="no small" type="button" data-mv="x" data-i="${i}">Убрать</button></div></div>`}
-function readGoals(){return[...document.querySelectorAll('#gEds .gEd')].map(d=>{const v=f=>d.querySelector(`[data-f=${f}]`);return{e:v('e').value.trim()||'⭐',n:v('n').value.trim(),s:+v('s').value||0,q:+v('q').value||0,pm:+v('pm').value||0,w:v('w').value.trim(),after:v('after').checked||undefined}}).filter(g=>g.n)}
+function readGoals(){return[...document.querySelectorAll('#gEds .gEd')].map(d=>{const v=f=>d.querySelector(`[data-f=${f}]`);return{e:v('e').value.trim()||'⭐',n:v('n').value.trim(),s:+v('s').value||0,q:+v('q').value||0,pm:+v('pm').value||0,inc:v('inc').checked||undefined,w:v('w').value.trim(),after:v('after').checked||undefined}}).filter(g=>g.n)}
 function flowHTML(P){
   const parts=[['🤖 ИИ (текст и картинки)',P.ai,'#8fb3ff'],[MO_CAT.hard[0],P.man.hard,MO_CAT.hard[1]],[MO_CAT.sub[0],P.man.sub,MO_CAT.sub[1]],[MO_CAT.other[0],P.man.other,MO_CAT.other[1]],['🏛 Налог (отложить)',P.tax,'#ffb36b'],['📣 Реклама потрачено',Math.min(P.man.ads,P.grow),'#ff8fb1'],['🌱 Ещё можно на рекламу',Math.max(0,P.growLeft),'#ffc9d9'],['🛡 Подушка',P.safe,'#ff6f9f'],['🪙 В банку: жизнь и цели',P.me,'#ffd76a']];
   const tot=parts.reduce((a,x)=>a+Math.max(0,x[1]),0)||1;
