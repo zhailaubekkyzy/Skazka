@@ -197,20 +197,22 @@ def chords_section(t0, t1, prog, style, g=1.0):
         t += bar; i += 1
 
 D, F, Bb, C, A_, G = 50, 53, 46, 48, 45, 43
+WP = cues.get('warp') or [[0, 0], [DUR, DUR]]
+def V(t): return float(np.interp(t, [p[1] for p in WP], [p[0] for p in WP]))
 # A: загадочно
-add(mus, 0, pad([nn(38), nn(45), nn(50)], 9.6, .1))
-for k, m in enumerate([62, 65, 69, 68, 62, 65, 69, 70]): add(mus, .3 + k * 1.1, pluck(nn(m), .9, .5) * .06)
-chords_section(9.2, 27.4, [(D, 'm'), (Bb, 'M'), (F, 'M'), (C, 'M')], 'pluck', .8)
-chords_section(27.4, 43.6, [(F, 'M'), (C, 'M'), (D, 'm'), (Bb, 'M')], 'play', 1.0)
+add(mus, 0, pad([nn(38), nn(45), nn(50)], V(9.6), .1))
+for k, m in enumerate([62, 65, 69, 68, 62, 65, 69, 70]): add(mus, V(.3 + k * 1.1), pluck(nn(m), .9, .5) * .06)
+chords_section(V(9.2), V(27.4), [(D, 'm'), (Bb, 'M'), (F, 'M'), (C, 'M')], 'pluck', .8)
+chords_section(V(27.4), V(43.6), [(F, 'M'), (C, 'M'), (D, 'm'), (Bb, 'M')], 'play', 1.0)
 # D: дыхание — медитативно
-add(mus, 43.6, pad([nn(41), nn(57), nn(60), nn(65)], 6.0, .12))
+add(mus, V(43.6), pad([nn(41), nn(57), nn(60), nn(65)], V(49.6) - V(43.6), .12))
 for k, t in enumerate([43.6, 44.3, 45.4, 46.0, 47.1, 47.6]):
-    add(mus, t, bell(nn([77, 81, 77, 84, 81, 89][k]), 2.0, .05))
-chords_section(49.2, 63.2, [(F, 'M'), (C, 'M'), (D, 'm'), (Bb, 'M')], 'pluck', .9)
-chords_section(63.2, 85.0, [(Bb, 'M'), (F, 'M'), (C, 'M'), (D, 'm')], 'cel', 1.0)
-chords_section(85.0, 96.0, [(Bb, 'M'), (F, 'M'), (G, 'm'), (C, 'M')], 'pad', .8)
-chords_section(96.0, 112.4, [(F, 'M'), (D, 'm'), (Bb, 'M'), (C, 'M')], 'up', 1.0)
-add(mus, 112.4, pad([nn(41), nn(57), nn(60), nn(65), nn(69)], 4.6, .12))
+    add(mus, V(t), bell(nn([77, 81, 77, 84, 81, 89][k]), 2.0, .05))
+chords_section(V(49.2), V(63.2), [(F, 'M'), (C, 'M'), (D, 'm'), (Bb, 'M')], 'pluck', .9)
+chords_section(V(63.2), V(85.0), [(Bb, 'M'), (F, 'M'), (C, 'M'), (D, 'm')], 'cel', 1.0)
+chords_section(V(85.0), V(96.0), [(Bb, 'M'), (F, 'M'), (G, 'm'), (C, 'M')], 'pad', .8)
+chords_section(V(96.0), V(112.4), [(F, 'M'), (D, 'm'), (Bb, 'M'), (C, 'M')], 'up', 1.0)
+add(mus, V(112.4), pad([nn(41), nn(57), nn(60), nn(65), nn(69)], DUR - V(112.4) + .5, .12))
 mus = reverb(mus, 1.6, .3)
 fade = np.clip((DUR - np.arange(N) / SR) / 3.0, 0, 1); mus *= fade
 sfx = reverb(sfx, .7, .12)

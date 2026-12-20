@@ -101,7 +101,7 @@ let HT = null, RAWP = [];
 function buildHandTrack(nFrames) {
   const raw = [];
   DRY = true;
-  for (let f = 0; f < nFrames; f++) { setTime(f / FPS); PENS = []; worldFrame(); const pp = PENS.filter(q => q.kind !== 'none'); raw.push(pp.length ? pp[pp.length - 1] : null); }
+  for (let f = 0; f < nFrames; f++) { setTime(wt(f / FPS)); PENS = []; worldFrame(); const pp = PENS.filter(q => q.kind !== 'none'); raw.push(pp.length ? pp[pp.length - 1] : null); }
   DRY = false;
   RAWP = raw.map(r => r ? [Math.round(r.x), Math.round(r.y), r.kind] : null);
   HT = new Array(nFrames).fill(null);
@@ -125,7 +125,7 @@ function buildHandTrack(nFrames) {
 // ---------- субтитры ----------
 function drawSubs(t) {
   if (DRY) return;
-  let cur = null; for (const s of SUBT) if (t >= s[0] && t < s[1]) cur = s;
+  let cur = null; for (const s of SUBT_V) if (t >= s[0] && t < s[1]) cur = s;
   if (!cur) return;
   const k = eo(seg(t, cur[0], cur[0] + .18)), out = seg(t, cur[1] - .1, cur[1]);
   const txt = cur[2]; const size = 52;
@@ -170,7 +170,7 @@ function worldFrame() {
   drawSheet(ctx, cam.sheet, t, cam);
 }
 function frame(f) {
-  setTime(f / FPS); PENS = [];
+  setTime(wt(f / FPS)); PENS = [];
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
   worldFrame();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -181,5 +181,5 @@ function frame(f) {
     const ang = .78 + (h.x - 540) / 1080 * .22 + nz(T * 1.3) * .03;
     drawHand(ctx, h.x, h.y, ang, h.col || INK, h.lift, zz, h.kind);
   }
-  drawSubs(T);
+  drawSubs(f / FPS);
 }

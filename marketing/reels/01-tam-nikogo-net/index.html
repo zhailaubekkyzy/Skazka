@@ -7,10 +7,10 @@ window.init=async(noTrack)=>{
  await Promise.all([['cov','img/bb-cover-b.jpg'],['p1','img/bb-p1-b.jpg'],['p2','img/bb-p2-b.jpg'],['p3','img/bb-p3-b.jpg'],['p4','img/bb-p4-b.jpg'],
   ['st1','img/cartoon3d.jpg'],['st2','img/watercolor.jpg'],['st3','img/kz_felt.jpg'],['hand','img/hand.png'],['handsh','img/hand_shadow.png']].map(([k,s])=>loadImg(k,s)));
  makePaper();
- window.NF=Math.round(DUR*FPS);
+ window.NF=Math.round(DURV*FPS);
  const t0=performance.now(); if(!noTrack) buildHandTrack(NF); return {nf:NF, ms:performance.now()-t0};
 };
 window.go=async(f)=>{ if(!window.NF) await init(); frame(f); };
 window.jpg=(f)=>{ frame(f); return cv.toDataURL('image/jpeg',.93).slice(23); };
-window.cues=()=>({sfx:SFX, pens:RAWP, subs:SUBT, dur:DUR});
+window.cues=()=>({sfx:SFX.map(([t,ty,v])=>[vt(t),ty,v]), pens:RAWP, subs:SUBT_V, dur:DURV, warp:WARP});
 </script></body></html>
