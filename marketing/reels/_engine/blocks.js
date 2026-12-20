@@ -16,12 +16,12 @@ function writeLines(c, lines, x, y, lh, t0, t1, o) {
 }
 
 // ---------- концовка: «НАПИШИ «СЛОВО»», книга, Бубука, ребёнок, ценник, «бесплатно», «сохрани!» ----------
-// t0 — когда голос начинает говорить «напишите…». o: word, old, price, off (скидка %), cover (ключ IMG), gender,
+// t0 — когда голос начинает говорить «напишите…». o: word, off (скидка %), cover (ключ IMG; по умолчанию обложка по полу), gender ('girl'|'boy' — как в примере ролика),
 // free (строка 1), free2 (строка 2), slow (растянуть время, 1 = как в рилсе 1, ≈ 16 с до конца).
 // Звуки: ctaSfx(t0, o) — добавить в SFX один раз.
 const CTA_TAG = 'M 590 700 L 850 690 L 890 740 L 895 1060 L 550 1070 L 546 760 Z';
 function ctaEnding(c, t0, o = {}) {
-  o = Object.assign({ word: 'ИСТОРИЯ', old: '1990', price: '1590', off: 20, cover: 'cov', gender: 'boy', free: 'Первые страницы —', free2: 'БЕСПЛАТНО', slow: 1 }, o);
+  o = Object.assign({ word: 'ИСТОРИЯ', off: 20, gender: 'boy', free: 'Первые страницы —', free2: 'БЕСПЛАТНО', slow: 1 }, o);
   const t = T, q = x => t0 + x * o.slow, AA = (a, b) => A(q(a), q(b));
   write(c, 'НАПИШИ', 480, 300, AA(.2, 1), { size: 88 });
   const oS = { size: 168, col: VIO }; const wS = Math.min(760, measure(c, '«' + o.word + '»', oS));
@@ -43,28 +43,21 @@ function ctaEnding(c, t0, o = {}) {
     if (!DRY) {
       c.fillStyle = '#efe8da'; c.fillRect(-164, -176, 352, 362); c.strokeStyle = '#c8bca5'; c.lineWidth = 1.5; for (let i = 0; i < 6; i++) { c.beginPath(); c.moveTo(-160, 178 + i * 2); c.lineTo(186, 176 + i * 2); c.stroke(); }
       c.fillStyle = '#4b2a86'; c.beginPath(); c.roundRect(-182, -190, 356, 368, 12); c.fill();
-      if (IMG[o.cover]) c.drawImage(IMG[o.cover], -166, -160, 324, 324);
+      const cv = IMG[o.cover || (o.gender === 'girl' ? 'covg' : 'covb')]; if (cv) c.drawImage(cv, -166, -160, 324, 324);
       c.fillStyle = 'rgba(255,255,255,.12)'; c.fillRect(-182, -190, 16, 368);
     }
     c.restore();
   }
   if (t > q(4.6)) { const k = popK(q(4.6)); const ks = .56 * clamp(k.s, 0, 1.2); drawKid(c, 100, 935, ks, { pose: 'stand', mood: 'happy', look: [.6, -.3], alpha: k.a }); if (o.gender === 'girl') kidExtras(c, 100, 935, ks, { girl: true, alpha: k.a }); }
-  // ценник
-  if (o.price) {
+  // ярлык скидки: цены в рублях/тенге НЕ показываем (правило Томирис 20.12.2026) — только «СКИДКА −N%»
+  if (o.off) {
     fill(c, CTA_TAG, AA(8.3, 8.75) >= 1 ? 1 : 0, { col: '#FFF1BF', gap: 20, hand: false, normal: true, alpha: 1 });
     stroke(c, CTA_TAG + ' M 865 728 C 855 716 872 708 876 722 C 880 734 864 740 862 730', AA(8.3, 8.75), { w: 6 });
-    if (o.old) {
-      const r1 = write(c, o.old, 700, 836, AA(8.8, 9.3), { size: 76, col: '#7d7770' }); if (r1) tenge(c, r1.x1 + 14, 836, 58, AA(9.25, 9.4), '#7d7770');
-      stroke(c, 'M 600 818 L 840 836', AA(9.5, 9.8), { col: RED, w: 9 });
-    }
-    const r2 = write(c, o.price, 680, 985, AA(9.9, 10.55), { size: 108, col: RED }); if (r2) tenge(c, r2.x1 + 18, 990, 92, AA(10.5, 10.75), RED);
-    if (o.off && t > q(8.75)) { // штамп скидки
-      const k = popK(q(8.75), .25), sc = lerp(1.6, 1, clamp(k.s, 0, 1));
-      c.save(); c.translate(745, 672); c.rotate(.1); c.scale(sc, sc); c.globalAlpha = k.a * .9;
-      if (!DRY) { c.strokeStyle = RED; c.lineWidth = 6; c.beginPath(); c.roundRect(-150, -44, 300, 88, 14); c.stroke(); c.lineWidth = 2.5; c.beginPath(); c.roundRect(-140, -34, 280, 68, 10); c.stroke(); }
-      write(c, 'СКИДКА ' + o.off + '%', 0, 13, 1, { size: 40, col: RED, hand: false });
-      c.restore();
-    }
+    write(c, 'СКИДКА', 718, 835, AA(8.8, 9.4), { size: 70 });
+    const kk = popK(q(9.6), .4);
+    if (kk.k > 0) { c.save(); c.translate(718, 960); c.rotate(-.06); c.scale(kk.s, kk.s); c.globalAlpha = kk.a; write(c, '−' + o.off + '%', 0, 0, 1, { size: 150, col: RED, hand: false }); c.restore(); }
+    circleAround(c, 718, 925, 150, 70, AA(10.2, 10.6), { col: RED, w: 6, seed: 4 });
+    write(c, 'по промокоду', 718, 1040, AA(10.6, 11.2), { font: 'note', size: 32, col: '#4a4453' });
   }
   // «первые страницы — бесплатно»
   const oF = { size: 86, col: '#C0262D' }; const wF = measure(c, o.free2, oF);
@@ -81,7 +74,7 @@ function ctaEnding(c, t0, o = {}) {
 function ctaSfx(t0, o = {}) {
   const s = o.slow || 1, q = x => t0 + x * s;
   sfx(q(.2), 'pencil'); sfx(q(1.1), 'magic'); sfx(q(2.4), 'whoosh', .6); sfx(q(3.4), 'chime', .7); sfx(q(3.7), 'thump');
-  sfx(q(4.6), 'pop'); sfx(q(5), 'giggle', .6); sfx(q(6.5), 'chime'); if (o.price !== '') { sfx(q(8.3), 'tape'); sfx(q(8.75), 'stamp'); sfx(q(9.5), 'scratch'); sfx(q(9.9), 'pop'); }
+  sfx(q(4.6), 'pop'); sfx(q(5), 'giggle', .6); sfx(q(6.5), 'chime'); if (o.off !== 0) { sfx(q(8.3), 'tape'); sfx(q(9.6), 'stamp'); sfx(q(10.2), 'scratch', .6); }
   sfx(q(12.2), 'pop', .7); sfx(q(15.4), 'finale');
 }
 

@@ -5,7 +5,7 @@
 <script>
 window.init=async(noTrack)=>{
  for(const f of ["700 40px Caveat","40px Pangolin","40px Neucha","40px 'PT Mono'"]) await document.fonts.load(f,'Аб1₸«»—…');
- const base=[['hand','../_engine/img/hand.png'],['handsh','../_engine/img/hand_shadow.png']];
+ const base=[['hand','../_engine/img/hand.png'],['handsh','../_engine/img/hand_shadow.png'],['covg','../_engine/img/bb-cover-g.jpg'],['covb','../_engine/img/bb-cover-b.jpg']];
  await Promise.all(base.concat(typeof ASSETS!=='undefined'?ASSETS:[]).map(([k,s])=>loadImg(k,s)));
  makePaper();
  window.NF=Math.round(DURV*FPS);
