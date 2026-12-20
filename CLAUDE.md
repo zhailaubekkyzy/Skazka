@@ -35,6 +35,7 @@
 - **Supabase:** проект `uiyfgfltxnbquhhnltzg` («mama-ya-v-skazke», Франкфурт eu-central-1, бесплатный, только для сказки; создан 16.12.2026). Схема целиком: `supabase/schema.sql`. Старый проект `bcaipxnztlusjpppkhpj` («SmartFlow's Project», Австралия) на паузе, Томирис удаляет его сама; старые SQL-файлы в `supabase/` — история.
 - **Регион серверной функции:** Франкфурт (`vercel.json` → `regions: ["fra1"]`), рядом с базой.
 - **Старая версия в Claude (артефакт):** https://claude.ai/artifact/YSJxW7QJkbHKw2G3C16WtS — устарела, источник правды теперь этот репозиторий.
+- **Антикризисный план (что делать, если что-то сломалось, готовые ответы мамам):** `docs/crisis-plan.md`
 - **Что сделано и что дальше (передача между сессиями):** `docs/next-session.md` — читать в начале новой сессии.
 - **Методичка (мозг сервиса):** `docs/methodology.md` (копия Claude Doc https://claude.ai/artifact/Fcrad3Bk2y9NFj4TnB7fWH)
 - **История решений и бэклог:** `docs/decisions.md`, `docs/backlog.md`
