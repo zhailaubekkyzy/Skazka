@@ -95,7 +95,11 @@ input{width:100%;font:600 18px Nunito,system-ui,sans-serif;padding:12px 14px;bor
 .tc svg.x.anim line{stroke-dasharray:150;stroke-dashoffset:150;animation:xdraw .5s ease-out forwards}.tc svg.x.anim line+line{animation-delay:.45s}
 @keyframes xdraw{to{stroke-dashoffset:0}}
 .tttL{position:absolute;inset:0;pointer-events:none}
-.tttL line{stroke:#fff6c8;stroke-width:.07;stroke-linecap:round;filter:drop-shadow(0 0 .08px #ffd76a)}
+.tttL line{stroke:#ff2d55;stroke-width:9px;vector-effect:non-scaling-stroke;stroke-linecap:round;filter:drop-shadow(0 0 6px rgba(255,45,85,.9));stroke-dasharray:2000;animation:ldraw .7s ease-out}
+@keyframes ldraw{from{stroke-dashoffset:2000}to{stroke-dashoffset:0}}
+.tc[data-cell]{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s}.tc[data-cell]:active{transform:scale(.95)}
+.tc svg.x.o ellipse{fill:none;stroke:#8fd3ff;stroke-width:9;filter:drop-shadow(0 0 4px rgba(143,211,255,.9));vector-effect:non-scaling-stroke}
+.tc svg.x.o.anim ellipse{stroke-dasharray:400;stroke-dashoffset:400;animation:xdraw .6s ease-out forwards}
 .lines{margin-top:8px;font-size:14px;color:#cfd6f6}
 .flow{display:flex;height:22px;border-radius:999px;overflow:hidden;margin:8px 0 10px;background:rgba(255,255,255,.08)}
 .flow i{display:block;height:100%}
@@ -411,14 +415,17 @@ function moRender(){
   const qSum=G.filter(g=>!g.after).reduce((a,g)=>a+(+g.q||0),0);
   let seen={};try{seen=JSON.parse(localStorage.getItem('skz-mo-seen3')||'{}')}catch(e){}
   const cells=S.goals.slice(0,9),doneG=cells.filter(g=>g.done).map(g=>g.k),newG=doneG.filter(k=>!(seen.g||[]).includes(k));
-  const lines=LINES.filter(L=>L.every(i=>cells[i]&&cells[i].done));
+  // Отметка в клетке: то, что поставила сама Томирис (нажатием: ✕ → ◯ → пусто), иначе ✕, если цель накоплена.
+  const marks=c.marks||{},mk=g=>marks[g.n]==='none'?'':marks[g.n]||(g.done?'x':'');
+  const lines=LINES.filter(L=>L.every(i=>cells[i])&&mk(cells[L[0]])&&L.every(i=>mk(cells[i])===mk(cells[L[0]])));
+  const lineKey=lines.map(L=>L.join('')).join(','),newLine=seen.L!=null&&lines.some(L=>!(seen.L||'').split(',').includes(L.join('')));
   const tot=S.saved.reduce((a,x)=>a+x,0),allLeft=Math.max(0,S.total-S.jar);
   const lineXY=L=>{const p=i=>[(i%3)+.5,Math.floor(i/3)+.5],a=p(L[0]),b=p(L[2]);return`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`};
   el.innerHTML=`
-  <div class="mo"><h3>❌⭕ Мои цели</h3><p class="mm" style="margin:-4px 0 10px">Цель накоплена — клетка зачёркивается. Три в ряд — линия светится!</p>
-    <div class="ttt" id="ttt">${cells.map(g=>`<div class="tc ${g.done?'done':''}"><div class="e">${g.e}</div><div class="n">${esc(g.n)}</div><div class="s">${mShort(g.s)}</div>${g.done?'':`<i class="pb" style="width:${Math.min(100,g.saved/(g.s||1)*100)}%"></i>`}${g.done?`<svg class="x ${newG.includes(g.k)?'anim':''}" viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="14" y1="14" x2="86" y2="86"/><line x1="86" y1="14" x2="14" y2="86"/></svg>`:''}</div>`).join('')}
+  <div class="mo"><h3>❌⭕ Мои цели</h3><p class="mm" style="margin:-4px 0 10px">Нажмите на клетку: ✕, ещё раз — ◯, ещё раз — пусто. Накопленная цель зачёркивается сама. Три одинаковых в ряд — красная линия!</p>
+    <div class="ttt" id="ttt">${cells.map(g=>{const m=mk(g),an=newG.includes(g.k)||MO.anim===g.n?' anim':'';return`<div class="tc ${m?'done':''}" data-cell="${esc(g.n)}" role="button"><div class="e">${g.e}</div><div class="n">${esc(g.n)}</div><div class="s">${mShort(g.s)}</div>${m?'':`<i class="pb" style="width:${Math.min(100,g.saved/(g.s||1)*100)}%"></i>`}${m==='x'?`<svg class="x${an}" viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="14" y1="14" x2="86" y2="86"/><line x1="86" y1="14" x2="14" y2="86"/></svg>`:m==='o'?`<svg class="x o${an}" viewBox="0 0 100 100" preserveAspectRatio="none"><ellipse cx="50" cy="50" rx="36" ry="36"/></svg>`:''}</div>`}).join('')}
       <svg class="tttL" viewBox="0 0 3 3" preserveAspectRatio="none">${lines.map(lineXY).join('')}</svg></div>
-    <div class="lines">Зачёркнуто: <b class="g">${doneG.length} из ${cells.length}</b> · линий: <b class="g">${lines.length}</b></div></div>
+    <div class="lines">Отмечено: <b class="g">${cells.filter(mk).length} из ${cells.length}</b> · линий: <b class="g">${lines.length}</b></div></div>
 
   <div class="mo"><div class="jarBox">${jarSVG(S)}<div class="jarSide">
     <div class="mm">В банке на все цели</div><div class="big">${mShort(S.jar)}</div>
@@ -466,6 +473,10 @@ function moRender(){
     <button class="no small" id="gAdd" type="button" style="margin-top:6px">+ Добавить цель</button>
     <button class="gold" id="moCfg" type="button">Сохранить</button><p class="msg" id="cfgMsg"></p></details></div>`;
   el.querySelectorAll('[data-per]').forEach(b=>b.onclick=()=>{MO.per=b.dataset.per;moRender()});
+  el.querySelectorAll('[data-cell]').forEach(d=>d.onclick=async()=>{const n=d.dataset.cell,g=cells.find(x=>x.n===n),cur=mk(g),nx=cur===''?'x':cur==='x'?'o':'';
+    const m={...(c.marks||{})};if(nx===''&&g.done)m[n]='none';else if(nx)m[n]=nx;else delete m[n];
+    c.marks=m;MO.anim=nx?n:'';chime(false);moRender();MO.anim='';
+    try{await rpc('skazka_admin_money_cfg',{p_key:KEY,p_cfg:c})}catch(e){toast('Не сохранилось — проверьте интернет')}});
   $('moAdd').onclick=async()=>{const m=$('moMsg'),a=Math.round(+$('moSum').value);m.style.color='';if(!(a>0))return m.textContent='Впишите сумму.';
     $('moAdd').disabled=true;try{const r=await rpc('skazka_admin_money_add',{p_key:KEY,p_cat:$('moCat').value,p_amount:a,p_note:$('moNote').value,p_day:$('moDay').value||null});if(r.status!=='ok')throw 0;await moneyInit();const mm=$('moMsg');if(mm){mm.style.color='#7fd1a1';mm.textContent='Записано ✓'}}
     catch(e){m.textContent='Не получилось. Проверьте интернет.';$('moAdd').disabled=false}};
@@ -474,14 +485,15 @@ function moRender(){
     if(d==='x'){if(!confirm('Убрать эту цель?'))return;gs.splice(i,1)}else{const j=i+(d==='up'?-1:1);if(j<0||j>=gs.length)return;[gs[i],gs[j]]=[gs[j],gs[i]]}
     $('gEds').innerHTML=gs.map((g,k)=>gEd(g,k)).join('')};
   $('gAdd').onclick=()=>{const gs=readGoals();gs.push({e:'⭐',n:'Новая цель',w:'',s:1000000,q:0});$('gEds').innerHTML=gs.map((g,k)=>gEd(g,k)).join('')};
-  $('moCfg').onclick=async()=>{const m=$('cfgMsg'),n=v=>+v||0,cfg={v:3,plan:n($('cPlan').value),planFrom:$('cPlanF').value||'2027-03',tax:n($('cTax').value),grow:n($('cGrow').value),safe:n($('cSafe').value),me:n($('cMe').value),already:n($('cAl').value),safeAlready:n($('cSa').value),start:$('cStart').value||'2027-01',goals:readGoals()};
+  $('moCfg').onclick=async()=>{const m=$('cfgMsg'),n=v=>+v||0,cfg={v:3,marks:c.marks||{},plan:n($('cPlan').value),planFrom:$('cPlanF').value||'2027-03',tax:n($('cTax').value),grow:n($('cGrow').value),safe:n($('cSafe').value),me:n($('cMe').value),already:n($('cAl').value),safeAlready:n($('cSa').value),start:$('cStart').value||'2027-01',goals:readGoals()};
     m.style.color='';if(cfg.grow+cfg.safe+cfg.me!==100)return m.textContent=`Проценты в сумме должны давать 100 (сейчас ${cfg.grow+cfg.safe+cfg.me}).`;
     try{const r=await rpc('skazka_admin_money_cfg',{p_key:KEY,p_cfg:cfg});if(r.status!=='ok')throw 0;MO.cfg=cfg;moRender();const d=el.querySelector('#cfgMsg');d.closest('details').open=true;d.style.color='#7fd1a1';d.textContent='Сохранено ✓'}catch(e){m.textContent='Не получилось. Проверьте интернет.'}};
   if($('tMoney').hidden)return; // праздник — только когда вкладка открыта
   // игра: монетки, если деньги на цели выросли; салют и звук, если цель зачёркнута
   if(seen.tot!=null&&tot>seen.tot+1)coinRain(Math.min(24,4+Math.round((tot-seen.tot)/50000)),'+'+mShort(tot-seen.tot)+' на цели!');
   if(seen.tot!=null&&newG.length){setTimeout(()=>{confetti();chime(true);toast('Цель достигнута: '+G[newG[0]].e+' '+G[newG[0]].n+' ✨')},1300)}
-  try{localStorage.setItem('skz-mo-seen3',JSON.stringify({tot,g:doneG}))}catch(e){}
+  if(newLine)setTimeout(()=>{confetti();chime(true);toast('Три в ряд! 🎉')},700);
+  try{localStorage.setItem('skz-mo-seen3',JSON.stringify({tot,g:doneG,L:lineKey}))}catch(e){}
 }
 function gEd(g,i){return`<div class="gEd" data-gi="${i}"><div class="two"><input data-f="e" value="${esc(g.e)}" style="flex:0 0 58px;text-align:center"><input data-f="n" value="${esc(g.n)}"></div>
   <div class="two"><label class="mm">Сколько всего, ₸<input data-f="s" type="number" value="${+g.s||0}"></label><label class="mm">В месяц, ₸ (0 — из лишнего)<input data-f="q" type="number" value="${+g.q||0}"></label></div>
