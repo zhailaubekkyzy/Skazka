@@ -31,6 +31,7 @@ function G2(c) {
   drawNotebook(c, 260, 860, .9, A(5.6, 8), { title: 'Дневник', lines: ['Сегодня я', 'не боялся!'] });
   drawCrystal(c, 760, 820, 1, A(6, 7.4));
   drawBridge(c, 120, 900, 1260, A(6.5, 8.5));
+  drawBunny(c, 150, 1230, .8, { p: A(7.2, 8), mood: 'happy' });
   thought(c, 760, 1180, 260, 170, A(7, 7.8), { tail: [640, 1300], draw: cc => star(cc, 0, 0, 40, 1, { hand: false }) });
 }
 function G3(c) {

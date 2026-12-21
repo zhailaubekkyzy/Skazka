@@ -2,7 +2,7 @@
 // Время везде — по голосу (секунды от начала записи). Сцены пишутся сразу в этом времени, поэтому WARP — прямая линия.
 // Готовые детали: engine.js (stroke, fill, write, arrow, dotted, star, heart, sparkle, photo, card, tape, hilite, tenge…),
 // chars.js (drawKid, drawMom, drawBubuka, drawMonster), chars2.js (drawDad, drawBaby, kidExtras — девочка/рюкзак, drawBird, drawNest,
-// drawHedgehog, drawSun, drawPhone, drawTV, drawNotebook, drawBridge, drawCrystal, thought), blocks.js (ctaEnding — концовка с ценником,
+// drawHedgehog, drawBunny, drawSun, drawPhone, drawTV, drawNotebook, drawBridge, drawCrystal, thought), blocks.js (ctaEnding — концовка с ценником,
 // beforeAfter, checklist, scaleBar, compareBars, quoteCard, callout). Все сразу видно в ../_gallery (витрина).
 // Полный пример рилса — ../01-tam-nikogo-net/scenes.js. Время слов голоса (WORDS) лежит в words.js — его пишет voice.py.
 

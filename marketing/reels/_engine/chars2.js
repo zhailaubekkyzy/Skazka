@@ -179,6 +179,30 @@ function drawHedgehog(c, x, y, s, o = {}) {
   c.restore();
 }
 
+// ---------- ЗАЙЧИК (любимая игрушка) ----------
+// o: p, mood ('happy' | 'sleep'), look, col, alpha
+const BUN = {
+  earL: 'M -26 -44 C -46 -110 -34 -150 -18 -146 C -2 -142 -4 -90 -10 -48', earR: 'M 26 -44 C 46 -110 34 -150 18 -146 C 2 -142 4 -90 10 -48',
+  earLi: 'M -22 -56 C -34 -100 -28 -132 -20 -130 C -12 -128 -12 -96 -14 -60', earRi: 'M 22 -56 C 34 -100 28 -132 20 -130 C 12 -128 12 -96 14 -60',
+  head: 'M -50 0 C -54 -40 -24 -58 2 -56 C 30 -56 56 -38 52 2 C 50 34 26 48 0 48 C -28 48 -48 32 -50 0',
+  body: 'M -36 44 C -64 60 -66 120 -50 140 C -24 156 24 156 50 140 C 66 120 64 60 36 44',
+  paws: 'M -48 140 C -66 150 -60 166 -36 162 M 48 140 C 66 150 60 166 36 162 M -40 70 C -60 84 -58 104 -42 106 M 40 70 C 60 84 58 104 42 106',
+};
+function drawBunny(c, x, y, s, o = {}) {
+  figure(c, x, y, s, o, (lid, look, mood) => [
+    { d: BUN.body, o: { w: 5, bleed: true } }, { d: BUN.paws, o: { w: 4.5 } },
+    { d: BUN.earL, o: { w: 5 } }, { d: BUN.earR, o: { w: 5 } }, { d: BUN.head, o: { w: 5.5, bleed: true } },
+    { d: BUN.earLi + ' ' + BUN.earRi, f: true, o: { col: PINK, gap: 6 }, w: 40 },
+    { fn: q => { if (DRY || q <= 0) return; c.save(); c.globalAlpha *= q;
+      if (mood === 'sleep') { eye(c, -18, -6, 9, 10, 6, look, 1); eye(c, 18, -6, 9, 10, 6, look, 1); } else { eye(c, -18, -8, 9, 11, 6, look, lid); eye(c, 18, -8, 9, 11, 6, look, lid); }
+      c.fillStyle = PINK; c.strokeStyle = INK; c.lineWidth = 3; c.beginPath(); c.ellipse(0, 10, 7, 5, 0, 0, 7); c.fill(); c.stroke();
+      c.beginPath(); c.moveTo(0, 15); c.lineTo(0, 22); c.arc(-7, 22, 7, 0, Math.PI * .9); c.moveTo(0, 22); c.arc(7, 22, 7, Math.PI, Math.PI * .1, true); c.stroke();
+      cheeks(c, -32, 32, 14, 8, .55); c.restore(); }, w: 80 },
+    { d: BUN.head + ' Z', f: true, o: { col: o.col || '#F4EEE6', gap: 10 }, w: 100 },
+    { d: BUN.body + ' Z', f: true, o: { col: o.col || '#F4EEE6', gap: 11 }, w: 100 },
+  ]);
+}
+
 // ---------- ПРЕДМЕТЫ ----------
 // солнце с лучами, которые медленно вращаются; o.face — улыбка
 function drawSun(c, x, y, r, p, o = {}) {
