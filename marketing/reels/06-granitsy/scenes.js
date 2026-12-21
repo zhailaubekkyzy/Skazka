@@ -2,7 +2,7 @@
 // Хук: «Самая вежливая просьба учит ребёнка молчать, когда ему неприятно» → «Обними тётю / поцелуй бабушку» →
 // ребёнок запоминает правило «моё «не хочу» не считается» → без мамы: щекотка до слёз, незнакомый в магазине →
 // три правила → 4-летке нужна история → зайчонок: «нет», к маме, мама гордится, помахать / дать пять →
-// сайт (скриншоты Томирис) → книжка → много вечеров → садик (картинка Томирис) → CTA «перешли в семейный чат».
+// сайт (скриншоты Томирис) → книжка → много вечеров → в жизни: «Нет, не хочу. Давай пять!» → CTA «перешли в семейный чат».
 // С этого рилса — фирменные цвета логотипа (brandTheme): ночной синий, золото, розовый.
 brandTheme();
 
@@ -11,7 +11,7 @@ const SPEED = { hide: 87.5 };
 
 const ASSETS = [['covg', '../_engine/img/bb-cover-g.jpg'], ['p1', '../_engine/img/bb-p4-g.jpg'],
   ['logo', 'img/logo.jpg'], ['s1', 'img/site-step1.png'], ['s2', 'img/site-step2.png'], ['s4', 'img/site-styles.png'],
-  ['home', 'img/site-home.png'], ['magic', 'img/magic-book.jpg'], ['kinder', 'img/kinder.jpg']];
+  ['home', 'img/site-home.png'], ['magic', 'img/magic-book.jpg']];
 
 const DURV = 102.6;
 const DUR = DURV;
@@ -354,16 +354,20 @@ function S10(c) {
   for (let i = 0; i < 7; i++) { const a = 79.3 + i * .33; if (t < a) continue; const k = popK(a); c.save(); c.translate(180 + i * 120, 420); c.scale(k.s, k.s); c.globalAlpha *= k.a;
     if (!DRY) { c.fillStyle = NAVY; c.beginPath(); c.arc(0, 0, 44, 0, 7); c.fill(); c.fillStyle = GOLD; c.beginPath(); c.arc(-4, 0, 26, 0, 7); c.fill(); c.fillStyle = NAVY; c.beginPath(); c.arc(8, -6, 22, 0, 7); c.fill(); }
     c.restore(); }
-  // в жизни: садик
-  photo(c, IMG.kinder, 470, 830, 400, 533, -.03, A(82.14, 82.8), { border: 14, bottom: 70, cap: 'книжка — даже в твёрдом переплёте', capSize: 28 });
-  if (t > 83.88) write(c, 'в жизни', 840, 620, A(83.44, 84.0), { font: 'note', size: 44, col: COR });
-  if (t > 85.84) bubble(c, 770, 860, 280, 230, 640, 780, 1, cc => {
+  // в жизни: девочка сама отвечает тёте (картинку садика с книгой — только когда в голосе переплёт / печатная книга)
+  write(c, 'в жизни', 230, 540, A(82.14, 82.9), { font: 'note', size: 48, col: COR });
+  girl(c, 320, 720, .95, { p: A(82.6, 83.2), mood: t > 86.6 ? 'happy' : 'neutral', look: [.6, -.1] });
+  drawMom(c, 820, 700, .9, { p: A(83.44, 84.0), mood: 'calm', look: [-.6, .1] });
+  if (t > 84.68) arrow(c, 'M 720 860 C 640 840 560 850 470 880', A(84.68, 85.2), { w: 6, col: '#8d8796' });
+  if (t > 85.84) bubble(c, 560, 620, 310, 210, 400, 740, 1, cc => {
     write(cc, '«Нет,', 0, -54, A(86.0, 86.3), { size: 46, col: RED, hand: false });
     write(cc, 'не хочу.', 0, 0, A(86.3, 86.6), { size: 46, hand: false });
-    write(cc, 'Давай пять!»', 0, 54, A(86.6, 87.0), { size: 40, col: VIO, hand: false });
+    write(cc, 'Давай пять!»', 0, 54, A(86.6, 87.0), { size: 42, col: VIO, hand: false });
   }, { t0: 85.84 });
+  palm(c, 470, 930, .55, A(86.6, 86.9), { col: '#FFD9A8' });
+  if (t > 86.9) for (let i = 0; i < 5; i++) sparkle(c, 470 + Math.cos(i * 1.3 + t * 2) * 80, 930 + Math.sin(i * 2 + t * 2) * 70, 8 + 4 * Math.sin(t * 6 + i), .9, YEL);
 }
-sfx(78.02, 'pencil', .5); for (let i = 0; i < 7; i++) sfx(79.3 + i * .33, 'pop', .45); sfx(82.14, 'paper'); sfx(83.44, 'pencil', .4); sfx(85.84, 'chime');
+sfx(78.02, 'pencil', .5); for (let i = 0; i < 7; i++) sfx(79.3 + i * .33, 'pop', .45); sfx(82.6, 'pop'); sfx(83.44, 'pop'); sfx(84.68, 'dun', .4); sfx(85.84, 'chime'); sfx(86.6, 'pop');
 
 function S11(c) { ctaEnding(c, CTA0, { word: 'ИСТОРИЯ', gender: HERO.gender, slow: .9, share: 'в семейный чат!' }); }
 ctaSfx(CTA0, { slow: .9, share: true });
