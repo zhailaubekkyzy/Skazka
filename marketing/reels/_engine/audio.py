@@ -184,6 +184,12 @@ def S(type_, v):
     if type_ == 'grow':  # столбик/шкала растёт
         n = int(.9 * SR); t = np.arange(n) / SR
         return np.sin(2 * np.pi * np.cumsum(300 + 500 * t / .9) / SR) * env_adsr(n, a=.05, d=.6, s=.3, r=.15) * .07 * v
+    if type_ == 'rewind':  # перемотка кассеты: быстрое «вжжж» с дрожью и щелчок остановки
+        n = int(1.3 * SR); t = np.arange(n) / SR
+        f = 700 + 900 * t / 1.3 + 120 * np.sin(2 * np.pi * 11 * t)
+        y = np.sin(2 * np.pi * np.cumsum(f) / SR) * .05 + bandnoise(n, 1500, 7000) * .07
+        y *= env_adsr(n, a=.03, d=.2, s=.9, r=.08); y = np.concatenate([y, np.zeros(int(.2 * SR))])
+        add(y, 1.3, tone(180, .08, decay=.03) * .3); return y * v
     return np.zeros(10)
 
 for t, ty, v in cues['sfx']:
