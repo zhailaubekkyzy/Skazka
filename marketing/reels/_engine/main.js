@@ -159,14 +159,14 @@ function drawSubs(t) {
     if (tt < .25) { px = -bw / 2 + bw * tt * 4; py = -bh / 2; } else if (tt < .5) { px = bw / 2; py = -bh / 2 + bh * (tt - .25) * 4; } else if (tt < .75) { px = bw / 2 - bw * (tt - .5) * 4; py = bh / 2; } else { px = -bw / 2; py = bh / 2 - bh * (tt - .75) * 4; }
     ctx.lineTo(px + nz(sd + i) * 3, py + nz(sd + 30 + i) * 3); }
   ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = 'rgba(123,75,201,.35)'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.strokeStyle = SUB_EDGE; ctx.lineWidth = SUB_EDGE.endsWith('.35)') ? 2 : 3; ctx.stroke();
   ctx.textBaseline = 'middle'; let wi = 0; const sp = ctx.measureText(' ').width; const A0 = ctx.globalAlpha;
   lines.forEach((l, li) => {
     const y = -bh / 2 + 15 + lh * (li + .5); let x = -mw(lineStr(l)) / 2;
     for (const w of l) {
       const hl = /\*/.test(w); const ww = w.replace(/\*/g, ''); const wd = ctx.measureText(ww).width;
       const kw = KIN ? seg(t, wt0[wi], wt0[wi] + .16) : 1; const pk = KIN ? seg(t, wt0[wi], wt0[wi] + .3) : 1;
-      if (hl && kw > 0) { const sw = eo(seg(t, wt0[wi] + .05, wt0[wi] + .4)); ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = 'rgba(255,201,40,.8)'; ctx.fillRect(x - 5, y - size * .3, (wd + 10) * sw, size * .64); ctx.restore(); }
+      if (hl && kw > 0) { const sw = eo(seg(t, wt0[wi] + .05, wt0[wi] + .4)); ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = SUB_HL; ctx.fillRect(x - 5, y - size * .3, (wd + 10) * sw, size * .64); ctx.restore(); }
       const sc = KIN ? 1 + (hl ? .12 : .06) * Math.sin(Math.PI * pk) * (1 - pk * .3) : 1;
       ctx.save(); ctx.translate(x + wd / 2, y + 2 - (KIN ? (1 - eo(kw)) * 8 : 0)); ctx.scale(sc, sc);
       ctx.globalAlpha = A0 * (.22 + .78 * kw); ctx.fillStyle = kw < 1 && kw <= 0 ? '#8d8796' : INK;

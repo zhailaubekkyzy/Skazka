@@ -68,7 +68,7 @@ function ctaEnding(c, t0, o = {}) {
     write(c, 'в директ', 718, 1040, AA(10.6, 11.2), { font: 'note', size: 34, col: '#4a4453' });
   }
   // «первые страницы — бесплатно»
-  const oF = { size: 86, col: '#C0262D' }; const wF = measure(c, o.free2, oF);
+  const oF = { size: 86, col: FREE_COL }; const wF = measure(c, o.free2, oF);
   hilite(c, 480 - wF / 2 - 10, 480 + wF / 2 + 10, 1262, 40, AA(7.55, 8), YEL, { alpha: .42 });
   write(c, o.free, 480, 1180, AA(5.1, 6.4), { size: 60 });
   write(c, o.free2, 480, 1276, AA(6.5, 7.5), oF);
