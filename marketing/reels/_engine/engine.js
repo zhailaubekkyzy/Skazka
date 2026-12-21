@@ -143,7 +143,7 @@ function write(c, str, x, y, p, o = {}) {
   const x0 = o.align === 'left' ? x : o.align === 'right' ? x - tw : x - tw / 2;
   const nShow = p * chars.length; let cx = x0, tipx = null; const sd = strSeed(str) + (o.seed || 0);
   if (o.mul) c.globalCompositeOperation = 'multiply';
-  c.globalAlpha = o.alpha ?? 1;
+  const GA = c.globalAlpha * (o.alpha ?? 1); c.globalAlpha = GA; // учитывает прозрачность группы (плавное исчезновение сцены)
   for (let i = 0; i < chars.length && i < nShow; i++) {
     const part = Math.min(1, nShow - i);
     const jr = nz(sd + i * 1.7) * (o.jit ?? .05) + nz(BOIL * 3.1 + i) * .008;
@@ -154,7 +154,7 @@ function write(c, str, x, y, p, o = {}) {
       if (part < 1) { c.beginPath(); c.rect(-ws[i] / 2 - 3, -size * 1.1, ws[i] * part + 3, size * 1.7); c.clip(); }
       if (o.stroke) { c.lineJoin = 'round'; c.strokeStyle = o.stroke; c.lineWidth = o.strokeW || size * .12; c.strokeText(chars[i], -ws[i] / 2, 0); }
       c.fillStyle = o.col || INK; c.fillText(chars[i], -ws[i] / 2, 0);
-      if (o.font === 'hand' || !o.font) { c.globalAlpha = (o.alpha ?? 1) * .35; c.fillText(chars[i], -ws[i] / 2 + size * .012, size * .01); c.globalAlpha = o.alpha ?? 1; }
+      if (o.font === 'hand' || !o.font) { c.globalAlpha = GA * .35; c.fillText(chars[i], -ws[i] / 2 + size * .012, size * .01); c.globalAlpha = GA; }
       c.restore();
     }
     if (part < 1) tipx = cx + ws[i] * part;

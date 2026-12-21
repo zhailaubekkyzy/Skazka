@@ -13,9 +13,11 @@ ffmpeg -y -loglevel error -f concat -safe 0 -i "$R/out/list.txt" -c copy "$R/out
 python3 _engine/audio.py "$R/out/cues.json" "$R/out/"
 DUR=$(python3 -c "import json;print(json.load(open('$R/out/cues.json'))['dur'])")
 V=$(ls "$R"/media/voice.* 2>/dev/null | head -1 || true)
+# VOICE_BOOST (дБ, по умолчанию 0): голос громче музыки и звуков, например VOICE_BOOST=3 bash _engine/build.sh 04-revnost
+VB=${VOICE_BOOST:-0}; BED=$(python3 -c "print(round(10**(-$VB/20),3))")
 if [ -n "$V" ]; then
   ffmpeg -y -loglevel error -i "$V" -af "highpass=f=80,afftdn=nf=-25,acompressor=threshold=-20dB:ratio=3:attack=5:release=120:makeup=2,loudnorm=I=-16:TP=-2:LRA=9,apad=whole_dur=$DUR" -ar 48000 -ac 2 "$R/out/voice_clean.wav"
-  ffmpeg -y -loglevel error -i "$R/out/voice_clean.wav" -i "$R/out/music.wav" -i "$R/out/sfx.wav" -filter_complex "[0:a]asplit=2[v1][v2];[1:a]volume=0.28[m];[2:a]volume=0.45[s];[m][s]amix=inputs=2:normalize=0[bed];[bed][v1]sidechaincompress=threshold=0.05:ratio=4:attack=20:release=300[duck];[duck][v2]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11[out]" -map "[out]" -ar 48000 "$R/out/final_mix.wav"
+  ffmpeg -y -loglevel error -i "$R/out/voice_clean.wav" -i "$R/out/music.wav" -i "$R/out/sfx.wav" -filter_complex "[0:a]asplit=2[v1][v2];[1:a]volume=$(python3 -c "print(round(0.28*$BED,3))")[m];[2:a]volume=$(python3 -c "print(round(0.45*$BED,3))")[s];[m][s]amix=inputs=2:normalize=0[bed];[bed][v1]sidechaincompress=threshold=0.05:ratio=4:attack=20:release=300[duck];[v2]volume=${VB}dB[vb];[duck][vb]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11[out]" -map "[out]" -ar 48000 "$R/out/final_mix.wav"
 else
   ffmpeg -y -loglevel error -i "$R/out/mix.wav" -af "loudnorm=I=-16:TP=-1.5:LRA=11" -ar 48000 "$R/out/final_mix.wav"
 fi

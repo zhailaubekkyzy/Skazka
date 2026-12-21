@@ -138,22 +138,41 @@ function drawNest(c, x, y, s, p = 1) {
 }
 
 // ---------- ЁЖИК В НОРКЕ (маленький зверёк, который прячется) ----------
-// o.peek 0..1 — насколько вылез из норки
+// o.peek 0..1 — насколько вылез из норки; o.hole:false — ёжик без норки (стоит на земле);
+// o.mood: 'sad' (бровки домиком и слезинка) | 'happy' (улыбка); o.col — цвет иголок; o.bow — бантик (мама); o.pacifier — соска (малыш)
+function hogBody(c, o) {
+  let SP = 'M -90 0'; for (let i = 0; i <= 12; i++) { const a = Math.PI + i / 12 * Math.PI; const r = i % 2 ? 92 : 118; SP += ` L ${(Math.cos(a) * r).toFixed(1)} ${(Math.sin(a) * r * .9 - 10).toFixed(1)}`; } SP += ' Z';
+  fill(c, SP, 1, { col: o.col || '#8a6a4f', gap: 9, hand: false }); stroke(c, SP, 1, { w: 5, hand: false });
+  const F = 'M -46 -30 C -40 -70 40 -70 46 -30 C 50 0 -50 0 -46 -30 Z';
+  fill(c, F, 1, { col: '#E8C7A0', gap: 8, hand: false }); stroke(c, F, 1, { w: 4.5, hand: false });
+  if (o.bow) { const B = 'M 30 -96 L 4 -118 L 6 -80 Z M 30 -96 L 58 -116 L 56 -78 Z'; fill(c, B, 1, { col: o.bow === true ? COR : o.bow, gap: 6, hand: false }); stroke(c, B, 1, { w: 4, hand: false }); }
+  if (DRY) return;
+  const lid = o.mood === 'sleep' ? 1 : blinkAt(T, o.seed || 4);
+  eye(c, -16, -36, 9, 11, 6, o.look || [0, 0], lid); eye(c, 16, -36, 9, 11, 6, o.look || [0, 0], lid);
+  c.fillStyle = INK; c.beginPath(); c.arc(0, -18, 6, 0, 7); c.fill(); cheeks(c, -28, 28, -16, 7, .55);
+  c.strokeStyle = INK; c.lineWidth = 3.5; c.lineCap = 'round';
+  if (o.mood === 'sad') {
+    c.beginPath(); c.moveTo(-28, -54); c.lineTo(-8, -50); c.moveTo(28, -54); c.lineTo(8, -50); c.stroke();
+    c.beginPath(); c.arc(0, -2, 8, 3.6, 5.8); c.stroke();
+    const k = (T * .8) % 1; c.fillStyle = BLU; c.globalAlpha *= 1 - k; c.beginPath(); c.ellipse(-20, -24 + k * 26, 4, 6, 0, 0, 7); c.fill();
+  } else if (o.mood === 'happy') { c.beginPath(); c.arc(0, -14, 9, .4, 2.7); c.stroke(); }
+  if (o.pacifier) { c.fillStyle = PINK; c.beginPath(); c.ellipse(0, -8, 11, 7, 0, 0, 7); c.fill(); c.stroke(); }
+}
 function drawHedgehog(c, x, y, s, o = {}) {
   const pk = o.peek ?? 1;
   const p = o.p ?? 1; if (p <= 0) return;
-  c.save(); c.translate(x, y); c.scale(s, s); if (o.alpha != null) c.globalAlpha *= o.alpha;
+  c.save(); c.translate(x, y); c.scale(s, s); if (o.rot) c.rotate(o.rot); if (o.alpha != null) c.globalAlpha *= o.alpha;
+  if (o.hole === false) { // без норки: появляется «прыжком»
+    const k = back(clamp(p)); c.translate(0, 0); c.scale(k, k); c.globalAlpha *= clamp(p * 3);
+    if (!DRY) { c.save(); c.fillStyle = 'rgba(60,40,20,.18)'; c.beginPath(); c.ellipse(0, 4, 110, 16, 0, 0, 7); c.fill(); c.restore(); }
+    hogBody(c, o); c.restore(); return;
+  }
   const HOLE = 'M -130 0 C -130 -40 130 -40 130 0 C 130 30 -130 30 -130 0 Z';
   fill(c, HOLE, p, { col: '#3b2a22', gap: 8, normal: true, alpha: .95 }); stroke(c, HOLE, p, { w: 5 });
   if (p >= 1 && pk > 0) {
     c.save(); if (!DRY) { c.beginPath(); c.rect(-200, -400, 400, 400); c.clip(); }
     c.translate(0, lerp(110, -34, eo(pk)));
-    let SP = 'M -90 0'; for (let i = 0; i <= 12; i++) { const a = Math.PI + i / 12 * Math.PI; const r = i % 2 ? 92 : 118; SP += ` L ${(Math.cos(a) * r).toFixed(1)} ${(Math.sin(a) * r * .9 - 10).toFixed(1)}`; } SP += ' Z';
-    fill(c, SP, 1, { col: '#8a6a4f', gap: 9, hand: false }); stroke(c, SP, 1, { w: 5, hand: false });
-    const F = 'M -46 -30 C -40 -70 40 -70 46 -30 C 50 0 -50 0 -46 -30 Z';
-    fill(c, F, 1, { col: '#E8C7A0', gap: 8, hand: false }); stroke(c, F, 1, { w: 4.5, hand: false });
-    if (!DRY) { const lid = blinkAt(T, o.seed || 4); eye(c, -16, -36, 9, 11, 6, o.look || [0, 0], lid); eye(c, 16, -36, 9, 11, 6, o.look || [0, 0], lid);
-      c.fillStyle = INK; c.beginPath(); c.arc(0, -18, 6, 0, 7); c.fill(); cheeks(c, -28, 28, -16, 7, .55); }
+    hogBody(c, o);
     c.restore();
     const LIP = 'M -130 0 C -130 32 130 32 130 0 C 100 14 -100 14 -130 0 Z'; fill(c, LIP, 1, { col: '#3b2a22', gap: 8, normal: true, alpha: .95, hand: false }); stroke(c, LIP, 1, { w: 5, hand: false });
   }
