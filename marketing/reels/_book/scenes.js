@@ -1,49 +1,36 @@
-// Проба: две страницы про Бубуку. Голоса нет — время слов примерное (потом возьмём из words.js).
-const under = (c, x, y, s, L) => { c.save(); c.translate(x, y); c.scale(s, s); c.fillStyle = '#fffaf2'; L.forEach(d => c.fill(new Path2D(d))); c.restore(); };
-const PIGS = 'M -52 -8 C -78 0 -82 40 -66 58 C -58 44 -56 20 -50 6 Z M 52 -8 C 78 0 82 40 66 58 C 58 44 56 20 50 6 Z';
-function girl(c, x, y, s, o) { under(c, x, y, s, [KID.headF, KID.hairF, PIGS].concat(o.pose === 'stand' ? [KID.torsoF, KID.legsF] : [])); drawKid(c, x, y, s, o); kidExtras(c, x, y, s, { girl: true, bow: '#9B6BE0' }); }
-function room(c, t, open) {
-  c.fillStyle = '#6c63c9'; c.fillRect(-40, -40, 680, 900); for (let i = 0; i < 9; i++) starN(c, 215 + hash(i) * 200, 50 + hash(i + 20) * 330, 6, '#8d84e0');
-  shp(c, 'M 34 46 L 176 46 L 176 262 L 34 262 Z', '#1b2360', 6); c.fillStyle = '#FFF3C9'; c.beginPath(); c.arc(112, 116, 33, 0, 7); c.fill(); for (let i = 0; i < 8; i++) starN(c, 46 + hash(i + 2) * 118, 60 + hash(i + 7) * 185, 3 + hash(i) * 4, '#fff', 4); stroke(c, 'M 105 46 L 105 262 M 34 154 L 176 154', 1, { w: 5, hand: false });
-  const sw = Math.sin(t * 1.3) * 6; shp(c, `M 166 26 L 248 26 C 236 120 ${244 + sw} 220 ${226 + sw} 330 C ${200 + sw} 322 ${186 + sw} 336 ${172 + sw} 326 C 184 200 176 110 166 26 Z`, '#7B4BC9', 4); for (const [x, y] of [[204, 70], [212, 140], [200, 210], [208, 280]]) starN(c, x + sw * y / 330, y, 9, GOLD);
-  shp(c, 'M 296 196 L 412 196 L 412 210 L 296 210 Z', '#b77a45', 4); [['#F26B5B', 302], ['#4FA8E8', 318], ['#4DBA7A', 334]].forEach(([k, x]) => shp(c, `M ${x} 146 L ${x + 14} 146 L ${x + 14} 196 L ${x} 196 Z`, k, 3));
-  const g = c.createRadialGradient(386, 170, 4, 386, 170, 95); g.addColorStop(0, 'rgba(255,220,120,.8)'); g.addColorStop(1, 'rgba(255,220,120,0)'); c.fillStyle = g; c.fillRect(290, 70, 200, 200); starN(c, 386, 170, 27, '#FFD66B');
-  // шкаф: тёмная щель и дверца, которая приоткрывается
-  shp(c, 'M 430 24 L 620 24 L 620 600 L 430 600 Z', '#a5683a', 6); shp(c, 'M 446 44 L 620 44 L 620 600 L 446 600 Z', '#170d2e', 4);
+// Проба на двух настоящих страницах с сайта (прислала Томирис). Голоса нет — время слов примерное.
+const KZ = { bg: '#f1e6d3', line: '#b8472f', num: '#b8472f', oyu: true }, ST = { bg: '#fffbf2', line: GOLD, num: '#ff8a3d' };
+const wv = (t, s, a, ph = 0) => Math.sin(t * s + ph) * a;
+// угол за сундуком без малыша: стена и ковёр из той же картины, в тени, с мягким краем
+let CORNER = null;
+function corner() {
+  if (CORNER) return CORNER; const v = CORNER = newCv(), g = v.getContext('2d'), im = IMG.p1; g.setTransform(K, 0, 0, K, 0, 0);
+  g.drawImage(im, 0, 400, 145, 200, 300, 268, 130, 112); g.drawImage(im, 420, 910, 260, 115, 300, 378, 130, 95);
+  let q = g.createLinearGradient(300, 0, 414, 0); q.addColorStop(0, 'rgba(28,11,3,.35)'); q.addColorStop(1, 'rgba(20,8,2,.86)'); g.fillStyle = q; g.fillRect(280, 240, 160, 250);
+  g.globalCompositeOperation = 'destination-in'; g.save(); g.translate(384, 373); g.scale(1, 1.42); q = g.createRadialGradient(0, 0, 50, 0, 0, 74); q.addColorStop(0, '#000'); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(-400, -400, 900, 900); g.restore(); return v;
 }
-function door(c, open, sh) { const x = lerp(462, 535, open) + sh; shp(c, `M ${x} 44 L 640 ${44 - open * 14} L 640 600 L ${x} 600 Z`, '#c98a50', 6); stroke(c, `M ${x + 20} 74 L 640 74 M ${x + 20} 74 L ${x + 20} 560`, 1, { w: 3, hand: false, alpha: .5 }); c.fillStyle = GOLD; c.beginPath(); c.arc(x + 20, 320, 10, 0, 7); c.fill(); }
-function blanket(c, y, col = '#5B3FB5') { shp(c, `M -20 ${y + 40} C 60 ${y + 6} 130 ${y - 4} 235 ${y} C 340 ${y + 2} 430 ${y + 60} 640 ${y + 70} L 640 900 L -20 900 Z`, col, 6); for (let i = 0; i < 13; i++) starN(c, 20 + i * 47, y + 80 + hash(i + 4) * 80, 8 + hash(i) * 8, '#FFD66B', 5, i); stroke(c, `M 60 ${y + 40} C 90 ${y + 90} 70 ${y + 130} 100 ${y + 170} M 330 ${y + 30} C 310 ${y + 90} 350 ${y + 130} 330 ${y + 180}`, 1, { w: 3.5, hand: false, alpha: .45 }); }
-function night(c, x, y, r, dark) { c.save(); c.globalCompositeOperation = 'multiply'; const g = c.createRadialGradient(x, y, 30, x, y, r); g.addColorStop(0, '#fff6df'); g.addColorStop(.5, '#e9d8dc'); g.addColorStop(1, dark); c.fillStyle = g; c.fillRect(-60, -60, 720, 960); c.restore(); }
-
-function P1(c, t, p) {
-  const at = i => p.w[i].a, off = seg(t, at(0) + .1, at(0) + .35), up = eo(seg(t, at(3), at(3) + 1)), rust = t > at(11) ? 1 : 0, tr = rust * Math.sin(t * 60) * 2.5;
-  room(c, t); 
-  if (rust) { const bl = blinkAt(t, 3, 1.7); for (const x of [452, 470]) { c.fillStyle = '#FFE58A'; c.beginPath(); c.ellipse(x - 2, 330, 7, 10 * (1 - bl) + .5, 0, 0, 7); c.fill(); c.fillStyle = '#170d2e'; c.beginPath(); c.arc(x - 3, 331, 3.5 * (1 - bl), 0, 7); c.fill(); } }
-  door(c, rust * .24 * eo(seg(t, at(11), at(11) + .6)), tr);
-  if (rust) for (let i = 0; i < 3; i++) stroke(c, `M ${425 - i * 13} ${285 - i * 8} q -14 ${22 + i * 8} 0 ${44 + i * 16}`, seg(t, at(11) + i * .12, at(11) + .3 + i * .12), { w: 4, col: '#FFE9A8', hand: false });
-  const hy = 356 + Math.sin(t * 2.2) * 2 + up * 12, sh = rust * Math.sin(t * 38) * 1.2;
-  shp(c, 'M 78 380 C 90 300 400 300 408 390 L 400 520 L 80 520 Z', '#efe6ff', 5); // подушка
-  girl(c, 235 + sh, hy, 1.55, { pose: 'head', mood: rust ? 'scared' : up > .5 ? 'cautious' : 'neutral', look: rust ? [.95, .1] : [Math.sin(t) * .6, 0] });
-  const by = lerp(480, 386, up); blanket(c, by); for (const x of [150, 322]) for (let i = 0; i < 3; i++) { c.fillStyle = '#F9D9BF'; c.strokeStyle = LINE; c.lineWidth = 3; c.beginPath(); c.ellipse(x + i * 15 + J(i + x, .8), by + 6 + J(i, .8), 8.5, 14, 0, 0, 7); c.fill(); c.stroke(); }
-  night(c, lerp(300, 330, off), 300, lerp(1100, 580, off), off > 0 ? `rgb(${lerp(255, 78, off)},${lerp(246, 70, off)},${lerp(223, 178, off)})` : '#fff6df');
+function P1(c, t, p) { // Айша в юрте
+  const dark = p.w[13].a, on = eo(seg(t, dark + .3, dark + 1.6)), rust = t > p.w[8].a && t < p.w[12].b ? Math.sin(t * 46) * 1.1 : 0, pk = back(seg(t, dark + .5, dark + 1.1));
+  alive(c, 'p1', t, p, [[215, 330, 95, 110, 0, wv(t, 2, 1.8)], [245, 190, 75, 85, wv(t, 1.1, 2.4) + 3 * on, wv(t, 2, 1.6)], [325, 270, 18, 60, wv(t, 1.8, 3.5), 0], [48, 150, 38, 65, wv(t, 1.5, 4), 0], [540, 210, 55, 30, 0, wv(t, 1.3, 1.6)], [500, 320, 120, 130, rust, 0], [385, 365, 48, 80, wv(t, 2.6, 1.2) * pk, wv(t, 2.6, 2)]], .022 * seg(t, p.t0, p.end + 2));
+  const bl = blinkAt(t, 2, 2.9), hx = wv(t, 1.1, 2.4) + 3 * on, hy = wv(t, 2, 1.6); lid(c, 225.5 + hx, 220.5 + hy, 14.5, 11.5, bl, ['#c96c1e', '#c7611a'], '#2a140c', -.1); lid(c, 274.5 + hx, 208.5 + hy, 12.5, 11.5, bl, ['#cc721b', '#d46f1c'], '#2a140c', -.1);
+  // пока о глазах не сказали — за сундуком темно, потом из темноты зажигаются глаза
+  if (on < 1) { c.save(); c.globalAlpha = 1 - on; c.beginPath(); c.rect(250, 225, 164.5, 290); c.clip(); c.drawImage(corner(), 0, 0, PW, PH); c.restore(); }
+  const e = eo(seg(t, dark, dark + .4)) * (1 - on), b2 = blinkAt(t, 8, 2.3); if (e > 0) for (const [x, y] of [[369, 349], [402, 337]]) { glow(c, x, y, 34, e * .8); c.save(); c.globalAlpha = e; c.fillStyle = '#ffe7a0'; c.beginPath(); c.ellipse(x, y, 9, 10, 0, 0, 7); c.fill(); c.fillStyle = '#1a0b05'; c.beginPath(); c.arc(x - 2, y, 5, 0, 7); c.fill(); c.restore(); }
+  const fl = .3 + .09 * nz(t * 7) + .05 * Math.sin(t * 13); glow(c, 97, 282, 150, fl); glow(c, 390, 380, 120, on * (.24 + .08 * Math.sin(t * 3)), '255,190,80');
+  motes(c, t, 370, 370, 170, 230, 20, on); motes(c, t, 110, 260, 150, 200, 7, .7); for (const [x, y] of [[125, 3], [330, 14], [400, 8]]) { c.globalAlpha = .4 + .6 * Math.abs(Math.sin(t * 2 + x)); starN(c, x, y + 6, 5, '#FFE9A8', 4); } c.globalAlpha = 1;
 }
-function P2(c, t, p) {
-  const at = i => p.w[i].a, op = eo(seg(t, at(5), at(5) + .7)), out = back(seg(t, at(5) + .2, at(5) + .9)), afraid = t > at(8);
-  room(c, t); c.save(); c.beginPath(); c.rect(300, -40, 340, 640); c.clip(); if (out > 0) { drawBubuka(c, lerp(640, 455, out), 372, .82, { mood: afraid ? 'scared' : 'curious', look: [-.8, 0], tremble: afraid ? .7 : 0 }); } c.restore();
-  door(c, .24 + op * .76, 0);
-  // девочка с фонариком
-  girl(c, 170, 300 + Math.sin(t * 2) * 2, 1.18, { pose: 'stand', mood: afraid ? 'happy' : t > at(5) ? 'neutral' : 'cautious', look: [.9, .15] });
-  blanket(c, 470); const fx = 258, fy = 440, sw = Math.sin(t * 1.7) * 8;
-  c.save(); c.globalCompositeOperation = 'screen'; const g = c.createLinearGradient(fx, 0, 540, 0); g.addColorStop(0, 'rgba(255,232,140,.75)'); g.addColorStop(1, 'rgba(255,232,140,.12)'); c.fillStyle = g; c.beginPath(); c.moveTo(fx + 20, fy - 16); c.lineTo(560, 250 + sw); c.lineTo(560, 500 + sw); c.lineTo(fx + 24, fy + 12); c.fill(); c.restore();
-  c.save(); c.translate(fx, fy); c.rotate(-.14); shp(c, 'M -50 -11 L 4 -11 L 24 -20 L 24 20 L 4 11 L -50 11 Z', '#d94a7e', 4.5); c.restore(); c.fillStyle = '#F9D9BF'; c.strokeStyle = LINE; c.lineWidth = 4; c.beginPath(); c.arc(232, 448, 14, 0, 7); c.fill(); c.stroke();
-  night(c, 330, 340, 640, 'rgb(84,76,184)');
+function P2(c, t, p) { // Арман на закате
+  const hx = wv(t, 1, 2.6), hy = wv(t, 1.9, 2);
+  alive(c, 'p2', t, p, [[265, 380, 150, 150, hx, hy], [250, 170, 110, 50, wv(t, 2.4, 4), wv(t, 1.9, 1.5)], [380, 175, 40, 45, wv(t, 2.4, 5, 1), 0], [260, 520, 150, 50, 0, hy], [90, 90, 130, 60, wv(t, .5, 7), 0], [520, 300, 90, 40, wv(t, .5, -6), 0], [575, 480, 50, 70, wv(t, 1.6, 3, 2), wv(t, 1.9, 2, 1)]], .022 * seg(t, p.t0, p.end + 2));
+  const bl = blinkAt(t, 5, 2.6); lid(c, 253.5 + hx, 401 + hy, 34, 25, bl, ['#a54c0f', '#af5325'], '#1c0c08', -.05); lid(c, 373.5 + hx, 386 + hy, 25, 26, bl, ['#843c17', '#91411f'], '#1c0c08', -.08);
+  glow(c, 40, 380, 230, .14 + .04 * Math.sin(t * 1.5), '255,170,70'); motes(c, t, 300, 300, 560, 480, 22, .9);
 }
 const PAGES = [
-  { n: 1, t0: 0, lead: .5, scene: P1, text: 'Погас свет. Айлин натянула одеяло до самого носа. В шкафу кто-то тихонько зашуршал.' },
-  { n: 2, t0: 0, lead: .3, scene: P2, text: 'Айлин прошептала: «Ты кто?» — «Я Бубука. И я… очень боюсь темноты».' },
+  { n: 3, t0: 0, lead: .5, ph: 317, st: KZ, scene: P1, text: 'Вечером в юрте стало тихо-тихо. И вдруг за сундуком кто-то зашуршал: шурх-шурх! А из темноты глянули два светящихся глаза.' },
+  { n: 4, t0: 0, lead: .3, ph: 288, st: ST, scene: P2, text: 'Из-под кровати выглянула Тень — большая, лохматая. «Мне страшно», — шёпотом сказал Арман.' },
 ];
 let DURV = 0, MUSIC = [], SFX = [];
 function cuesOf() { // звуки привязаны к словам, а не к секундам
   const [a, b] = PAGES, f = b.t0 - FLIP; MUSIC = [[0, 'mystery'], [f, 'cel'], [DURV - 2.6, 'end']];
-  SFX = [[a.w[0].a + .1, 'click', 1], [a.w[11].a, 'creak', .5], [f, 'crisp', 1], [b.t0, 'sparkle', 1], [b.w[5].a + .2, 'pop', 1], [b.w[6].a, 'giggle', .5]];
+  SFX = [[a.w[10].a, 'rustle', .8], [a.w[11].a + .3, 'rustle', .8], [a.w[13].a + .1, 'magic', .6], [f, 'crisp', 1], [b.t0, 'sparkle', 1]];
 }
