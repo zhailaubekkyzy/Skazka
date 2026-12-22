@@ -2,3 +2,6 @@ node_modules/
 marketing/reels/*/media/
 marketing/reels/*/out/
 marketing/reels/*/shots/
+marketing/reels/*/*/media/
+marketing/reels/*/*/out/
+marketing/reels/*/*/shots/
