@@ -189,7 +189,7 @@ function bubFace(c, mood, look, lid, a = 1) {
     eye(c, -36, -22, 26, 30, sc ? 8 : 14, look, lid, { lw: 5 }); eye(c, 36, -22, 26, 30, sc ? 8 : 14, look, lid, { lw: 5 });
   }
   c.strokeStyle = INK; c.lineWidth = 4.5; c.lineCap = 'round';
-  if (sc) { c.beginPath(); c.moveTo(-58, -62); c.lineTo(-22, -56); c.moveTo(22, -56); c.lineTo(58, -62); c.stroke(); }
+  if (sc) { c.beginPath(); c.moveTo(-58, -56); c.lineTo(-22, -66); c.moveTo(22, -66); c.lineTo(58, -56); c.stroke(); }
   c.beginPath();
   if (sc) { c.moveTo(-16, 26); for (let i = 1; i <= 6; i++) c.lineTo(-16 + i * 5.5, 26 + (i % 2 ? -5 : 4)); c.stroke(); }
   else if (mood === 'surprised') { c.ellipse(0, 28, 9, 11, 0, 0, 7); c.fillStyle = '#6b2e3a'; c.fill(); c.stroke(); }

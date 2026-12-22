@@ -102,6 +102,16 @@ def S(type_, v):
     if type_ == 'whoosh':
         n = int(.75 * SR); t = np.arange(n) / n
         return bandnoise(n, 200, 2500) * np.sin(np.pi * t) ** 2 * .22
+    if type_ == 'crisp':  # хрустящий лист: подцепили край -> сгиб с частым хрустом -> лист лёг
+        n = int(1.25 * SR); t = np.arange(n) / SR; y = np.zeros(n)
+        body = np.interp(t, [0, .06, .2, .5, .8, .98, 1.1, 1.25], [0, .35, .2, .6, .8, .5, .1, 0])
+        y += bandnoise(n, 1200, 9000) * body * (.35 + .65 * np.abs(bandnoise(n, 6, 45))) * .2
+        nb = bandnoise(SR, 1800, 13000)
+        for _ in range(260):  # мелкие надломы бумаги
+            u = rng.triangular(0, .62, 1.05); m = int(rng.uniform(.0012, .007) * SR)
+            o = int(rng.integers(0, SR - m)); add(y, u, nb[o:o + m] * np.exp(-np.arange(m) / (m * .22)) * rng.uniform(.04, .34) * rng.choice([1, 1, 1, 1.8]))
+        m = int(.2 * SR); add(y, 1.0, bandnoise(m, 150, 2600) * env_adsr(m, a=.004, d=.045) * .5)
+        return y * v
     if type_ in ('flip', 'rustle'):
         dur = .45 if type_ == 'flip' else .8; n = int(dur * SR); t = np.arange(n) / SR
         fl = .5 + .5 * np.sign(np.sin(2 * np.pi * (25 + 20 * t) * t))
