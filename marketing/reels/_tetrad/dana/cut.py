@@ -1,7 +1,7 @@
 # Монтаж видео Томирис для круга «Два гнезда»: ответ мамы — отдельное третье видео, вставлено после вопроса Даны (GAP секунд, чуть медленнее: SP3); паузы короче, речь быстрее без смены тембра.
 # python3 cut.py <видео1> <видео2> <words1.json> <words2.json> <видео3> <words3.json>  -> out/voice.wav, out/face.mp4, words.js
 import json, re, subprocess, sys, os
-D = os.path.dirname(os.path.abspath(__file__)); v1, v2, w1, w2 = sys.argv[1:5]; v3, w3 = sys.argv[5:7]; SP3 = 1.15; A3 = .42; SPEED = float(os.environ.get('SPEED', 1.38)); GAP = 3.1
+D = os.path.dirname(os.path.abspath(__file__)); v1, v2, w1, w2 = sys.argv[1:5]; v3, w3 = sys.argv[5:7]; SP3 = 1.15; A3 = 0.0; SPEED = float(os.environ.get('SPEED', 1.38)); GAP = 3.5  # вместе с паузой ~0,5 с перед ответом мамы
 def sil(f):
     e = subprocess.run(['ffmpeg', '-hide_banner', '-i', f, '-af', 'highpass=f=90,silencedetect=n=-33dB:d=0.16', '-f', 'null', '-'], capture_output=True, text=True).stderr
     return list(zip([float(x) for x in re.findall(r'silence_start: ([-\d.]+)', e)], [float(x) for x in re.findall(r'silence_end: ([\d.]+)', e)]))
@@ -14,7 +14,7 @@ def glue(w):  # «из» + «-за», «мама» + «птица» — одно
     return o
 W = [glue(w) for w in W]
 S = [sil(v1), sil(v2)]
-A = [(max(0, S[0][0][1] - .12) if S[0][0][0] < .1 else .2, 59.42), (max(0, S[1][0][1] - .12) if S[1][0][0] < .1 else .2, W[1][-1][1] + .1)]
+A = [(max(0, S[0][0][1] - .12) if S[0][0][0] < .1 else .2, 59.46), (max(0, S[1][0][1] - .12) if S[1][0][0] < .1 else .2, W[1][-1][1] + .1)]
 PAGE = [[7.8, 13.52, 17.42, 25.8, 34.7, 43.12, 53.9], [8.92]]  # концы страниц: пауза под перелистывание
 parts = []
 for k in (0, 1):
