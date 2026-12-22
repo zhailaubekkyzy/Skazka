@@ -55,7 +55,7 @@ function kidFace(c, mood, look, lid, a = 1, t = T) {
   c.strokeStyle = INK; c.lineWidth = 3.5; c.lineCap = 'round';
   const br = (x1, y1, x2, y2) => { c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); };
   if (mood === 'scared') { br(-28, -18, -10, -24); br(10, -24, 28, -18); }
-  else if (mood === 'sad') { br(-28, -22, -10, -16); br(10, -16, 28, -22); }
+  else if (mood === 'sad') { br(-28, -16, -10, -22); br(10, -22, 28, -16); }
   else if (mood === 'cautious') { br(-27, -17, -10, -19); br(10, -24, 27, -20); }
   else if (mood !== 'sleep') { c.beginPath(); c.arc(-18, -10, 10, -2.5, -.6); c.stroke(); c.beginPath(); c.arc(18, -10, 10, -2.5, -.6); c.stroke(); }
   c.beginPath(); c.lineWidth = 3.5;
