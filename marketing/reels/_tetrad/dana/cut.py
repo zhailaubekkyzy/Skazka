@@ -1,7 +1,7 @@
-# Монтаж видео Томирис для круга «Два гнезда»: ответ мамы не записан, поэтому после вопроса Даны — тихая пауза GAP; паузы короче, речь быстрее без смены тембра.
-# python3 cut.py <видео1> <видео2> <words1.json> <words2.json>  -> out/voice.wav, out/face.mp4, words.js
+# Монтаж видео Томирис для круга «Два гнезда»: ответ мамы — отдельное третье видео, вставлено после вопроса Даны (GAP секунд, чуть медленнее: SP3); паузы короче, речь быстрее без смены тембра.
+# python3 cut.py <видео1> <видео2> <words1.json> <words2.json> <видео3> <words3.json>  -> out/voice.wav, out/face.mp4, words.js
 import json, re, subprocess, sys, os
-D = os.path.dirname(os.path.abspath(__file__)); v1, v2, w1, w2 = sys.argv[1:5]; SPEED = float(os.environ.get('SPEED', 1.38)); GAP = 3.1
+D = os.path.dirname(os.path.abspath(__file__)); v1, v2, w1, w2 = sys.argv[1:5]; v3, w3 = sys.argv[5:7]; SP3 = 1.15; A3 = .42; SPEED = float(os.environ.get('SPEED', 1.38)); GAP = 3.1
 def sil(f):
     e = subprocess.run(['ffmpeg', '-hide_banner', '-i', f, '-af', 'highpass=f=90,silencedetect=n=-33dB:d=0.16', '-f', 'null', '-'], capture_output=True, text=True).stderr
     return list(zip([float(x) for x in re.findall(r'silence_start: ([-\d.]+)', e)], [float(x) for x in re.findall(r'silence_end: ([\d.]+)', e)]))
@@ -30,8 +30,8 @@ for i, (k, a, b) in enumerate(parts):
     fl.append(f'[{k}:v]trim={a:.3f}:{b:.3f},setpts=PTS-STARTPTS[v{i}];[{k}:a]atrim={a:.3f}:{b:.3f},asetpts=PTS-STARTPTS,afade=t=in:d=0.012,afade=t=out:st={b-a-.012:.3f}:d=0.012[a{i}]'); o.append(f'[v{i}][a{i}]')
 n0 = sum(k == 0 for k, _, _ in parts); n1 = len(parts) - n0
 fl.append(''.join(o[:n0]) + f'concat=n={n0}:v=1:a=1[v1][a1];' + ''.join(o[n0:]) + f'concat=n={n1}:v=1:a=1[v2][a2];'
-  f'[0:v]trim=59.42:59.94,setpts=(PTS-STARTPTS)*{GAP / 2 / .52:.4f},minterpolate=fps=30:mi_mode=blend,split[g0][g1];[g1]reverse[g2];[g0][g2]concat=n=2:v=1,trim=0:{GAP},setpts=PTS-STARTPTS[g];'
-  f'[a1]atempo={sp},apad=whole_dur={T1 + GAP:.3f}[b1];[a2]atempo={sp}[b2];[b1][b2]concat=n=2:v=0:a=1,highpass=f=85,afftdn=nr=8:nf=-45,equalizer=f=3200:t=q:w=1.1:g=2.5,acompressor=threshold=-26dB:ratio=3.5:attack=6:release=140:makeup=3,loudnorm=I=-14:TP=-1.5:LRA=6[ao];'
+  f'[4:v]trim={A3}:{A3 + GAP * SP3:.3f},setpts=(PTS-STARTPTS)/{SP3}[g];[4:a]atrim={A3}:{A3 + GAP * SP3:.3f},asetpts=PTS-STARTPTS,atempo={SP3},afade=t=in:d=0.03,afade=t=out:st={GAP - .1:.2f}:d=0.1,apad=whole_dur={GAP},atrim=0:{GAP}[b3];'
+  f'[a1]atempo={sp},apad=whole_dur={T1:.3f},atrim=0:{T1:.3f}[b1];[a2]atempo={sp}[b2];[b1][b3][b2]concat=n=3:v=0:a=1,highpass=f=85,afftdn=nr=8:nf=-45,equalizer=f=3200:t=q:w=1.1:g=2.5,acompressor=threshold=-26dB:ratio=3.5:attack=6:release=140:makeup=3,loudnorm=I=-14:TP=-1.5:LRA=6[ao];'
   f'[v1]setpts=PTS/{sp},fps=30,setsar=1[w1];[v2]setpts=PTS/{sp},fps=30,setsar=1[w2];[g]fps=30,setsar=1[wg];[w1][wg][w2]concat=n=3:v=1,crop=406:490:0:if(gte(t\\,{T1 + GAP:.3f})\\,74\\,36),scale=464:560,pad=560:560:48:0,format=yuva420p[y1];[2:v]format=gray[ma];[y1][ma]alphamerge[fg];[3:v]fps=30[bg];[bg][fg]overlay=0:0:shortest=1,format=yuv420p[vo]')
 # бока круга: настоящая стена из её же кадра (верхние углы), волосы не размазываем (решение Томирис 22.12.2026)
 import math
@@ -47,7 +47,7 @@ for yy in range(560):
     a = 51 + 3 * math.sin(yy / 47) + 2 * math.sin(yy / 19 + 1); b = 508 - 3 * math.sin(yy / 53 + 2) - 2 * math.sin(yy / 17)
     for xx in range(560): px[xx, yy] = int(255 * max(0, min(1, (xx - a) / 5, (b - xx) / 5)))
 q.save(f'{D}/out/edge.png')
-subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', v1, '-i', v2, '-loop', '1', '-i', f'{D}/out/edge.png', '-loop', '1', '-i', f'{D}/out/wall.png', '-filter_complex', ';'.join(fl), '-map', '[vo]', '-t', f'{T1 + GAP + sum(b - a for k, a, b in parts if k) / sp:.3f}', '-c:v', 'libx264', '-crf', '14', '-preset', 'fast', f'{D}/out/face.mp4', '-map', '[ao]', '-ar', '48000', f'{D}/out/voice.wav'], check=True)
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', v1, '-i', v2, '-loop', '1', '-i', f'{D}/out/edge.png', '-loop', '1', '-i', f'{D}/out/wall.png', '-i', v3, '-filter_complex', ';'.join(fl), '-map', '[vo]', '-t', f'{T1 + GAP + sum(b - a for k, a, b in parts if k) / sp:.3f}', '-c:v', 'libx264', '-crf', '14', '-preset', 'fast', f'{D}/out/face.mp4', '-map', '[ao]', '-ar', '48000', f'{D}/out/voice.wav'], check=True)
 def m(k, t):
     x = 0; last = 0
     for q, a, b in parts:
@@ -62,7 +62,6 @@ for k in (0, 1):
             if s - .05 <= a < e < b: a = e
             if a < s < b <= e + .05: b = s
         out.append([round(m(k, a), 2), round(m(k, b), 2), w])
-    if k == 0:  # эти слова не звучат, их читают глазами
-        q = T1 + .35
-        for w, d in [('Мама', .2), ('обняла', .26), ('её:', .3), ('«Нет,', .38), ('родная.', .42), ('Не', .16), ('из-за', .22), ('тебя».', .3)]: out.append([round(q, 2), round(q + d, 2), w]); q += d
+    if k == 0:
+        for a, b, w in glue(json.load(open(w3))): out.append([round(T1 + (a - A3) / SP3, 2), round(T1 + (b - A3) / SP3, 2), w])
 open(f'{D}/words.js', 'w').write('// время каждого слова после монтажа (cut.py)\nconst WORDS = ' + json.dumps(out, ensure_ascii=False) + ', VDUR = %.2f;\n' % (tot / sp + GAP)); print(len(out), out[-1])
