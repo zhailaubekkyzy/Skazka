@@ -1,0 +1,9 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../_engine/fonts.css"><style>
+@font-face{font-family:Lora;font-weight:600;src:url(../_engine/fonts/lora-600.ttf)}@font-face{font-family:Lora;font-weight:700;src:url(../_engine/fonts/lora-700.ttf)}</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="../_engine/engine.js"></script><script src="../_engine/chars.js"></script><script src="../_engine/chars2.js"></script><script src="book.js"></script><script src="scenes.js"></script>
+<script>
+window.init=async()=>{for(const f of ["600 30px Lora","700 90px Lora","700 60px Caveat"])await document.fonts.load(f,'Аб1«»—…');await Promise.all([loadImg('logo','logo.png')]);build();window.NF=Math.round(DURV*FPS);return{nf:NF}};
+window.jpg=f=>{frame(f);return cv.toDataURL('image/jpeg',.94).slice(23)};
+window.cues=()=>({sfx:SFX,music:MUSIC,pens:Array.from({length:NF},(_,f)=>penAt(f/FPS)),dur:DURV,warp:[[0,0],[DURV,DURV]]});
+</script></body></html>
