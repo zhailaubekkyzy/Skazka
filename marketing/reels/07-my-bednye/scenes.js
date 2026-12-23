@@ -5,7 +5,7 @@
 brandTheme();
 const HERO = { name: 'Алихан', gender: 'boy' };
 const SPEED = { hide: 46.9 };
-const ASSETS = [['book', 'media/book.jpg'], ['logo', 'img/logo.jpg'], ['prin', 'img/princess.jpg']];
+const ASSETS = [['book', 'media/book.jpg'], ['logo', 'img/logo.jpg'], ['prin', 'img/princess.jpg'], ['page', 'img/page.jpg']];
 
 const DURV = 59.6, DUR = DURV, WARP = [[0, 0], [DURV, DUR]];
 const interpL = (x, P, a, b) => { if (x <= P[0][a]) return P[0][b]; for (let i = 1; i < P.length; i++) if (x <= P[i][a]) { const p = P[i - 1], q = P[i]; return p[b] + (q[b] - p[b]) * (x - p[a]) / (q[a] - p[a]); } return P[P.length - 1][b]; };
@@ -277,19 +277,26 @@ function S9(c) {
 sfx(42.4, 'pop', .7); for (let i = 0; i < 4; i++) sfx(43.05 + i * .22, 'click', .8); sfx(44.0, 'pop'); sfx(44.9, 'sparkle'); sfx(45.4, 'tick'); sfx(45.95, 'whoosh'); sfx(46.6, 'magic');
 
 // ===== 10. Призыв и 11. Подпишитесь =====
-// картинка с девочкой-принцессой (просьба Томирис): на «сказки, где герой — ваш ребёнок» вырастает из обложки книги и возвращается обратно
+// страница сказки как на сайте: картинка + текст с буквицей (img/page.html → page.jpg; просьба Томирис). Книга вырастает, обложка открывается, потом закрывается
 function S10(c) {
-  const t = T, k = ease(A(51.2, 51.6)) * (1 - ease(A(53.2, 53.65)));
-  if (DRY && t > 51.1 && t < 53.4) return; // рука не рисует, пока картинка на весь кадр
+  const t = T, k = ease(A(50.85, 51.25)) * (1 - ease(A(53.3, 53.7))), op = ease(A(51.05, 51.5)) * (1 - ease(A(53.05, 53.4)));
+  if (DRY && t > 50.95 && t < 53.5) return; // рука не рисует, пока книга открыта
   ctaEnding(c, CTA0, { word: 'ИСТОРИЯ', gender: 'girl', cover: 'prin', slow: .45 });
-  if (k > 0 && IMG.prin) {
-    const z = lerp(324, 660, k); c.save(); c.translate(lerp(310, 480, k), lerp(880, 905, k)); c.rotate(-.06 + .08 * k + Math.sin(t * 1.6) * .008 * k); shadowRect(c, -z / 2 - 14 * k, -z / 2 - 14 * k, z + 28 * k, z + 28 * k, 16, 24, .35 * k);
-    if (!DRY) { c.fillStyle = '#fffdf8'; c.fillRect(-z / 2 - 16 * k, -z / 2 - 16 * k, z + 32 * k, z + 32 * k); const q = 640 / (1 + .08 * A(51.4, 53.4)); c.drawImage(IMG.prin, (640 - q) / 2, (640 - q) / 2, q, q, -z / 2, -z / 2, z, z); }
-    for (let i = 0; i < 14; i++) sparkle(c, Math.cos(i * .45 + t * .5) * z * .54, Math.sin(i * .9 + t * .6) * z * .54, (13 + 7 * Math.sin(t * 6 + i)) * k, .95, i % 2 ? YEL : PINK);
+  if (k > 0 && IMG.page && !DRY) {
+    const w = lerp(356, 670, k), h = lerp(368, 961, k);
+    c.save(); c.translate(lerp(306, 490, k), lerp(874, 825, k)); c.rotate(-.06 + .07 * k + Math.sin(t * 1.6) * .006 * k);
+    shadowRect(c, -w / 2, -h / 2, w + 14, h + 10, 18, 26, .4 * k);
+    c.fillStyle = '#4b2a86'; c.beginPath(); c.roundRect(-w / 2 - 14 * k, -h / 2 - 12 * k, w + 30 * k, h + 26 * k, 14); c.fill(); // задняя обложка
+    c.fillStyle = '#efe8da'; c.fillRect(-w / 2, -h / 2, w + 9 * k, h + 7 * k); c.strokeStyle = '#c8bca5'; c.lineWidth = 1.5; for (let i = 1; i < 4; i++) { c.beginPath(); c.moveTo(w / 2 + i * 2.4 * k, -h / 2); c.lineTo(w / 2 + i * 2.4 * k, h / 2 + 5); c.stroke(); }
+    c.drawImage(IMG.page, -w / 2, -h / 2, w, h);
+    const g = c.createLinearGradient(-w / 2, 0, -w / 2 + 60, 0); g.addColorStop(0, 'rgba(40,20,10,.35)'); g.addColorStop(1, 'rgba(40,20,10,0)'); c.fillStyle = g; c.fillRect(-w / 2, -h / 2, 60, h);
+    const sx = Math.cos(op * Math.PI / 2); // передняя обложка поворачивается у корешка
+    if (sx > .02) { c.save(); c.translate(-w / 2 - 14 * k, 0); c.transform(sx, -.12 * op * sx, 0, 1, 0, 0); c.fillStyle = '#4b2a86'; c.beginPath(); c.roundRect(0, -h / 2 - 12 * k, w + 30 * k, h + 26 * k, 12); c.fill(); const q = w - 32; c.drawImage(IMG.prin, 16 + 15 * k, -q / 2, q, q); c.fillStyle = `rgba(0,0,0,${.35 * op})`; c.fillRect(0, -h / 2 - 12 * k, w + 30 * k, h + 26 * k); c.restore(); }
+    for (let i = 0; i < 14; i++) sparkle(c, Math.cos(i * .45 + t * .5) * w * .56, Math.sin(i * .9 + t * .6) * h * .53, (14 + 7 * Math.sin(t * 6 + i)) * k, .95, i % 2 ? YEL : PINK);
     c.restore();
   }
 }
-sfx(51.2, 'magic'); sfx(51.6, 'sparkle'); sfx(53.2, 'whoosh', .6);
+sfx(50.85, 'magic'); sfx(51.05, 'flip'); sfx(51.6, 'sparkle'); sfx(53.05, 'flip', .8);
 ctaSfx(CTA0, { slow: .45 });
 function S11(c) { followEnding(c, FIN0, { logo: IMG.logo, share: 'перешлите подруге' }); }
 followSfx(FIN0);
