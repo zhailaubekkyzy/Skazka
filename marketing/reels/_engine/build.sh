@@ -22,8 +22,8 @@ if [ -n "$V" ]; then
 else
   ffmpeg -y -loglevel error -i "$R/out/mix.wav" -af "loudnorm=I=-16:TP=-1.5:LRA=11" -ar 48000 "$R/out/final_mix.wav"
 fi
-# итоговая громкость LOUD (LUFS, по умолчанию −11 — «громче», просьба Томирис 22.12.2026): поднимаем и ограничиваем пики
-LOUD=${LOUD:--11}; mv "$R/out/final_mix.wav" "$R/out/mix14.wav"; G=0
+# итоговая громкость LOUD (LUFS, по умолчанию −9 — «громче», просьба Томирис 22.12.2026): поднимаем и ограничиваем пики
+LOUD=${LOUD:--9}; mv "$R/out/final_mix.wav" "$R/out/mix14.wav"; G=0
 for k in 1 2 3; do ffmpeg -y -loglevel error -i "$R/out/mix14.wav" -af "volume=${G}dB,aresample=192000,alimiter=limit=.82:attack=3:release=60:level=0,aresample=48000" "$R/out/final_mix.wav"
   I=$(ffmpeg -hide_banner -nostats -i "$R/out/final_mix.wav" -af ebur128 -f null - 2>&1 | grep -E "^ +I:" | tail -1 | awk '{print $2}'); G=$(python3 -c "print(round($G+($LOUD-($I)),2))"); done
 ffmpeg -y -loglevel error -i "$R/out/video_only.mp4" -i "$R/out/final_mix.wav" -map 0:v -map 1:a -c:v libx264 -preset slow -crf 19 -maxrate 14M -bufsize 28M -pix_fmt yuv420p -profile:v high -c:a aac -b:a 256k -ar 48000 -shortest -movflags +faststart "$R/media/reel-$R.mp4"

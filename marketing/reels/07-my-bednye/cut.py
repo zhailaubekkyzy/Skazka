@@ -1,7 +1,7 @@
 # Голос рилса №7: паузы короче, речь бодрее. python3 07-my-bednye/cut.py <исходный голос> <words.json>  (из marketing/reels)
 # Пишет media/voice.wav, words.js и печатает фразы в новом времени.
 import sys, json, subprocess, numpy as np
-src, wj = sys.argv[1:3]; R='07-my-bednye'; SR=48000; SP=1.1; KEEP=.27; TH=-28
+src, wj = sys.argv[1:3]; R='07-my-bednye'; SR=48000; SP=1.2; KEEP=.18; TH=-28
 a=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',src,'-ar',str(SR),'-ac','1','-f','f32le','-'],capture_output=True,check=True).stdout,np.float32)
 h=SR//100; n=len(a)//h; r=20*np.log10(np.sqrt((a[:n*h].reshape(n,h)**2).mean(1))+1e-9); pk=np.percentile(r,95); q=r<pk+TH+14
 # сцены нарисованы по первой версии голоса (темп 1.2, паузы .18): OLD2NEW переводит старое время в новое
