@@ -262,7 +262,7 @@ function frame(f) {
 // ---------- значок «×2» справа вверху: подсказка, что рилс можно ускорить (в Instagram — зажать правый край) ----------
 function drawSpeed(t) {
   if (DRY) return;
-  // SPEED = true или { hide: сек } — спрятать значок к концовке (чтобы не спорил с «НАПИШИ «СЛОВО»»)
+  // SPEED = true или { hide: сек, hint: false } — спрятать значок к концовке (чтобы не спорил с «НАПИШИ «СЛОВО»»)
   const hideT = (typeof SPEED === 'object' && SPEED.hide) || 1e9;
   const k = eo(seg(t, .6, 1.1)) * (1 - eo(seg(t, hideT, hideT + .4))); if (k <= 0) return;
   const pul = 1 + .07 * Math.max(0, Math.sin((t % 12) / 12 * Math.PI * 2 * 6)) * (t % 12 < 1 ? 1 : 0);
@@ -278,6 +278,7 @@ function drawSpeed(t) {
   for (let i = 0; i < 2; i++) { const x = 18 + i * 30; ctx.beginPath(); ctx.moveTo(x, -18); ctx.lineTo(x + 28, 0); ctx.lineTo(x, 18); ctx.closePath(); ctx.fill(); }
   ctx.restore();
   // подсказка в первые секунды
+  if (typeof SPEED === 'object' && SPEED.hint === false) return;
   const hk = seg(t, 1.0, 1.4) * (1 - seg(t, 7.0, 7.6));
   if (hk > 0) {
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = hk;
@@ -287,29 +288,50 @@ function drawSpeed(t) {
   }
 }
 
-// ---------- живая аудиодорожка слева вверху (просьба Томирис 23.12.2026, с рилса №7) ----------
-// Столбики — настоящая громкость голоса (LEVELS из levels.js): сказанное розовое, дальше бледное, текущее место прыгает.
-// Выключить: const VOICE_WAVE = false. Исчезает сама, когда голос закончился.
+// ---------- дорожка голоса наверху (Томирис 23.12.2026, с рилса №7) ----------
+// Стоит на месте: весь голос целиком (LEVELS из levels.js). Сказанное закрашено, несказанное бледное.
+// В конце — серая галочка: загорается на последнем слове со всплеском (кольца, лучи, конфетти). Остаётся до конца ролика.
+// TRACK = { hints: [[с, до, 'текст под дорожкой']], done: 'текст после галочки' } — по желанию. Выключить всё: const VOICE_WAVE = false.
+let TBARS = null;
 function drawVoice(t) {
-  if (DRY) return; const end = LEVELS.length / 30;
-  const k = eo(seg(t, .15, .5)) * (1 - eo(seg(t, end, end + .4))); if (k <= 0) return;
-  const lv = i => (i < 0 || i >= LEVELS.length) ? 0 : LEVELS[i], f = Math.round(t * 30), now = (lv(f - 1) + lv(f) * 2 + lv(f + 1)) / 4;
-  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.translate(250, 215); ctx.rotate(-.015); ctx.scale(k, k); ctx.globalAlpha = .97;
-  const w = 400, h = 96;
-  ctx.save(); ctx.filter = 'blur(8px)'; ctx.fillStyle = 'rgba(60,40,20,.28)'; ctx.beginPath(); ctx.roundRect(-w / 2 + 5, -h / 2 + 8, w, h, 46); ctx.fill(); ctx.restore();
-  ctx.fillStyle = 'rgba(255,253,246,.97)'; ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, 46); ctx.fill(); ctx.strokeStyle = VIO; ctx.lineWidth = 4; ctx.stroke();
-  // микрофон в круге, вокруг — волна от громкости
-  const mx = -w / 2 + 50; ctx.fillStyle = COR; ctx.globalAlpha = .35; ctx.beginPath(); ctx.arc(mx, 0, 32 + now * 12, 0, 7); ctx.fill(); ctx.globalAlpha = .97;
-  ctx.fillStyle = COR; ctx.beginPath(); ctx.arc(mx, 0, 32, 0, 7); ctx.fill();
-  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect(mx - 7, -19, 14, 24, 7); ctx.fill();
-  ctx.strokeStyle = '#fff'; ctx.lineWidth = 3.5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(mx, -3, 13, .15, Math.PI - .15); ctx.moveTo(mx, 10); ctx.lineTo(mx, 18); ctx.moveTo(mx - 7, 18); ctx.lineTo(mx + 7, 18); ctx.stroke();
-  // столбики едут влево; шаг — 2 кадра голоса
-  const x0 = mx + 52, x1 = w / 2 - 26, xp = x0 + (x1 - x0) * .62, st = 11, fr = t * 15;
-  ctx.save(); ctx.beginPath(); ctx.rect(x0 - 5, -h / 2, x1 - x0 + 10, h); ctx.clip(); ctx.lineWidth = 6.5;
-  for (let i = Math.floor(fr) - 18; i < fr + 12; i++) {
-    const x = xp + (i - fr) * st; if (x < x0 - 6 || x > x1 + 6) continue;
-    const near = Math.max(0, 1 - Math.abs(x - xp) / 26), v = (lv(i * 2) + lv(i * 2 + 1)) / 2, a = 4 + v * 27 * (1 + near * .25);
-    ctx.strokeStyle = x <= xp ? (near > .3 ? COR : VIO) : 'rgba(124,111,224,.32)'; ctx.beginPath(); ctx.moveTo(x, -a); ctx.lineTo(x, a); ctx.stroke();
+  if (DRY) return; const TR = typeof TRACK !== 'undefined' ? TRACK : {}, end = LEVELS.length / 30, k = eo(seg(t, .1, .5)); if (k <= 0) return;
+  const X0 = 40, X1 = 838, Y = 205, H2 = 48, mx = X0 + 50, cx = X1 - 54, b0 = mx + 50, b1 = cx - 50, st = 10.5, n = Math.floor((b1 - b0) / st) + 1;
+  if (!TBARS) { TBARS = Array.from({ length: n }, (_, i) => { const a = Math.floor(i * LEVELS.length / n), b = Math.max(a + 1, Math.floor((i + 1) * LEVELS.length / n)); let s = 0; for (let j = a; j < b; j++) s += LEVELS[j]; return s / (b - a); }); const lo = Math.min(...TBARS), hi = Math.max(...TBARS); TBARS = TBARS.map((v, i) => .16 + .84 * Math.pow((v - lo) / (hi - lo + 1e-6), 1.1) * (.8 + .2 * hash(i * 4.7))); }
+  const pr = clamp(t / end), now = LEVELS[Math.min(LEVELS.length - 1, Math.round(t * 30))] || 0, d = t - end, px = b0 + (b1 - b0) * pr;
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = k;
+  ctx.save(); ctx.filter = 'blur(8px)'; ctx.fillStyle = 'rgba(60,40,20,.28)'; ctx.beginPath(); ctx.roundRect(X0 + 5, Y - H2 + 8, X1 - X0, H2 * 2, 48); ctx.fill(); ctx.restore();
+  ctx.fillStyle = 'rgba(255,253,246,.98)'; ctx.beginPath(); ctx.roundRect(X0, Y - H2, X1 - X0, H2 * 2, 48); ctx.fill(); ctx.strokeStyle = VIO; ctx.lineWidth = 4; ctx.stroke();
+  // микрофон
+  ctx.fillStyle = COR; ctx.beginPath(); ctx.arc(mx, Y, 32, 0, 7); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect(mx - 7, Y - 19, 14, 24, 7); ctx.fill();
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 3.5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(mx, Y - 3, 13, .15, Math.PI - .15); ctx.moveTo(mx, Y + 10); ctx.lineTo(mx, Y + 18); ctx.moveTo(mx - 7, Y + 18); ctx.lineTo(mx + 7, Y + 18); ctx.stroke();
+  // столбики: сначала все бледные, поверх — закрашенная часть
+  const gr = ctx.createLinearGradient(b0, 0, b1, 0); gr.addColorStop(0, VIO); gr.addColorStop(.55, '#8A5BD6'); gr.addColorStop(1, COR);
+  const bars = col => { ctx.strokeStyle = col; ctx.lineWidth = 6.4; ctx.beginPath(); TBARS.forEach((v, i) => { const x = b0 + i * st, wv = d > 0 ? Math.exp(-Math.pow((x - b0) / (b1 - b0) - d / .45, 2) * 40) : 0, a = 3 + v * 28 + wv * 10; ctx.moveTo(x, Y - a); ctx.lineTo(x, Y + a); }); ctx.stroke(); };
+  bars('#D9D4E4');
+  ctx.save(); ctx.beginPath(); ctx.rect(b0 - 8, Y - H2, px - b0 + 8, H2 * 2); ctx.clip(); bars(gr); ctx.restore();
+  if (d < 0) { ctx.fillStyle = YEL; ctx.globalAlpha = k * .4; ctx.beginPath(); ctx.arc(px, Y, 13 + now * 9, 0, 7); ctx.fill(); ctx.globalAlpha = k; ctx.fillStyle = COR; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(px, Y, 10, 0, 7); ctx.fill(); ctx.stroke(); }
+  // галочка
+  const lit = d >= 0, pre = clamp((pr - .8) / .2), GR = '#3DBE6C';
+  if (lit) { // всплеск
+    for (let i = 0; i < 3; i++) { const q = seg(d, i * .12, i * .12 + .7); if (q > 0 && q < 1) { ctx.globalAlpha = (1 - q) * .8; ctx.strokeStyle = [GR, YEL, COR][i]; ctx.lineWidth = 14 * (1 - q) + 2; ctx.beginPath(); ctx.arc(cx, Y, 36 + eo(q) * 210, 0, 7); ctx.stroke(); } }
+    const gl = Math.exp(-d * 1.1) * .75 + .22, g = ctx.createRadialGradient(cx, Y, 10, cx, Y, 170); g.addColorStop(0, `rgba(255,214,90,${gl})`); g.addColorStop(1, 'rgba(255,214,90,0)'); ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, Y, 170, 0, 7); ctx.fill();
+    const rq = seg(d, .02, .6); if (rq < 1) { ctx.strokeStyle = YEL; ctx.lineWidth = 9 * (1 - rq) + 1; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6 + .2, r0 = 48 + eo(rq) * 90, r1 = r0 + 46 * Math.sin(Math.PI * rq); ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * r0, Y + Math.sin(a) * r0); ctx.lineTo(cx + Math.cos(a) * r1, Y + Math.sin(a) * r1); ctx.stroke(); } }
+    const CC = [YEL, COR, VIO, GR, '#6EC6F5'];
+    for (let i = 0; i < 90; i++) { const life = 1.6 + hash(i * 3.3) * 1.3, q = d / life; if (q >= 1) continue; const a = Math.PI * (.08 + 1.05 * hash(i * 1.7)) , v = 380 + hash(i * 2.9) * 900, e = 1 - Math.exp(-d * 2.2); // вниз и влево, по экрану
+      const x = cx + Math.cos(a) * v * e + Math.sin(d * 5 + i) * 12, y = Y + Math.sin(a) * v * e * .55 - 90 * Math.sin(Math.min(1, d * 1.6) * Math.PI) + 330 * d * d * .55;
+      ctx.save(); ctx.translate(x, y); ctx.rotate(d * (3 + hash(i) * 6) + i); ctx.scale(1, Math.cos(d * 9 + i)); ctx.globalAlpha = clamp((1 - q) * 3); ctx.fillStyle = CC[i % 5]; if (i % 3) ctx.fillRect(-10, -6, 20, 12); else { ctx.beginPath(); ctx.arc(0, 0, 8, 0, 7); ctx.fill(); } ctx.restore(); }
+    ctx.globalAlpha = 1;
   }
-  ctx.restore(); ctx.restore();
+  const sc = lit ? 1 + .85 * Math.exp(-d * 3.2) * Math.cos(d * 13) + .04 * Math.sin(d * 5) : 1 + pre * .05 * (1 + Math.sin(t * 7));
+  ctx.save(); ctx.translate(cx, Y); ctx.scale(sc, sc);
+  if (!lit && pre > 0) { ctx.strokeStyle = YEL; ctx.globalAlpha = k * pre; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(0, 0, 40, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * pre); ctx.stroke(); ctx.globalAlpha = k; }
+  ctx.fillStyle = lit ? GR : '#D3CFDA'; ctx.beginPath(); ctx.arc(0, 0, 34, 0, 7); ctx.fill();
+  if (lit) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.stroke(); }
+  ctx.strokeStyle = lit ? '#fff' : '#F6F4F8'; ctx.lineWidth = 8; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(-15, 1); ctx.lineTo(-4, 13); ctx.lineTo(16, -11); ctx.stroke(); ctx.restore();
+  // подсказка под дорожкой
+  const hint = (str, a, col, sz) => { if (a <= 0) return; ctx.globalAlpha = a; ctx.font = `700 ${sz}px 'Caveat'`; ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#F4EFE3'; ctx.lineWidth = 12; ctx.strokeText(str, X1 - 20, Y + 84); ctx.fillStyle = col; ctx.fillText(str, X1 - 20, Y + 84); };
+  for (const [a, b, str] of TR.hints || []) hint(str, seg(t, a, a + .3) * (1 - seg(t, b - .3, b)), VIO, 44);
+  if (TR.done) hint(TR.done, seg(d, .25, .5), '#2E9E57', 50);
+  ctx.restore();
 }

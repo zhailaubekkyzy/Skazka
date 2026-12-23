@@ -4,10 +4,12 @@
 // CTA «пришлю код» → новый финальный кадр «Подписывайтесь @mama_ya_v_skazke · сохраните · перешлите».
 brandTheme();
 const HERO = { name: 'Алихан', gender: 'boy' };
-const SPEED = { hide: 46.9 };
+const SPEED = { hide: 1e9, hint: false };
 const ASSETS = [['book', 'media/book.jpg'], ['logo', 'img/logo.jpg'], ['prin', 'img/princess.jpg'], ['page', 'img/page.jpg'], ['kinder', 'img/kinder.jpg']];
 
-const DURV = 59.6, DUR = DURV, WARP = [[0, 0], [DURV, DUR]];
+// Сцены нарисованы во времени первой версии голоса; OLD2NEW (words.js, пишет cut.py) растягивает их под нынешний темп.
+const DUR = 59.6, VEND = OLD2NEW[OLD2NEW.length - 1], DURV = Math.round((VEND[1] + 5.4) * 30) / 30; // голос + 5,4 с на финал
+const WARP = OLD2NEW.map(([o, n]) => [n, o]).concat([[VEND[1] + 4.1, VEND[0] + 4.1], [DURV, DUR]]);
 const interpL = (x, P, a, b) => { if (x <= P[0][a]) return P[0][b]; for (let i = 1; i < P.length; i++) if (x <= P[i][a]) { const p = P[i - 1], q = P[i]; return p[b] + (q[b] - p[b]) * (x - p[a]) / (q[a] - p[a]); } return P[P.length - 1][b]; };
 const wt = v => interpL(v, WARP, 0, 1), vt = w => interpL(w, WARP, 1, 0);
 const FLIP0 = 34.75, FLIP1 = 35.4;
@@ -28,7 +30,7 @@ const SUBT_V = (() => {
     [53.34, '*Сохраните* до следующего'], [54.36, 'похода в магазин.'], [55.15, null],
   ];
   const out = []; for (let i = 0; i < L.length; i++) if (L[i][1]) out.push([L[i][0], L[i + 1] ? L[i + 1][0] - .02 : DURV, L[i][1]]);
-  return out;
+  return out.map(([a, b, x]) => [vt(a), vt(b), x]);
 })();
 
 const C = oy => oy + 670;
@@ -44,7 +46,7 @@ const CAM = (() => {
     { t: 39.35, x: 540, y: C(1700), z: 1, dip: .22 }, { t: 42.0, x: 540, y: C(1700), z: 1.04 },
     { t: 42.45, x: 540, y: C(3400), z: 1, dip: .22 }, { t: 47.1, x: 540, y: C(3400), z: 1.05 },
     { t: 47.6, x: 540, y: 5100 + 720, z: .95, dip: .2 }, { t: 54.9, x: 540, y: 5100 + 720, z: .97 },
-    { t: 55.45, x: 510, y: 6800 + 620, z: 1, dip: .2 }, { t: DURV, x: 510, y: 6800 + 620, z: 1.05, e: sine },
+    { t: 55.45, x: 510, y: 6800 + 620, z: 1, dip: .2 }, { t: DUR, x: 510, y: 6800 + 620, z: 1.05, e: sine },
   ];
   let sh = 1; K.forEach(k => { if (k.sheet) sh = k.sheet; else k.sheet = sh; }); return K;
 })();
@@ -307,6 +309,9 @@ followSfx(FIN0);
 
 const SCN = [[1, 0, S1, 0], [1, 1700, S2, 4.45], [1, 3400, S3, 7.8], [1, 5100, S4, 15.05], [1, 6800, S5, 21.05], [1, 8500, S6, 28.4], [2, 0, S7, 34.7], [2, 1700, S8, 38.95], [2, 3400, S9, 42.05], [2, 5100, S10, 47.2], [2, 6800, S11, 55.0]]
   .map(([sheet, oy, fn, t0]) => ({ sheet, ox: 0, oy, t0, fn }));
-const PUNCH = [[7.12, 'НА ВСЮ ЖИЗНЬ', { x: 520, y: 640, size: 124, col: RED, dur: .7 }], [46.85, 'САМ!', { x: 760, y: 560, size: 190, col: COR, dur: .55 }]];
-const MUSIC = [[0, 'mystery'], [15.2, 'pluck'], [28.6, 'play'], [35.0, 'cel'], [47.4, 'up'], [DURV - 4.4, 'end']];
-const COVER = { t: 4.3, title: ['«У нас нет', 'денег»'], sub: 'а ребёнок слышит другое', crop: [90, 640, 860, 860] };
+// длинная дорожка голоса: в конце серая галочка, загорается на последнем слове (просьба Томирис 23.12.2026)
+const TRACK = { hints: [[vt(1.5), vt(7.0), 'досмотрите — и галочка загорится'], [vt(23.7), vt(28.3), 'дальше: 2 фразы, которые работают лучше'], [vt(31.2), vt(34.6), 'дальше: приём ещё сильнее']], done: 'досмотрели — теперь вы знаете!' };
+sfx(VEND[0] - .05, 'chime', 1.3); sfx(VEND[0] + .05, 'magic', 1.2); sfx(VEND[0] + .3, 'sparkle', 1.2);
+const PUNCH = [[vt(7.12), 'НА ВСЮ ЖИЗНЬ', { x: 520, y: 640, size: 124, col: RED, dur: .7 }], [vt(46.85), 'САМ!', { x: 760, y: 560, size: 190, col: COR, dur: .55 }]];
+const MUSIC = [[0, 'mystery'], [vt(15.2), 'pluck'], [vt(28.6), 'play'], [vt(35.0), 'cel'], [vt(47.4), 'up'], [DURV - 4.4, 'end']];
+const COVER = { t: vt(4.3), title: ['«У нас нет', 'денег»'], sub: 'а ребёнок слышит другое', crop: [90, 640, 860, 860] };
