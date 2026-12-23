@@ -283,7 +283,7 @@ function S10(c) {
   if (DRY && t > 50.95 && t < 53.5) return; // рука не рисует, пока книга открыта
   ctaEnding(c, CTA0, { word: 'ИСТОРИЯ', gender: 'girl', cover: 'prin', slow: .45 });
   if (k > 0 && IMG.page && !DRY) {
-    c.save(); c.globalAlpha *= .88 * k; c.fillStyle = '#F4EFE3'; c.fillRect(-300, 215, 1700, 1130); c.restore(); // приглушаем надписи позади
+    c.save(); c.globalAlpha *= .88 * k; const vg = c.createLinearGradient(0, 130, 0, 1420), P = 'rgba(241,234,221,'; vg.addColorStop(0, P + '0)'); vg.addColorStop(.13, P + '1)'); vg.addColorStop(.88, P + '1)'); vg.addColorStop(1, P + '0)'); c.fillStyle = vg; c.fillRect(-300, 130, 1700, 1290); c.restore(); // приглушаем надписи позади
     const w = lerp(356, 550, k), h = lerp(368, 789, k);
     c.save(); c.translate(lerp(306, 318, k), lerp(874, 850, k)); c.rotate(-.06 + .035 * k + Math.sin(t * 1.6) * .006 * k);
     shadowRect(c, -w / 2, -h / 2, w + 14, h + 10, 18, 26, .4 * k);
