@@ -48,7 +48,7 @@ function ctaEnding(c, t0, o = {}) {
     }
     c.restore();
   }
-  if (t > q(4.6)) { const k = popK(q(4.6)); const ks = .56 * clamp(k.s, 0, 1.2); drawKid(c, 100, 935, ks, { pose: 'stand', mood: 'happy', look: [.6, -.3], alpha: k.a }); if (o.gender === 'girl') kidExtras(c, 100, 935, ks, { girl: true, alpha: k.a }); }
+  if (t > q(4.6)) { const k = popK(q(4.6)); const ks = .56 * clamp(k.s, 0, 1.2); if (o.figure) o.figure(c, 100, 935, k); else drawKid(c, 100, 935, ks, { pose: 'stand', mood: 'happy', look: [.6, -.3], alpha: k.a }); if (o.gender === 'girl' && !o.figure) kidExtras(c, 100, 935, ks, { girl: true, alpha: k.a }); }
   // ярлык скидки: цены в рублях/тенге НЕ показываем (правило Томирис 20.12.2026) — только «СКИДКА −N%»
   if (o.off) {
     fill(c, CTA_TAG, AA(8.3, 8.75) >= 1 ? 1 : 0, { col: '#FFF1BF', gap: 20, hand: false, normal: true, alpha: 1 });
@@ -212,6 +212,21 @@ function drawCover(snap) {
   star(c, 190, 700, 34, 1, { hand: false }); heart(c, 900, 650, 30, 1, { hand: false, fillCol: VIO2 }); sparkle(c, 230, 1480, 20, 1); sparkle(c, 840, 760, 14, .9, VIO2);
   write(c, C.mark, 540, 1650, 1, { font: 'note', size: 40, hand: false, col: VIO });
   c.drawImage(VIGN, 0, 0);
+}
+
+// ---------- раскрытая книга со страницей как на сайте (Томирис 23.12.2026, с рилса №7) ----------
+// x,y — центр, w,h — размер страницы (отношение ≈ 336:482), k 0..1 — появление, op 0..1 — обложка открыта, page — картинка страницы, cover — картинка обложки
+function openBook(c, x, y, w, h, rot, k, op, page, cover) {
+  if (DRY || k <= 0 || !page) return; const t = T; c.save(); c.translate(x, y); c.rotate(rot);
+  shadowRect(c, -w / 2, -h / 2, w + 14, h + 10, 18, 26, .4 * k);
+  c.fillStyle = '#4b2a86'; c.beginPath(); c.roundRect(-w / 2 - 14 * k, -h / 2 - 12 * k, w + 30 * k, h + 26 * k, 14); c.fill();
+  c.fillStyle = '#efe8da'; c.fillRect(-w / 2, -h / 2, w + 9 * k, h + 7 * k); c.strokeStyle = '#c8bca5'; c.lineWidth = 1.5; for (let i = 1; i < 4; i++) { c.beginPath(); c.moveTo(w / 2 + i * 2.4 * k, -h / 2); c.lineTo(w / 2 + i * 2.4 * k, h / 2 + 5); c.stroke(); }
+  c.drawImage(page, -w / 2, -h / 2, w, h);
+  const g = c.createLinearGradient(-w / 2, 0, -w / 2 + 60, 0); g.addColorStop(0, 'rgba(40,20,10,.35)'); g.addColorStop(1, 'rgba(40,20,10,0)'); c.fillStyle = g; c.fillRect(-w / 2, -h / 2, 60, h);
+  const sx = Math.cos(op * Math.PI / 2);
+  if (sx > .02) { c.save(); c.translate(-w / 2 - 14 * k, 0); c.transform(sx, -.12 * op * sx, 0, 1, 0, 0); c.fillStyle = '#4b2a86'; c.beginPath(); c.roundRect(0, -h / 2 - 12 * k, w + 30 * k, h + 26 * k, 12); c.fill(); const q = w - 32; if (cover) c.drawImage(cover, 16 + 15 * k, -q / 2, q, q); c.fillStyle = `rgba(0,0,0,${.35 * op})`; c.fillRect(0, -h / 2 - 12 * k, w + 30 * k, h + 26 * k); c.restore(); }
+  for (let i = 0; i < 14; i++) sparkle(c, Math.cos(i * .45 + t * .5) * w * .56, Math.sin(i * .9 + t * .6) * h * .53, (14 + 7 * Math.sin(t * 6 + i)) * k, .95, i % 2 ? YEL : PINK);
+  c.restore();
 }
 
 // ---------- последний кадр: «ПОДПИСЫВАЙТЕСЬ @mama_ya_v_skazke», «сохраните», «перешлите» (просьба Томирис 22.12.2026, с рилса №7) ----------

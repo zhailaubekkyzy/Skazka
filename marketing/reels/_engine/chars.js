@@ -140,7 +140,7 @@ function drawMom(c, x, y, s, o = {}) {
   const lid = Math.max(o.lid || 0, blinkAt(T, (o.seed || 5) + 3));
   const parts = []; const pose = o.pose || 'stand';
   if (pose === 'stand') {
-    parts.push({ d: MOM.torso, o: { w: 5, bleed: true } }, { d: MOM.armL, o: { w: 5 } }, { d: MOM.armR, o: { w: 5 } }, { d: MOM.legs, o: { w: 5 } });
+    parts.push({ d: MOM.torso, o: { w: 5, bleed: true } }, { d: MOM.armL, o: { w: 5 } }, { d: MOM.armR, o: { w: 5 } }); if (!o.legsOff) parts.push({ d: MOM.legs, o: { w: 5 } });
   } else {
     parts.push({ d: MOM.sitTorso, o: { w: 5, bleed: true } }, { d: MOM.knees, o: { w: 5 } }, { d: MOM.sitArms, o: { w: 5 } });
   }
@@ -148,7 +148,7 @@ function drawMom(c, x, y, s, o = {}) {
   parts.push({ fn: q => momFace(c, o.mood || 'neutral', o.look || [0, 0], lid, q), w: 100 });
   parts.push({ d: MOM.headF, f: true, o: { col: SKIN, gap: 10 }, w: 100 });
   parts.push({ d: MOM.hairF, f: true, o: { col: o.hair || '#5a3826', gap: 9 }, w: 120 }, { d: MOM.bun, f: true, o: { col: o.hair || '#5a3826', gap: 8 }, w: 40 });
-  if (pose === 'stand') parts.push({ d: MOM.torsoF, f: true, o: { col: o.col || COR, gap: 12 }, w: 150 }, { d: MOM.legsF, f: true, o: { col: '#6C7FD8', gap: 12 }, w: 100 });
+  if (pose === 'stand') parts.push({ d: MOM.torsoF, f: true, o: { col: o.col || COR, gap: 12 }, w: 150 }, ...(o.legsOff ? [] : [{ d: MOM.legsF, f: true, o: { col: '#6C7FD8', gap: 12 }, w: 100 }]));
   else parts.push({ d: MOM.sitTorsoF, f: true, o: { col: COR, gap: 12 }, w: 150 }, { d: MOM.kneesF, f: true, o: { col: '#6C7FD8', gap: 12 }, w: 120 });
   reveal(c, parts, p);
   c.restore();
