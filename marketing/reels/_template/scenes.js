@@ -2,12 +2,13 @@
 // Время везде — по голосу (секунды от начала записи). Сцены пишутся сразу в этом времени, поэтому WARP — прямая линия.
 // Готовые детали: engine.js (stroke, fill, write, arrow, dotted, star, heart, sparkle, photo, card, tape, hilite, tenge…),
 // chars.js (drawKid, drawMom, drawBubuka, drawMonster), chars2.js (drawDad, drawBaby, kidExtras — девочка/рюкзак, drawBird, drawNest,
-// drawHedgehog, drawSun, drawPhone, drawTV, drawNotebook, drawBridge, drawCrystal, thought), blocks.js (ctaEnding — концовка с ценником,
+// drawHedgehog, drawBunny, drawSun, drawPhone, drawTV, drawNotebook, drawBridge, drawCrystal, thought), blocks.js (ctaEnding — концовка с ценником,
 // beforeAfter, checklist, scaleBar, compareBars, quoteCard, callout). Все сразу видно в ../_gallery (витрина).
 // Полный пример рилса — ../01-tam-nikogo-net/scenes.js. Время слов голоса (WORDS) лежит в words.js — его пишет voice.py.
 
 // Ребёнок-пример в рассказе про сайт (анкета, книга, концовка): имя каждый раз НОВОЕ (список занятых — docs/reels-learnings.md),
-// пол примера = пол картинок: girl → девочка, обложки и страницы *-g.jpg; boy → мальчик, *-b.jpg. Цены не показывать — только скидку.
+// пол примера = пол картинок: girl → девочка, обложки и страницы *-g.jpg; boy → мальчик, *-b.jpg. Цены и скидку не показывать — только «пришлю код».
+brandTheme();   // фирменные цвета логотипа для повторяющихся элементов (с рилса №6)
 const HERO = { name: 'Айлин', gender: 'girl' };
 
 // Картинки рилса: [ключ для IMG, путь от папки рилса]. Рука с карандашом грузится сама.
@@ -27,7 +28,7 @@ const CAM_SHEET2_START = { x: 540, y: 790, z: 1, r: 0, sheet: 2 };
 const SUBT_V = (() => {
   const L = [
     [0.0, 'Первая фраза'], [2.0, 'вторая *важная* фраза'], [4.5, null],
-    [5.0, 'Напишите в комментариях'], [6.2, '*СЛОВО* —'], [7.0, 'и я пришлю промокод.'], [9.0, null],
+    [5.0, 'Напишите в комментариях'], [6.2, '*СЛОВО* —'], [7.0, 'и я пришлю код.'], [9.0, null],
   ];
   const out = []; for (let i = 0; i < L.length; i++) if (L[i][1]) out.push([L[i][0], L[i + 1] ? L[i + 1][0] - .02 : DURV, L[i][1]]);
   return out;
@@ -57,7 +58,7 @@ function S1(c) {
   write(c, 'ЗАГОЛОВОК', 540, 420, A(0.2, 1.4), { size: 120, col: INK });
   drawBubuka(c, 540, 900, 1.6, { p: A(1.5, 2.6), mood: 'happy' });
 }
-function S2(c) { ctaEnding(c, 5.2, { word: 'ИСТОРИЯ', off: 20, gender: HERO.gender, slow: .5 }); }
+function S2(c) { ctaEnding(c, 5.2, { word: 'ИСТОРИЯ', gender: HERO.gender, slow: .5 }); }
 ctaSfx(5.2, { slow: .5 });   // звуки концовки (slow — темп: 1 = как в рилсе 1, ≈16 с)
 const SCN = [
   { sheet: 1, ox: 0, oy: 0, t0: 0, fn: S1 },

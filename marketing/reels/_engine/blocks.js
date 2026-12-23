@@ -16,12 +16,12 @@ function writeLines(c, lines, x, y, lh, t0, t1, o) {
 }
 
 // ---------- концовка: «НАПИШИ «СЛОВО»», книга, Бубука, ребёнок, ценник, «бесплатно», «сохрани!» ----------
-// t0 — когда голос начинает говорить «напишите…». o: word, off (скидка %), cover (ключ IMG; по умолчанию обложка по полу), gender ('girl'|'boy' — как в примере ролика),
-// free (строка 1), free2 (строка 2), slow (растянуть время, 1 = как в рилсе 1, ≈ 16 с до конца).
+// t0 — когда голос начинает говорить «напишите…». o: word, off (скидка %; по умолчанию 0 — без скидки, ярлык «ПРИШЛЮ КОД в директ», решение Томирис 21.12.2026), cover (ключ IMG; по умолчанию обложка по полу), gender ('girl'|'boy' — как в примере ролика),
+// free (строка 1), free2 (строка 2), share (true или текст — самолётик «перешли подруге!» вместо закладки «сохрани!»), slow (растянуть время, 1 = как в рилсе 1, ≈ 16 с до конца).
 // Звуки: ctaSfx(t0, o) — добавить в SFX один раз.
 const CTA_TAG = 'M 590 700 L 850 690 L 890 740 L 895 1060 L 550 1070 L 546 760 Z';
 function ctaEnding(c, t0, o = {}) {
-  o = Object.assign({ word: 'ИСТОРИЯ', off: 20, gender: 'boy', free: 'Первые страницы —', free2: 'БЕСПЛАТНО', slow: 1 }, o);
+  o = Object.assign({ word: 'ИСТОРИЯ', off: 0, gender: 'boy', free: 'Первые страницы —', free2: 'БЕСПЛАТНО', slow: 1 }, o);
   const t = T, q = x => t0 + x * o.slow, AA = (a, b) => A(q(a), q(b));
   write(c, 'НАПИШИ', 480, 300, AA(.2, 1), { size: 88 });
   const oS = { size: 168, col: VIO }; const wS = Math.min(760, measure(c, '«' + o.word + '»', oS));
@@ -58,24 +58,43 @@ function ctaEnding(c, t0, o = {}) {
     if (kk.k > 0) { c.save(); c.translate(718, 960); c.rotate(-.06); c.scale(kk.s, kk.s); c.globalAlpha = kk.a; write(c, '−' + o.off + '%', 0, 0, 1, { size: 150, col: RED, hand: false }); c.restore(); }
     circleAround(c, 718, 925, 150, 70, AA(10.2, 10.6), { col: RED, w: 6, seed: 4 });
     write(c, 'по промокоду', 718, 1040, AA(10.6, 11.2), { font: 'note', size: 32, col: '#4a4453' });
+  } else { // без скидки (с 21.12.2026): «пришлю КОД в директ» — код открывает первые страницы бесплатно
+    fill(c, CTA_TAG, AA(8.3, 8.75) >= 1 ? 1 : 0, { col: '#FFF1BF', gap: 20, hand: false, normal: true, alpha: 1 });
+    stroke(c, CTA_TAG + ' M 865 728 C 855 716 872 708 876 722 C 880 734 864 740 862 730', AA(8.3, 8.75), { w: 6 });
+    write(c, 'ПРИШЛЮ', 718, 830, AA(8.8, 9.4), { size: 66 });
+    const kk = popK(q(9.6), .4);
+    if (kk.k > 0) { c.save(); c.translate(718, 955); c.rotate(-.06); c.scale(kk.s, kk.s); c.globalAlpha = kk.a; write(c, 'КОД', 0, 0, 1, { size: 140, col: VIO, hand: false }); c.restore(); }
+    circleAround(c, 718, 920, 150, 70, AA(10.2, 10.6), { col: VIO, w: 6, seed: 4 });
+    write(c, 'в директ', 718, 1040, AA(10.6, 11.2), { font: 'note', size: 34, col: '#4a4453' });
   }
   // «первые страницы — бесплатно»
-  const oF = { size: 86, col: '#C0262D' }; const wF = measure(c, o.free2, oF);
+  const oF = { size: 86, col: FREE_COL }; const wF = measure(c, o.free2, oF);
   hilite(c, 480 - wF / 2 - 10, 480 + wF / 2 + 10, 1262, 40, AA(7.55, 8), YEL, { alpha: .42 });
   write(c, o.free, 480, 1180, AA(5.1, 6.4), { size: 60 });
   write(c, o.free2, 480, 1276, AA(6.5, 7.5), oF);
-  // закладка «сохрани!»
-  const BM = 'M 64 1110 L 130 1110 L 130 1236 L 97 1208 L 64 1236 Z';
-  stroke(c, BM, AA(12.2, 12.65), { w: 5 }); fill(c, BM, AA(12.65, 12.8), { col: VIO2, gap: 8, hand: false });
-  write(c, 'сохрани!', 98, 1290, AA(12.8, 13.4), { font: 'note', size: 30, col: VIO, rot: -.05 });
+  if (o.share) { // «перешли подруге» — бумажный самолётик летит вправо (o.share — текст, по умолчанию «перешли подруге!»)
+    if (t > q(12.2)) {
+      const fly = ease(AA(12.2, 13.3));
+      c.save(); c.translate(lerp(90, 800, fly), 1300 - Math.sin(fly * Math.PI) * 60); c.rotate(-.1 + fly * .15); c.scale(.8, .8);
+      const PL = 'M 0 0 L 110 -40 L 40 50 Z M 110 -40 L 30 12 L 40 50';
+      if (!DRY) { c.fillStyle = '#E9F3FF'; c.fill(new Path2D('M 0 0 L 110 -40 L 40 50 Z')); }
+      stroke(c, PL, 1, { w: 4.5, hand: false }); c.restore();
+      if (fly < 1) dotted(c, `M 90 1300 Q ${lerp(90, 800, fly * .5)} ${1240} ${lerp(90, 800, fly)} ${1300 - Math.sin(fly * Math.PI) * 60}`, 1, { col: VIO2, w: 4, hand: false });
+    }
+    write(c, typeof o.share === 'string' ? o.share : 'перешли подруге!', 470, 1345, AA(12.7, 13.7), { size: 50, col: VIO, rot: -.02, hand: false }); // без руки: строка у самых субтитров
+  } else { // закладка «сохрани!»
+    const BM = 'M 64 1110 L 130 1110 L 130 1236 L 97 1208 L 64 1236 Z';
+    stroke(c, BM, AA(12.2, 12.65), { w: 5 }); fill(c, BM, AA(12.65, 12.8), { col: VIO2, gap: 8, hand: false });
+    write(c, 'сохрани!', 98, 1290, AA(12.8, 13.4), { font: 'note', size: 30, col: VIO, rot: -.05 });
+  }
   heart(c, Math.min(480 + wS / 2 + 56, 870), 300, 40, AA(15.4, 16.1), { fillCol: VIO2 });
   if (t > q(16.1)) for (let i = 0; i < 8; i++) { const ph = t * 1.4 + i * 1.7; sparkle(c, 310 + Math.cos(i * 2.1) * 230, 880 + Math.sin(i * 1.3) * 230, 10 + 5 * Math.sin(ph * 3), .5 + .5 * Math.sin(ph * 2), i % 2 ? YEL : VIO2); }
 }
 function ctaSfx(t0, o = {}) {
   const s = o.slow || 1, q = x => t0 + x * s;
   sfx(q(.2), 'pencil'); sfx(q(1.1), 'magic'); sfx(q(2.4), 'whoosh', .6); sfx(q(3.4), 'chime', .7); sfx(q(3.7), 'thump');
-  sfx(q(4.6), 'pop'); sfx(q(5), 'giggle', .6); sfx(q(6.5), 'chime'); if (o.off !== 0) { sfx(q(8.3), 'tape'); sfx(q(9.6), 'stamp'); sfx(q(10.2), 'scratch', .6); }
-  sfx(q(12.2), 'pop', .7); sfx(q(15.4), 'finale');
+  sfx(q(4.6), 'pop'); sfx(q(5), 'giggle', .6); sfx(q(6.5), 'chime'); sfx(q(8.3), 'tape'); sfx(q(9.6), 'stamp'); sfx(q(10.2), 'scratch', .6);
+  sfx(q(12.2), o.share ? 'whoosh' : 'pop', .7); sfx(q(15.4), 'finale');
 }
 
 // ---------- инфографика ----------

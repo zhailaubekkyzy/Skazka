@@ -159,14 +159,14 @@ function drawSubs(t) {
     if (tt < .25) { px = -bw / 2 + bw * tt * 4; py = -bh / 2; } else if (tt < .5) { px = bw / 2; py = -bh / 2 + bh * (tt - .25) * 4; } else if (tt < .75) { px = bw / 2 - bw * (tt - .5) * 4; py = bh / 2; } else { px = -bw / 2; py = bh / 2 - bh * (tt - .75) * 4; }
     ctx.lineTo(px + nz(sd + i) * 3, py + nz(sd + 30 + i) * 3); }
   ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = 'rgba(123,75,201,.35)'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.strokeStyle = SUB_EDGE; ctx.lineWidth = SUB_EDGE.endsWith('.35)') ? 2 : 3; ctx.stroke();
   ctx.textBaseline = 'middle'; let wi = 0; const sp = ctx.measureText(' ').width; const A0 = ctx.globalAlpha;
   lines.forEach((l, li) => {
     const y = -bh / 2 + 15 + lh * (li + .5); let x = -mw(lineStr(l)) / 2;
     for (const w of l) {
       const hl = /\*/.test(w); const ww = w.replace(/\*/g, ''); const wd = ctx.measureText(ww).width;
       const kw = KIN ? seg(t, wt0[wi], wt0[wi] + .16) : 1; const pk = KIN ? seg(t, wt0[wi], wt0[wi] + .3) : 1;
-      if (hl && kw > 0) { const sw = eo(seg(t, wt0[wi] + .05, wt0[wi] + .4)); ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = 'rgba(255,201,40,.8)'; ctx.fillRect(x - 5, y - size * .3, (wd + 10) * sw, size * .64); ctx.restore(); }
+      if (hl && kw > 0) { const sw = eo(seg(t, wt0[wi] + .05, wt0[wi] + .4)); ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = SUB_HL; ctx.fillRect(x - 5, y - size * .3, (wd + 10) * sw, size * .64); ctx.restore(); }
       const sc = KIN ? 1 + (hl ? .12 : .06) * Math.sin(Math.PI * pk) * (1 - pk * .3) : 1;
       ctx.save(); ctx.translate(x + wd / 2, y + 2 - (KIN ? (1 - eo(kw)) * 8 : 0)); ctx.scale(sc, sc);
       ctx.globalAlpha = A0 * (.22 + .78 * kw); ctx.fillStyle = kw < 1 && kw <= 0 ? '#8d8796' : INK;
@@ -255,4 +255,33 @@ function frame(f) {
   drawLook(T, (T >= FLIP0 && T < FLIP1) ? null : camAt(T));
   drawPunch(f / FPS);
   drawSubs(f / FPS);
+  if (typeof SPEED !== 'undefined' && SPEED) drawSpeed(f / FPS);
+}
+
+// ---------- значок «×2» справа вверху: подсказка, что рилс можно ускорить (в Instagram — зажать правый край) ----------
+function drawSpeed(t) {
+  if (DRY) return;
+  // SPEED = true или { hide: сек } — спрятать значок к концовке (чтобы не спорил с «НАПИШИ «СЛОВО»»)
+  const hideT = (typeof SPEED === 'object' && SPEED.hide) || 1e9;
+  const k = eo(seg(t, .6, 1.1)) * (1 - eo(seg(t, hideT, hideT + .4))); if (k <= 0) return;
+  const pul = 1 + .07 * Math.max(0, Math.sin((t % 12) / 12 * Math.PI * 2 * 6)) * (t % 12 < 1 ? 1 : 0);
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.translate(948, 215); ctx.rotate(.05); ctx.scale(k * pul, k * pul); ctx.globalAlpha = .96;
+  const w = 176, h = 92;
+  ctx.save(); ctx.filter = 'blur(8px)'; ctx.fillStyle = 'rgba(60,40,20,.28)'; ctx.beginPath(); ctx.roundRect(-w / 2 + 5, -h / 2 + 8, w, h, 22); ctx.fill(); ctx.restore();
+  ctx.fillStyle = 'rgba(255,253,246,.97)'; ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, 22); ctx.fill();
+  ctx.strokeStyle = VIO; ctx.lineWidth = 4; ctx.stroke();
+  ctx.fillStyle = VIO; ctx.font = "700 66px 'Caveat'"; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillText('×2', -w / 2 + 20, 4);
+  ctx.fillStyle = COR; // ▶▶
+  for (let i = 0; i < 2; i++) { const x = 18 + i * 30; ctx.beginPath(); ctx.moveTo(x, -18); ctx.lineTo(x + 28, 0); ctx.lineTo(x, 18); ctx.closePath(); ctx.fill(); }
+  ctx.restore();
+  // подсказка в первые секунды
+  const hk = seg(t, 1.0, 1.4) * (1 - seg(t, 7.0, 7.6));
+  if (hk > 0) {
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = hk;
+    ctx.font = "400 30px 'Pangolin'"; ctx.textAlign = 'right'; ctx.fillStyle = INK;
+    ctx.textBaseline = 'middle'; ctx.fillText('ускорить — зажми', 846, 200); ctx.fillText('справа на экране', 846, 236);
+    ctx.restore();
+  }
 }

@@ -5,9 +5,21 @@ const cv = document.getElementById('c');
 const ctx = cv.getContext('2d');
 
 // цвета
-const INK = '#1f1b24', PENCIL = '#6b6560', YEL = '#FFC928', VIO = '#7B4BC9', VIO2 = '#9B6BE0',
+let INK = '#1f1b24', PENCIL = '#6b6560', YEL = '#FFC928', VIO = '#7B4BC9', VIO2 = '#9B6BE0',
   COR = '#F26B5B', RED = '#E2342D', BLU = '#4FA8E8', GRN = '#4DBA7A', PINK = '#F59AB0',
   SKIN = '#F9D9BF', HAIR = '#2f2620', WOOD = '#E8B46F', PAPERC = '#FDF9F1';
+// субтитры: маркер ключевых слов и кайма бумажки; «БЕСПЛАТНО» в концовке
+let SUB_HL = 'rgba(255,201,40,.8)', SUB_EDGE = 'rgba(123,75,201,.35)', FREE_COL = '#C0262D', GOLD = '#E9B949', NAVY = '#27236B';
+// Фирменные цвета логотипа (решение Томирис 21.12.2026, с рилса №6): то, что повторяется в каждом ролике
+// (заголовки, ×2, субтитры, стрелки-переходы, маркер, концовка) — ночной синий, золото, розовый.
+// Остальное (рисунки сцен) — яркое, в оттенках логотипа. Вызвать в начале scenes.js: brandTheme();
+function brandTheme() {
+  VIO = NAVY;            // заголовки, акцент, ×2, «НАПИШИ «СЛОВО»»
+  VIO2 = '#7C6FE0';      // заливки-акценты, пунктир — сиреневый из свечения логотипа
+  YEL = '#F5C451';       // маркер-подсветка — золото логотипа
+  COR = '#EC6FAE'; PINK = '#F6A5CC';  // розовый книги на логотипе
+  SUB_HL = 'rgba(245,196,81,.85)'; SUB_EDGE = 'rgba(233,185,73,.9)'; FREE_COL = '#D6408A';
+}
 
 // ---------- математика ----------
 const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
@@ -143,7 +155,7 @@ function write(c, str, x, y, p, o = {}) {
   const x0 = o.align === 'left' ? x : o.align === 'right' ? x - tw : x - tw / 2;
   const nShow = p * chars.length; let cx = x0, tipx = null; const sd = strSeed(str) + (o.seed || 0);
   if (o.mul) c.globalCompositeOperation = 'multiply';
-  c.globalAlpha = o.alpha ?? 1;
+  const GA = c.globalAlpha * (o.alpha ?? 1); c.globalAlpha = GA; // учитывает прозрачность группы (плавное исчезновение сцены)
   for (let i = 0; i < chars.length && i < nShow; i++) {
     const part = Math.min(1, nShow - i);
     const jr = nz(sd + i * 1.7) * (o.jit ?? .05) + nz(BOIL * 3.1 + i) * .008;
@@ -154,7 +166,7 @@ function write(c, str, x, y, p, o = {}) {
       if (part < 1) { c.beginPath(); c.rect(-ws[i] / 2 - 3, -size * 1.1, ws[i] * part + 3, size * 1.7); c.clip(); }
       if (o.stroke) { c.lineJoin = 'round'; c.strokeStyle = o.stroke; c.lineWidth = o.strokeW || size * .12; c.strokeText(chars[i], -ws[i] / 2, 0); }
       c.fillStyle = o.col || INK; c.fillText(chars[i], -ws[i] / 2, 0);
-      if (o.font === 'hand' || !o.font) { c.globalAlpha = (o.alpha ?? 1) * .35; c.fillText(chars[i], -ws[i] / 2 + size * .012, size * .01); c.globalAlpha = o.alpha ?? 1; }
+      if (o.font === 'hand' || !o.font) { c.globalAlpha = GA * .35; c.fillText(chars[i], -ws[i] / 2 + size * .012, size * .01); c.globalAlpha = GA; }
       c.restore();
     }
     if (part < 1) tipx = cx + ws[i] * part;
