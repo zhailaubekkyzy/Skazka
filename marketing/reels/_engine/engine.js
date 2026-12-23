@@ -196,7 +196,7 @@ function ellipsePath(cx, cy, rx, ry, turns = 1.15, a0 = -2.4, seed = 1) {
 function circleAround(c, cx, cy, rx, ry, p, o = {}) { return stroke(c, ellipsePath(cx, cy, rx, ry, o.turns || 1.15, o.a0 ?? -2.4, o.seed || 3), p, Object.assign({ w: 7, col: RED, dbl: true }, o)); }
 function wavy(x0, x1, y, amp = 5, per = 40) { let d = 'M ' + x0 + ' ' + y; for (let x = x0 + 8; x <= x1; x += 8) d += ' L ' + x + ' ' + (y + Math.sin((x - x0) / per * Math.PI * 2) * amp).toFixed(1); return d; }
 function underline(c, x0, x1, y, p, o = {}) { return stroke(c, wavy(x0, x1, y, o.amp2 || 4, o.per || 60), p, Object.assign({ w: 8, col: YEL, mul: true }, o)); }
-function hilite(c, x0, x1, y, h, p, col = YEL, o = {}) { return stroke(c, `M ${x0} ${y} L ${x1} ${y + 3}`, p, Object.assign({ w: h, col, alpha: .55, mul: true, amp: 2.5 }, o)); }
+function hilite(c, x0, x1, y, h, p, col = YEL, o = {}) { return stroke(c, `M ${x0} ${y} L ${x1} ${y + 3}`, p, Object.assign({ w: h, col, alpha: .6, mul: true, amp: 2.5, one: true }, o)); }
 function scribble(x0, x1, y, h = 16, n = 9) { let d = `M ${x0} ${y}`; for (let i = 1; i <= n; i++) { const x = lerp(x0, x1, i / n); d += ` L ${x.toFixed(1)} ${(y + (i % 2 ? -h : h)).toFixed(1)}`; } return d; }
 function arrowHead(x, y, ang, s = 26) { const a1 = ang + 2.6, a2 = ang - 2.6; return `M ${(x + Math.cos(a1) * s).toFixed(1)} ${(y + Math.sin(a1) * s).toFixed(1)} L ${x} ${y} L ${(x + Math.cos(a2) * s).toFixed(1)} ${(y + Math.sin(a2) * s).toFixed(1)}`; }
 function arrow(c, d, p, o = {}) {

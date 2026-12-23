@@ -147,8 +147,8 @@ function drawMom(c, x, y, s, o = {}) {
   parts.push({ d: MOM.head, o: { w: 5.5, bleed: true } }, { d: MOM.hairL, o: { w: 5 } }, { d: MOM.bun, o: { w: 5 } });
   parts.push({ fn: q => momFace(c, o.mood || 'neutral', o.look || [0, 0], lid, q), w: 100 });
   parts.push({ d: MOM.headF, f: true, o: { col: SKIN, gap: 10 }, w: 100 });
-  parts.push({ d: MOM.hairF, f: true, o: { col: '#5a3826', gap: 9 }, w: 120 }, { d: MOM.bun, f: true, o: { col: '#5a3826', gap: 8 }, w: 40 });
-  if (pose === 'stand') parts.push({ d: MOM.torsoF, f: true, o: { col: COR, gap: 12 }, w: 150 }, { d: MOM.legsF, f: true, o: { col: '#6C7FD8', gap: 12 }, w: 100 });
+  parts.push({ d: MOM.hairF, f: true, o: { col: o.hair || '#5a3826', gap: 9 }, w: 120 }, { d: MOM.bun, f: true, o: { col: o.hair || '#5a3826', gap: 8 }, w: 40 });
+  if (pose === 'stand') parts.push({ d: MOM.torsoF, f: true, o: { col: o.col || COR, gap: 12 }, w: 150 }, { d: MOM.legsF, f: true, o: { col: '#6C7FD8', gap: 12 }, w: 100 });
   else parts.push({ d: MOM.sitTorsoF, f: true, o: { col: COR, gap: 12 }, w: 150 }, { d: MOM.kneesF, f: true, o: { col: '#6C7FD8', gap: 12 }, w: 120 });
   reveal(c, parts, p);
   c.restore();

@@ -26,7 +26,7 @@ function ctaEnding(c, t0, o = {}) {
   write(c, 'НАПИШИ', 480, 300, AA(.2, 1), { size: 88 });
   const oS = { size: 168, col: VIO }; const wS = Math.min(760, measure(c, '«' + o.word + '»', oS));
   if (wS >= 760) oS.size = 168 * 760 / measure(c, '«' + o.word + '»', { size: 168 });
-  circleAround(c, 480, 440, Math.max(330, wS / 2 + 24), 118, AA(2.4, 2.9), { col: YEL, w: 18, mul: true, turns: 1.1 });
+  circleAround(c, 480, 440, Math.max(330, wS / 2 + 24), 118, AA(2.4, 2.9), { col: YEL, w: 18, mul: true, turns: 1.1, one: true });
   write(c, '«' + o.word + '»', 480, 500, AA(1.1, 2.3), oS);
   circleAround(c, 480, 440, Math.max(342, wS / 2 + 36), 132, AA(2.9, 3.4), { col: VIO, w: 7, a0: -2.0, seed: 9 });
   [[110, 330, 's', 22], [860, 345, 'h', 20], [90, 560, 'h', 16], [870, 560, 's', 18], [780, 240, 's', 14]].forEach(([x, y, ty, r], i) => {
@@ -213,3 +213,25 @@ function drawCover(snap) {
   write(c, C.mark, 540, 1650, 1, { font: 'note', size: 40, hand: false, col: VIO });
   c.drawImage(VIGN, 0, 0);
 }
+
+// ---------- последний кадр: «ПОДПИСЫВАЙТЕСЬ @mama_ya_v_skazke», «сохраните», «перешлите» (просьба Томирис 22.12.2026, с рилса №7) ----------
+// t0 — когда голос закончил; держится ≈ 4,5 с. o.logo — картинка логотипа, o.share — текст у самолётика.
+function followEnding(c, t0, o = {}) {
+  o = Object.assign({ nick: '@mama_ya_v_skazke', save: 'сохраните', share: 'перешлите подруге' }, o); const t = T, q = x => t0 + x;
+  const e = popK(q(.1), .4);
+  if (e.k > 0) { c.save(); c.translate(480, 380); c.scale(e.s, e.s); c.globalAlpha *= e.a;
+    if (!DRY && o.logo) { c.save(); c.shadowColor = 'rgba(233,185,73,.8)'; c.shadowBlur = 40; c.fillStyle = NAVY; c.beginPath(); c.arc(0, 0, 130, 0, 7); c.fill(); c.restore(); c.save(); c.beginPath(); c.arc(0, 0, 130, 0, 7); c.clip(); c.drawImage(o.logo, -136, -136, 272, 272); c.restore(); } c.restore(); }
+  write(c, 'ПОДПИСЫВАЙТЕСЬ', 480, 640, A(q(.35), q(1.0)), { size: 108, col: VIO });
+  const oN = { size: 92, col: COR }, w = measure(c, o.nick, oN);
+  hilite(c, 480 - w / 2 - 14, 480 + w / 2 + 14, 772, 26, A(q(1.75), q(2.1)));
+  write(c, o.nick, 480, 760, A(q(1.0), q(1.8)), oN);
+  // закладка и самолётик
+  const BM = 'M 170 880 L 290 880 L 290 1080 L 230 1030 L 170 1080 Z', PL = 'M 0 0 L 190 -90 L 80 90 Z M 190 -90 L 60 22 L 80 90';
+  stroke(c, BM, A(q(2.1), q(2.4)), { w: 7 }); fill(c, BM, A(q(2.4), q(2.6)), { col: YEL, gap: 11, hand: false });
+  write(c, o.save, 230, 1160, A(q(2.5), q(2.85)), { size: 64, col: VIO });
+  const f = eo(A(q(2.6), q(3.1))); if (f > 0) { c.save(); c.translate(lerp(440, 600, f), lerp(1060, 990, f) + Math.sin(t * 3) * 8); c.rotate(Math.sin(t * 2.4) * .05); if (!DRY) { c.fillStyle = '#E3F1FF'; c.fill(new Path2D('M 0 0 L 190 -90 L 80 90 Z')); } stroke(c, PL, 1, { w: 7, hand: false }); c.restore(); }
+  if (f > .3) dotted(c, 'M 400 1090 Q 480 1090 580 1010', f, { col: VIO2, w: 5, hand: false });
+  write(c, o.share, 660, 1160, A(q(3.0), q(3.5)), { size: 58, col: VIO });
+  if (t > q(1.8)) for (let i = 0; i < 9; i++) sparkle(c, 480 + Math.cos(i * .7 + t * .5) * 380, 520 + Math.sin(i * 1.4 + t * .7) * 250, 11 + 5 * Math.sin(t * 5 + i), .85, i % 2 ? YEL : PINK);
+}
+function followSfx(t0) { sfx(t0 + .1, 'magic'); sfx(t0 + .35, 'pencil', .5); sfx(t0 + 1.75, 'swish'); sfx(t0 + 2.1, 'pop'); sfx(t0 + 2.6, 'whoosh', .7); sfx(t0 + 3.5, 'sparkle'); }

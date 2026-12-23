@@ -6,6 +6,7 @@ R=${1%/}; cd "$(dirname "$0")/.."
 [ -f "$R/scenes.js" ] || { echo "нет $R/scenes.js"; exit 1; }
 curl -s -o /dev/null http://127.0.0.1:8765/_engine/page.html || { (nohup python3 -m http.server 8765 --bind 127.0.0.1 >/dev/null 2>&1 &); sleep 1; }
 mkdir -p "$R/out" "$R/media"; rm -f "$R"/out/seg*.mp4
+ls "$R"/media/voice.* >/dev/null 2>&1 && python3 _engine/levels.py "$R"   # живая дорожка голоса
 for i in 0 1 2 3; do node _engine/render.js "$R" $i 4 > "$R/out/log$i.txt" 2>&1 & done; wait
 grep -h ERR "$R"/out/log*.txt && exit 1 || true
 printf "file 'seg0.mp4'\nfile 'seg1.mp4'\nfile 'seg2.mp4'\nfile 'seg3.mp4'\n" > "$R/out/list.txt"
@@ -21,6 +22,10 @@ if [ -n "$V" ]; then
 else
   ffmpeg -y -loglevel error -i "$R/out/mix.wav" -af "loudnorm=I=-16:TP=-1.5:LRA=11" -ar 48000 "$R/out/final_mix.wav"
 fi
+# итоговая громкость LOUD (LUFS, по умолчанию −11 — «громче», просьба Томирис 22.12.2026): поднимаем и ограничиваем пики
+LOUD=${LOUD:--11}; mv "$R/out/final_mix.wav" "$R/out/mix14.wav"; G=0
+for k in 1 2 3; do ffmpeg -y -loglevel error -i "$R/out/mix14.wav" -af "volume=${G}dB,aresample=192000,alimiter=limit=.82:attack=3:release=60:level=0,aresample=48000" "$R/out/final_mix.wav"
+  I=$(ffmpeg -hide_banner -nostats -i "$R/out/final_mix.wav" -af ebur128 -f null - 2>&1 | grep -E "^ +I:" | tail -1 | awk '{print $2}'); G=$(python3 -c "print(round($G+($LOUD-($I)),2))"); done
 ffmpeg -y -loglevel error -i "$R/out/video_only.mp4" -i "$R/out/final_mix.wav" -map 0:v -map 1:a -c:v libx264 -preset slow -crf 19 -maxrate 14M -bufsize 28M -pix_fmt yuv420p -profile:v high -c:a aac -b:a 256k -ar 48000 -shortest -movflags +faststart "$R/media/reel-$R.mp4"
 cp "$R/out/final_mix.wav" "$R/out/music.wav" "$R/out/sfx.wav" "$R/media/"
 ffprobe -v error -show_entries format=duration -of csv=p=0 "$R/media/reel-$R.mp4"

@@ -19,7 +19,7 @@ if os.path.exists(mp4):
     (ok if (v['width'], v['height']) == (1080, 1920) and v['r_frame_rate'] == '30/1' else bad)(f"Формат {v['width']}×{v['height']}, {v['r_frame_rate'].split('/')[0]} к/с, длина {d:.1f} с")
     e = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', mp4, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr
     m = re.findall(r'I:\s+(-?[\d.]+) LUFS', e)
-    if m: L = float(m[-1]); (ok if -16 <= L <= -12 else bad)(f'Громкость {L} LUFS (норма для Reels −14)')
+    if m: L = float(m[-1]); (ok if -14.5 <= L <= -10 else bad)(f'Громкость {L} LUFS (наша норма −11)')
     if d > 90: out.append(f'ℹ️ Ролик {d:.0f} с — длиннее 90 с; проверьте по «Досмотрели %», не урезать ли')
 else: out.append(f'ℹ️ Видео ещё нет ({mp4}) — проверены только кадры')
 print('\n'.join(out))

@@ -256,6 +256,7 @@ function frame(f) {
   drawPunch(f / FPS);
   drawSubs(f / FPS);
   if (typeof SPEED !== 'undefined' && SPEED) drawSpeed(f / FPS);
+  if (typeof LEVELS !== 'undefined' && (typeof VOICE_WAVE === 'undefined' || VOICE_WAVE)) drawVoice(f / FPS);
 }
 
 // ---------- значок «×2» справа вверху: подсказка, что рилс можно ускорить (в Instagram — зажать правый край) ----------
@@ -284,4 +285,31 @@ function drawSpeed(t) {
     ctx.textBaseline = 'middle'; ctx.fillText('ускорить — зажми', 846, 200); ctx.fillText('справа на экране', 846, 236);
     ctx.restore();
   }
+}
+
+// ---------- живая аудиодорожка слева вверху (просьба Томирис 23.12.2026, с рилса №7) ----------
+// Столбики — настоящая громкость голоса (LEVELS из levels.js): сказанное розовое, дальше бледное, текущее место прыгает.
+// Выключить: const VOICE_WAVE = false. Исчезает сама, когда голос закончился.
+function drawVoice(t) {
+  if (DRY) return; const end = LEVELS.length / 30;
+  const k = eo(seg(t, .15, .5)) * (1 - eo(seg(t, end, end + .4))); if (k <= 0) return;
+  const lv = i => (i < 0 || i >= LEVELS.length) ? 0 : LEVELS[i], f = Math.round(t * 30), now = (lv(f - 1) + lv(f) * 2 + lv(f + 1)) / 4;
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.translate(250, 215); ctx.rotate(-.015); ctx.scale(k, k); ctx.globalAlpha = .97;
+  const w = 400, h = 96;
+  ctx.save(); ctx.filter = 'blur(8px)'; ctx.fillStyle = 'rgba(60,40,20,.28)'; ctx.beginPath(); ctx.roundRect(-w / 2 + 5, -h / 2 + 8, w, h, 46); ctx.fill(); ctx.restore();
+  ctx.fillStyle = 'rgba(255,253,246,.97)'; ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, 46); ctx.fill(); ctx.strokeStyle = VIO; ctx.lineWidth = 4; ctx.stroke();
+  // микрофон в круге, вокруг — волна от громкости
+  const mx = -w / 2 + 50; ctx.fillStyle = COR; ctx.globalAlpha = .35; ctx.beginPath(); ctx.arc(mx, 0, 32 + now * 12, 0, 7); ctx.fill(); ctx.globalAlpha = .97;
+  ctx.fillStyle = COR; ctx.beginPath(); ctx.arc(mx, 0, 32, 0, 7); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect(mx - 7, -19, 14, 24, 7); ctx.fill();
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 3.5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(mx, -3, 13, .15, Math.PI - .15); ctx.moveTo(mx, 10); ctx.lineTo(mx, 18); ctx.moveTo(mx - 7, 18); ctx.lineTo(mx + 7, 18); ctx.stroke();
+  // столбики едут влево; шаг — 2 кадра голоса
+  const x0 = mx + 52, x1 = w / 2 - 26, xp = x0 + (x1 - x0) * .62, st = 11, fr = t * 15;
+  ctx.save(); ctx.beginPath(); ctx.rect(x0 - 5, -h / 2, x1 - x0 + 10, h); ctx.clip(); ctx.lineWidth = 6.5;
+  for (let i = Math.floor(fr) - 18; i < fr + 12; i++) {
+    const x = xp + (i - fr) * st; if (x < x0 - 6 || x > x1 + 6) continue;
+    const near = Math.max(0, 1 - Math.abs(x - xp) / 26), v = (lv(i * 2) + lv(i * 2 + 1)) / 2, a = 4 + v * 27 * (1 + near * .25);
+    ctx.strokeStyle = x <= xp ? (near > .3 ? COR : VIO) : 'rgba(124,111,224,.32)'; ctx.beginPath(); ctx.moveTo(x, -a); ctx.lineTo(x, a); ctx.stroke();
+  }
+  ctx.restore(); ctx.restore();
 }
