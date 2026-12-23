@@ -5,7 +5,7 @@
 brandTheme();
 const HERO = { name: 'Алихан', gender: 'boy' };
 const SPEED = { hide: 46.9 };
-const ASSETS = [['book', 'media/book.jpg'], ['logo', 'img/logo.jpg'], ['prin', 'img/princess.jpg'], ['page', 'img/page.jpg']];
+const ASSETS = [['book', 'media/book.jpg'], ['logo', 'img/logo.jpg'], ['prin', 'img/princess.jpg'], ['page', 'img/page.jpg'], ['kinder', 'img/kinder.jpg']];
 
 const DURV = 59.6, DUR = DURV, WARP = [[0, 0], [DURV, DUR]];
 const interpL = (x, P, a, b) => { if (x <= P[0][a]) return P[0][b]; for (let i = 1; i < P.length; i++) if (x <= P[i][a]) { const p = P[i - 1], q = P[i]; return p[b] + (q[b] - p[b]) * (x - p[a]) / (q[a] - p[a]); } return P[P.length - 1][b]; };
@@ -283,8 +283,9 @@ function S10(c) {
   if (DRY && t > 50.95 && t < 53.5) return; // рука не рисует, пока книга открыта
   ctaEnding(c, CTA0, { word: 'ИСТОРИЯ', gender: 'girl', cover: 'prin', slow: .45 });
   if (k > 0 && IMG.page && !DRY) {
-    const w = lerp(356, 670, k), h = lerp(368, 961, k);
-    c.save(); c.translate(lerp(306, 490, k), lerp(874, 825, k)); c.rotate(-.06 + .07 * k + Math.sin(t * 1.6) * .006 * k);
+    c.save(); c.globalAlpha *= .88 * k; c.fillStyle = '#F4EFE3'; c.fillRect(-300, 215, 1700, 1130); c.restore(); // приглушаем надписи позади
+    const w = lerp(356, 550, k), h = lerp(368, 789, k);
+    c.save(); c.translate(lerp(306, 318, k), lerp(874, 850, k)); c.rotate(-.06 + .035 * k + Math.sin(t * 1.6) * .006 * k);
     shadowRect(c, -w / 2, -h / 2, w + 14, h + 10, 18, 26, .4 * k);
     c.fillStyle = '#4b2a86'; c.beginPath(); c.roundRect(-w / 2 - 14 * k, -h / 2 - 12 * k, w + 30 * k, h + 26 * k, 14); c.fill(); // задняя обложка
     c.fillStyle = '#efe8da'; c.fillRect(-w / 2, -h / 2, w + 9 * k, h + 7 * k); c.strokeStyle = '#c8bca5'; c.lineWidth = 1.5; for (let i = 1; i < 4; i++) { c.beginPath(); c.moveTo(w / 2 + i * 2.4 * k, -h / 2); c.lineTo(w / 2 + i * 2.4 * k, h / 2 + 5); c.stroke(); }
@@ -294,9 +295,12 @@ function S10(c) {
     if (sx > .02) { c.save(); c.translate(-w / 2 - 14 * k, 0); c.transform(sx, -.12 * op * sx, 0, 1, 0, 0); c.fillStyle = '#4b2a86'; c.beginPath(); c.roundRect(0, -h / 2 - 12 * k, w + 30 * k, h + 26 * k, 12); c.fill(); const q = w - 32; c.drawImage(IMG.prin, 16 + 15 * k, -q / 2, q, q); c.fillStyle = `rgba(0,0,0,${.35 * op})`; c.fillRect(0, -h / 2 - 12 * k, w + 30 * k, h + 26 * k); c.restore(); }
     for (let i = 0; i < 14; i++) sparkle(c, Math.cos(i * .45 + t * .5) * w * .56, Math.sin(i * .9 + t * .6) * h * .53, (14 + 7 * Math.sin(t * 6 + i)) * k, .95, i % 2 ? YEL : PINK);
     c.restore();
+    // рядом — девочка показывает свою книгу подруге (картинка Томирис)
+    const ph = A(51.45, 51.85), fo = 1 - A(53.2, 53.5), im = IMG.kinder;
+    if (ph > 0 && fo > 0) { c.save(); c.globalAlpha *= fo; c.translate(768 + (1 - fo) * 300, 850); c.scale(1 + .03 * A(51.8, 53.2), 1 + .03 * A(51.8, 53.2)); const pw = 340; photo(c, im, 0, 0, pw, pw * im.height / im.width, .045 + Math.sin(t * 1.8) * .008, ph, { border: 14, tape: true }); c.restore(); }
   }
 }
-sfx(50.85, 'magic'); sfx(51.05, 'flip'); sfx(51.6, 'sparkle'); sfx(53.05, 'flip', .8);
+sfx(50.85, 'magic'); sfx(51.05, 'flip'); sfx(51.6, 'sparkle'); sfx(51.45, 'tape'); sfx(53.05, 'flip', .8);
 ctaSfx(CTA0, { slow: .45 });
 function S11(c) { followEnding(c, FIN0, { logo: IMG.logo, share: 'перешлите подруге' }); }
 followSfx(FIN0);
