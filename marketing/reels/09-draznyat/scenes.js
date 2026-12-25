@@ -259,4 +259,4 @@ const TRACK = { hints: [[1.6, 6.3, 'досмотрите — и галочка �
 sfx(VEND - .05, 'chime', 1.3); sfx(VEND + .05, 'magic', 1.2); sfx(VEND + .3, 'sparkle', 1.2);
 const PUNCH = [];
 const MUSIC = [[0, 'mystery'], [19.3, 'pluck'], [30.7, 'cel'], [33.2, 'mystery'], [36.2, 'cel'], [43.2, 'play'], [54.6, 'cel'], [61.1, 'up'], [DURV - 4.4, 'end']];
-const COVER = { t: 3.25, title: ['Вас буллили', 'в школе?'], sub: 'а вашего ребёнка?', crop: [70, 560, 860, 860] };
+const COVER = { t: 3.25, title: ['Вас буллили', 'в школе?'], sub: 'а вашего ребёнка?', crop: [20, 662, 780, 780] };
