@@ -89,10 +89,10 @@ function drawKid(c, x, y, s, o = {}) {
   parts.push({ d: KID.hairL, o: { w: 5 } });
   parts.push({ fn: q => kidFace(c, mood, look, lid, q, T), w: 120 });
   parts.push({ d: KID.headF, f: true, o: { col: SKIN, gap: 10 } , w: 120 });
-  parts.push({ d: KID.hairF, f: true, o: { col: HAIR, gap: 9, alpha: .92 }, w: 120 });
+  parts.push({ d: KID.hairF, f: true, o: { col: o.hair || HAIR, gap: 9, alpha: .92 }, w: 120 });
   if (o.pose === 'stand') {
-    parts.push({ fn: q => { c.save(); c.translate(0, 165); c.scale(1 + breath * .07, 1 + breath * .04); c.translate(0, -165); fill(c, KID.torsoF, q, { col: VIO2, gap: 11 }); c.restore(); }, w: 160, under: true });
-    parts.push({ d: KID.legsF, f: true, o: { col: VIO2, gap: 11 }, w: 120 });
+    parts.push({ fn: q => { c.save(); c.translate(0, 165); c.scale(1 + breath * .07, 1 + breath * .04); c.translate(0, -165); fill(c, KID.torsoF, q, { col: o.col || VIO2, gap: 11 }); c.restore(); }, w: 160, under: true });
+    parts.push({ d: KID.legsF, f: true, o: { col: o.legCol || o.col || VIO2, gap: 11 }, w: 120 });
     parts.push({ fn: q => { if (q > .5 && !DRY) { [[-26, 92], [20, 110], [-14, 140], [30, 150], [-30, 200], [24, 212], [4, 120]].forEach(([sx, sy], i) => sparkle(c, sx, sy, 7, (q - .5) * 2 * .9, '#FFE27A')); } }, w: 20 });
     parts.push({ fn: q => { if (DRY) return; c.save(); c.globalAlpha *= q; c.fillStyle = SKIN; c.strokeStyle = INK; c.lineWidth = 4; [[-66, 158], [66, 158]].forEach(([hx, hy]) => { c.beginPath(); c.arc(hx, hy, 11, 0, 7); c.fill(); c.stroke(); }); c.restore(); }, w: 30 });
   }
@@ -127,6 +127,7 @@ function momFace(c, mood, look, lid, a = 1) {
   else { eye(c, -16, 2, 10, 12, 6, look, lid); eye(c, 16, 2, 10, 12, 6, look, lid); }
   c.strokeStyle = INK; c.lineWidth = 3.5; c.lineCap = 'round';
   if (mood === 'tired') { c.beginPath(); c.moveTo(-8, 30); c.lineTo(10, 31); c.stroke(); c.strokeStyle = 'rgba(120,90,140,.6)'; c.lineWidth = 2.5; c.beginPath(); c.arc(-16, 14, 8, .3, 2.8); c.stroke(); c.beginPath(); c.arc(16, 14, 8, .3, 2.8); c.stroke(); }
+  else if (mood === 'worry') { c.beginPath(); c.arc(1, 36, 9, -2.6, -.5); c.stroke(); c.beginPath(); c.moveTo(-26, -15); c.lineTo(-9, -22); c.moveTo(9, -22); c.lineTo(26, -15); c.stroke(); }
   else { c.beginPath(); c.arc(1, 20, 12, .5, 2.6); c.stroke(); }
   // ресницы
   c.strokeStyle = INK; c.lineWidth = 3; c.beginPath(); c.moveTo(-27, -6); c.lineTo(-31, -11); c.moveTo(27, -6); c.lineTo(31, -11); c.stroke();
