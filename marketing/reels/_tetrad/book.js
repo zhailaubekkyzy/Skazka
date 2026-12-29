@@ -1,6 +1,6 @@
 // ===== Формат «Тетрадь»: экран — лист в клетку, голова рассказчицы в круге, 2D-сцена, наша карточка с текстом (копия карточки из _book) =====
 // ===== «Ожившая книга»: страница как на сайте (index.html: paper, fitCap, pageNum), маркер по словам, перелистывание =====
-const PW = 600, PH = 1920 / 1.8, K = 1.8, PX = 0, PY = 0, GOLD = '#f2c14e', TXT = '#24182f', FLIP = 1.05;
+const PW = 600, PH = 1920 / 1.8, K = 1.8, PX = 0, PY = 0, TXT = '#24182f', FLIP = 1.05; GOLD = '#f2c14e';
 const newCv = () => { const v = document.createElement('canvas'); v.width = Math.round(PW * K); v.height = Math.round(PH * K); return v; };
 const PGA = newCv(), PGB = newCv();
 // дрожащие линии: контур не чёрный, а сливовый, и «дышит» сильнее обычного (8 раз в секунду)
