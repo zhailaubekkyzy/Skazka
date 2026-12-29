@@ -1,4 +1,4 @@
-// Обложка «Тетради»: из marketing/reels — node _tetrad/cover.js _tetrad/имя  -> _tetrad/имя/media/cover.jpg (1080×1920; в сетке профиля видна середина 1080×1440)
+// Обложка «Тетради»: из marketing/reels — node _tetrad/standart/cover.js _tetrad/имя  -> _tetrad/имя/media/cover.jpg (1080×1920; в сетке профиля видна середина 1080×1440)
 // Берёт COVER из scenes.js: { title: [строки], mark: [номера строк под маркером], face: секунда в out/face.mp4, draw(c) — сцена, земля F, видно x 69–531 }
 const { chromium } = require('playwright'), fs = require('fs'), { execFileSync } = require('child_process');
 (async () => {
