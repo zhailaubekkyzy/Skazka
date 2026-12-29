@@ -43,7 +43,7 @@ def m(k, t):
 Y = [json.load(open(f'{O}/y{k}.json')) for k in (1, 2)]; FPS = 30
 raw = [np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', v, '-vf', 'fps=30', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True).stdout, np.uint8).reshape(-1, H0, W0, 3) for v in V]
 SC = 560 / CH; WW = round(W0 * SC); PD = 280 - WW // 2  # ширина живой картинки в круге и поля по бокам
-plate = np.median(raw[0][::12], axis=0).astype(np.uint8); plate[:, -6:] = plate[:, -7:-6]; sw = 34; ls, rs = plate[:, 2:2 + sw], plate[:, -7 - sw:-7]; n = math.ceil(PD / SC / sw) + 4  # поля — её же стена из первого видео, зеркально
+plate = np.median(raw[0][::12], axis=0).astype(np.uint8); plate[:, -6:] = plate[:, -7:-6]; sw = 34; ls, rs = plate[:, 2:2 + sw], plate[:, -7 - sw:-7]; n = math.ceil(PD / SC / sw) + 4  # поля — её же стена из первого видео, зеркально; если в полосу попали волосы или ухо — чистые поля как в ../ilyas/cut.py
 left = np.concatenate([ls if i % 2 else ls[:, ::-1] for i in range(n)][::-1], 1); right = np.concatenate([rs if i % 2 else rs[:, ::-1] for i in range(n)], 1); pw = math.ceil(PD / SC) + 80
 wide = np.concatenate([left[:, -pw:], plate, right[:, :pw]], 1); WI = Image.fromarray(wide)
 yy, xx = np.mgrid[0:560, 0:560]; ea = PD + 4 + 2 * np.sin(yy / 47); eb = PD + WW - 14 - 2 * np.sin(yy / 53 + 2); edge = np.clip(np.minimum((xx - ea) / 9, (eb - xx) / 9), 0, 1)[:, :, None]
